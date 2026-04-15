@@ -128,7 +128,7 @@ status_t aes_kwp_wrap(const aes_key_t kek, uint32_t *buf,
   buf[0] = A[0];
   buf[1] = A[1];
 
-  return OTCRYPTO_OK;
+  return aes_end(NULL);
 }
 
 status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
@@ -210,7 +210,7 @@ status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
   if (launder32(A[0]) != 0xa65959a6 || pad_len >= kSemiblockBytes) {
     *success = kHardenedBoolFalse;
     memset(buf, 0, ciphertext_len);
-    return OTCRYPTO_OK;
+    return aes_end(NULL);
   }
   HARDENED_CHECK_EQ(A[0], 0xa65959a6);
 
@@ -223,7 +223,7 @@ status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
     if (launder32(pad_start[i]) != 0) {
       *success = kHardenedBoolFalse;
       memset(buf, 0, ciphertext_len);
-      return OTCRYPTO_OK;
+      return aes_end(NULL);
     }
     HARDENED_CHECK_EQ(pad_start[i], 0);
   }
@@ -231,5 +231,5 @@ status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
 
   // Return success.
   *success = kHardenedBoolTrue;
-  return OTCRYPTO_OK;
+  return aes_end(NULL);
 }
