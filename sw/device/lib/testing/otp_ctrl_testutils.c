@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -126,6 +127,50 @@ status_t otp_ctrl_testutils_dai_read64_array(const dif_otp_ctrl_t *otp,
   return OK_STATUS();
 }
 
+status_t otp_ctrl_testutils_dai_read_unaligned(const dif_otp_ctrl_t *otp,
+                                               uint32_t *value,
+                                               otp_partition_t partition,
+                                               uint32_t addr, uint32_t size) {
+  dt_otp_partition_info_t info = dt_otp_ctrl_partition(otp->dt, partition);
+  uint32_t rel_addr = addr - info.start_addr;
+
+  // An access is 64-bit if the align_mask says so or when accessing the
+  // zeroization marker or digest, which are both beyond the regular
+  // partition size.
+  bool is_64bit = info.align_mask == 0x7 || rel_addr >= info.size;
+
+  uint32_t word_mask = is_64bit ? 0x7 : 0x3;
+  uint32_t word_addr = rel_addr & ~word_mask;
+  uint32_t offset_in_word = rel_addr & word_mask;
+
+  // The requested bytes must be aligned to the size
+  // so they do not cross a word boundary
+  TRY_CHECK(offset_in_word % size == 0, "Invalid %u-byte offset at 0x%x", size,
+            addr);
+
+  // Read word
+  uint64_t word;
+  if (is_64bit) {
+    // We only support sizes of 1,2,4, and 8 bytes
+    TRY_CHECK(size == 1 || size == 2 || size == 4 || size == 8,
+              "Unsupported %u-byte read", size);
+    TRY(otp_ctrl_testutils_dai_read64(otp, partition, word_addr, &word));
+  } else {
+    uint32_t word32;
+    // We only support sizes of 1,2, and 4 bytes
+    TRY_CHECK(size == 1 || size == 2 || size == 4, "Unsupported %u-byte read",
+              size);
+    TRY(otp_ctrl_testutils_dai_read32(otp, partition, word_addr, &word32));
+    word = word32;
+  }
+
+  // Shift requested bytes to bottom.
+  uint32_t mask = UINT32_MAX >> (32 - 8 * size);
+  uint32_t shifted_word = (uint32_t)(word >> (8 * offset_in_word));
+  *value = shifted_word & mask;
+
+  return OK_STATUS();
+}
 /**
  * Checks if there were any errors found after executing a DAI write transaction
  * to the SECRET2 partition.

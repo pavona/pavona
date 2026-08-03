@@ -159,6 +159,28 @@ status_t otp_ctrl_testutils_dai_write64(const dif_otp_ctrl_t *otp,
                                         otp_partition_t partition,
                                         uint32_t start_address,
                                         const uint64_t *buffer, size_t len);
+/**
+ * Gets the result of an unaligned read operation on the Direct
+ * Access Interface.
+ *
+ * Calls otp_ctrl_testutils_dai_read32 or otp_ctrl_testutils_dai_read64
+ * to access the entire 32-bit section
+ *
+ * Read size can be 1,2,4, or 8 bytes for a 64-bit read
+ * and can be 1,2, or 4 bytes for a 32-bit read
+ *
+ * @param otp An OTP handle
+ * @param[out] value Out-param for the read value.
+ * @param partition Target Partition
+ * @param addr Unaligned base address
+ * @param size Size of the read (bytes)
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+status_t dif_otp_ctrl_dai_read_unaligned(const dif_otp_ctrl_t *otp,
+                                         uint32_t *value,
+                                         otp_partition_t partition,
+                                         uint32_t addr, uint32_t size);
 
 /**
  * Weak function to enable tests to define logic that is run immediately before
