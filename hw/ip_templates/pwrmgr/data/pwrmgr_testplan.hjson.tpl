@@ -82,8 +82,10 @@
             Test CSR control of peripheral clocks during low power.
 
             The peripheral clocks can be configured to remain on or be turned
-            off during low power with bits in the `control` CSR register. The
-            usb clock can also be configured off in active mode.
+            off during low power with bits in the `control` CSR register.
+% if 'usb' in src_clks:
+            The usb clock can also be configured off in active mode.
+% endif
 
             **Stimulus**:
             - Sets these control bits at random.
@@ -92,8 +94,10 @@
             **Checks**:
             - The clock enable outputs to the AST clocks during a low
               power transition match the control bits.
+% if 'usb' in src_clks:
             - The usb clock enable is also checked during active mode against
               the control register.
+% endif
             '''
       stage: V2
       tests: ["pwrmgr_wakeup"]
