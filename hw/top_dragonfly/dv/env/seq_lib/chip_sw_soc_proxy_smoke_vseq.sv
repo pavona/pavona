@@ -8,11 +8,12 @@ class chip_sw_soc_proxy_smoke_vseq extends chip_sw_base_vseq;
   `uvm_object_new
 
   // Duration of the external reset request. The filter in `soc_proxy` swallows anything shorter
-  // than five AON clock cycles
+  // than five AON clock cycles. The floor is higher than that, so that the request is still
+  // asserted when checks on the AON clock sample it together with the registered reset cause.
   rand int unsigned rst_req_clks;
 
   constraint rst_req_clks_c {
-    rst_req_clks inside {[5:18]};
+    rst_req_clks inside {[8:18]};
   }
 
   virtual task body();
@@ -38,7 +39,7 @@ class chip_sw_soc_proxy_smoke_vseq extends chip_sw_base_vseq;
     fork
       begin
         `uvm_info(`gfn, $sformatf("Applying SoC reset request for %0d cycle(s)", rst_req_clks),
-                  UVM_MEDIUM)
+                  UVM_LOW)
         apply_soc_reset_request(rst_req_clks);
       end
     join_none
