@@ -23,8 +23,16 @@ class chip_sw_rv_dm_access_after_escalation_reset_vseq extends chip_sw_base_vseq
   virtual task body();
     super.body();
 
+    // The software boots twice, with a reset in between that locks the OTP secret partitions
+    // keymgr_dpe needs. That reset clears the debug module, so wait for rst_lc_n to assert and
+    // release again before opening the debug session.
+    `uvm_info(`gfn, "Waiting for the OTP lock reset", UVM_MEDIUM)
+    `DV_WAIT(cfg.chip_vif.dmi_clk_rst_if.rst_n)
+    `DV_WAIT(!cfg.chip_vif.dmi_clk_rst_if.rst_n)
+    `DV_WAIT(cfg.chip_vif.dmi_clk_rst_if.rst_n)
+
     `uvm_info(`gfn, "Waiting for HW debug to be enabled", UVM_MEDIUM)
-    `DV_WAIT(cfg.chip_vif.rv_dm_lc_hw_debug_en)
+    `DV_WAIT(cfg.chip_vif.rv_dm_dmi_hw_debug_en)
     cfg.chip_vif.aon_clk_por_rst_if.wait_clks(10);
 
     `uvm_info(`gfn, "Activating the debug module", UVM_MEDIUM)
@@ -37,14 +45,14 @@ class chip_sw_rv_dm_access_after_escalation_reset_vseq extends chip_sw_base_vseq
     pause_jtag_dmi_ral_csr_rw_seq = 1;
 
     `uvm_info(`gfn, "Waiting for escalation reset to complete", UVM_MEDIUM)
-    `DV_WAIT(!cfg.chip_vif.rv_dm_lc_hw_debug_en)
+    `DV_WAIT(!cfg.chip_vif.rv_dm_dmi_hw_debug_en)
     // The JTAG CSR access sequence must have stopped by now, or else we will have issues.
     `DV_CHECK_FATAL(!jtag_dmi_ral_csr_rw_seq_busy)
 
     fork
       // The escalation reset will reset the debug module. The JTAG agent needs to also be reset.
       cfg.m_jtag_riscv_agent_cfg.m_jtag_agent_cfg.vif.do_trst_n(2);
-      `DV_WAIT(cfg.chip_vif.rv_dm_lc_hw_debug_en)
+      `DV_WAIT(cfg.chip_vif.rv_dm_dmi_hw_debug_en)
     join
 
     cfg.chip_vif.aon_clk_por_rst_if.wait_clks(10);
@@ -65,6 +73,9 @@ class chip_sw_rv_dm_access_after_escalation_reset_vseq extends chip_sw_base_vseq
     csr_rw_seq m_csr_seq = csr_rw_seq::type_id::create("m_csr_seq");
     csr_excl_item csr_excl = csr_utils_pkg::get_excl_item(jtag_dmi_ral);
     m_csr_seq.models = {jtag_dmi_ral};
+    // A pause only takes effect between passes, and it has to complete before the escalation
+    // reset. Test a few registers per pass to keep a pass short. Each pass picks a fresh set.
+    m_csr_seq.num_test_csrs = 2;
     if (csr_excl != null) csr_excl.print_exclusions();
     forever begin
       if (pause_jtag_dmi_ral_csr_rw_seq) wait (!pause_jtag_dmi_ral_csr_rw_seq);
