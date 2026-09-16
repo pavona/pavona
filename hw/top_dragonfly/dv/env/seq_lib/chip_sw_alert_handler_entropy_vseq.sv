@@ -19,6 +19,14 @@ class chip_sw_alert_handler_entropy_vseq extends chip_sw_base_vseq;
   virtual task body();
     super.body();
 
+    // The injected fault leaves fatal alerts asserted until reset, so skip the alert sweep that
+    // cip_base_vseq runs at the end of a sequence.
+    expect_fatal_alerts = 1'b1;
+
+    // Skip the re-initialization after the body task exits, which would reset the chip with
+    // accesses still in flight.
+    do_dut_init = 1'b0;
+
     fork begin : isolation_fork
       int num_alerts = NUM_ALERTS;
       foreach (LIST_OF_ALERTS[i]) begin

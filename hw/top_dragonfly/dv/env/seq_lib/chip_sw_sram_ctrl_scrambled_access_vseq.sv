@@ -243,6 +243,14 @@ class chip_sw_sram_ctrl_scrambled_access_vseq extends chip_sw_base_vseq;
     int ret_sram_offset ;
     super.body();
 
+    // The injected fault leaves fatal alerts asserted until reset, so skip the alert sweep that
+    // cip_base_vseq runs at the end of a sequence.
+    expect_fatal_alerts = 1'b1;
+
+    // Skip the re-initialization after the body task exits, which would reset the chip with
+    // accesses still in flight.
+    do_dut_init = 1'b0;
+
     // Disable SRAM data integrity checks.
     cfg.disable_d_user_data_intg_check_for_passthru_mem = 1;
     cfg.en_scb_mem_chk = 0;
