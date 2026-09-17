@@ -397,7 +397,7 @@ interface chip_if;
 
   // Functional (muxed) interface: SW straps.
   pins_if #(.Width(3), .PullStrength("Weak")) sw_straps_if(
-    .pins(mios[top_egret_pkg::MioPadIoc2:top_egret_pkg::MioPadIoc0])
+    .pins(mios[SwStrapPadMsb:SwStrapPadLsb])
   );
 
   // Functional (muxed) interface: GPIOs.

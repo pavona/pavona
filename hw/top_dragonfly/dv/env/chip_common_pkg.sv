@@ -172,6 +172,9 @@ package chip_common_pkg;
     top_dragonfly_pkg::DioPadSocGpo11      /* DioSocProxySocGpo11 */
   };
 
+  parameter top_dragonfly_pkg::dio_pad_e SwStrapPadLsb = top_dragonfly_pkg::DioPadGpio22;
+  parameter top_dragonfly_pkg::dio_pad_e SwStrapPadMsb = top_dragonfly_pkg::DioPadGpio24;
+
   typedef struct packed {
     lc_ctrl_state_pkg::lc_state_e lc_state;
     lc_ctrl_state_pkg::dec_lc_state_e dec_lc_state;
