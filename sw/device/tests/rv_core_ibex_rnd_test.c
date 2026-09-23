@@ -82,16 +82,17 @@ bool test_main(void) {
     CHECK_DIF_OK(dif_rv_core_ibex_read_rnd_data(&rv_core_ibex, &rnd_data));
   }
 
-  // Check to see that we can really do an RND while status is invalid before
-  // and after. Also make multiple attempts in a loop to avoid icache effects.
+  // Check that a RND read taken while the status is invalid returns zero.
+  // Also make multiple attempts in a loop to avoid icache effects.
   IBEX_SPIN_FOR(rv_core_ibex_testutils_is_rnd_data_valid(&rv_core_ibex),
                 kTimeoutUsec);
-  uint32_t status_value = UINT32_MAX;
+  bool invalid_read_success = false;
   for (int i = 0; i < kInvalidReadAttempts; ++i) {
-    status_value &= rv_core_ibex_check_rnd_read_possible_while_status_invalid(
-        rv_core_ibex.base_addr.base);
+    invalid_read_success |=
+        rv_core_ibex_check_rnd_read_possible_while_status_invalid(
+            rv_core_ibex.base_addr.base) == 0;
   }
-  CHECK(status_value == 0);
+  CHECK(invalid_read_success);
 
   return true;
 }
