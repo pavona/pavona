@@ -912,6 +912,35 @@
         ]
       }
     },
+    "//third_party/resiliator:extensions.bzl%resiliator": {
+      "general": {
+        "bzlTransitiveDigest": "j+rmBQYbz9RmqCHqbw3fdaG+Sby17NKaf210R2P4ryE=",
+        "usagesDigest": "8sBTZotxa6i8AwsnZHkpjXGHiHWozBj5KoEXgOdRtvc=",
+        "recordedFileInputs": {},
+        "recordedDirentsInputs": {},
+        "envVariables": {},
+        "generatedRepoSpecs": {
+          "verilator_resiliator": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
+            "attributes": {
+              "urls": [
+                "https://github.com/viniul/resiliator-verilator/archive/8e619badc37fc03e2423409553c6b302025b7be0.tar.gz"
+              ],
+              "strip_prefix": "resiliator-verilator-8e619badc37fc03e2423409553c6b302025b7be0",
+              "build_file": "@@//third_party/resiliator:BUILD.resiliator.bazel",
+              "sha256": "00474256e17d31377a89d2c298a8de6de5e4e87d9c8b31b3f6e67abb4a80d25a"
+            }
+          }
+        },
+        "recordedRepoMappingEntries": [
+          [
+            "",
+            "bazel_tools",
+            "bazel_tools"
+          ]
+        ]
+      }
+    },
     "//third_party/riscv-compliance:extensions.bzl%riscv_compliance": {
       "general": {
         "bzlTransitiveDigest": "leu4Sj4t9+yqegFURl5S/AYsseVZxBCsJJ6GO/GEOSQ=",
