@@ -158,7 +158,22 @@ static status_t aes_kwp_key_construct(const otcrypto_blinded_key_t *key_kek,
     // Call keymgr to sideload the key into AES.
     keymgr_diversification_t diversification;
     HARDENED_TRY(keyblob_to_keymgr_diversification(key_kek, &diversification));
-    HARDENED_TRY(keymgr_generate_key_aes(diversification));
+    otcrypto_key_cdi_t cdi_sel = key_kek->config.cdi;
+    switch (launder32(cdi_sel)) {
+      case kOtcryptoKeyCdiSealing:
+        HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiSealing);
+        HARDENED_TRY(
+            keymgr_generate_key_aes(diversification, kKeymgrCdiSealing));
+        break;
+      case kOtcryptoKeyCdiAttestation:
+        HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiAttestation);
+        HARDENED_TRY(
+            keymgr_generate_key_aes(diversification, kKeymgrCdiAttestation));
+        break;
+      default:
+        HARDENED_TRAP();
+        break;
+    }
     aes_key->key_shares[0] = NULL;
     aes_key->key_shares[1] = NULL;
   } else if (key_kek->config.hw_backed == kHardenedBoolFalse) {
