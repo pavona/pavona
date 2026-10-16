@@ -172,6 +172,22 @@ static status_t aes_gcm_key_construct(otcrypto_blinded_key_t *blinded_key,
   // Set the AES key length (in words).
   aes_key->key_len = keyblob_share_num_words(blinded_key->config);
 
+  // Set the key CDI.
+  otcrypto_key_cdi_t cdi = blinded_key->config.cdi;
+  switch (launder32(blinded_key->config.cdi)) {
+    case kOtcryptoKeyCdiSealing:
+      HARDENED_CHECK_EQ(cdi, kOtcryptoKeyCdiSealing);
+      aes_key->cdi = kAesKeyCdiSealing;
+      break;
+    case kOtcryptoKeyCdiAttestation:
+      HARDENED_CHECK_EQ(cdi, kOtcryptoKeyCdiAttestation);
+      aes_key->cdi = kAesKeyCdiAttestation;
+      break;
+    default:
+      HARDENED_TRAP();
+      break;
+  }
+
   // Check for null pointer.
   if (blinded_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
@@ -281,7 +297,19 @@ static status_t load_key_if_sideloaded(const aes_key_t key) {
   HARDENED_TRY(keyblob_buffer_to_keymgr_diversification(
       key.key_shares[0], key_bytelen, kOtcryptoKeyModeAesGcm,
       &diversification));
-  return keymgr_generate_key_aes(diversification);
+  switch (launder32(key.cdi)) {
+    case kOtcryptoKeyCdiSealing:
+      HARDENED_CHECK_EQ(key.cdi, kOtcryptoKeyCdiSealing);
+      return keymgr_generate_key_aes(diversification, kKeymgrCdiSealing);
+      break;
+    case kOtcryptoKeyCdiAttestation:
+      HARDENED_CHECK_EQ(key.cdi, kOtcryptoKeyCdiAttestation);
+      return keymgr_generate_key_aes(diversification, kKeymgrCdiAttestation);
+      break;
+    default:
+      HARDENED_TRAP();
+      return OTCRYPTO_FATAL_ERR;
+  }
 }
 
 /**
