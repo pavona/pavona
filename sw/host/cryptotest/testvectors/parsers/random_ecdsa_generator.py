@@ -71,8 +71,7 @@ def generate_test_vectors(args):
             test_vectors.append({
                 "vendor": "random",
                 "test_case_id": count,
-                "algorithm": "ecdsa",
-                "operation": "sign",
+                "operation": "siggen",
                 "curve": args.curve,
                 "hash_alg": args.hash_alg,
                 "message": list(msg),
@@ -87,8 +86,7 @@ def generate_test_vectors(args):
         test_vectors.append({
             "vendor": "random",
             "test_case_id": count,
-            "algorithm": "ecdsa",
-            "operation": "verify",
+            "operation": "sigver",
             "curve": args.curve,
             "hash_alg": args.hash_alg,
             "message": list(msg),
