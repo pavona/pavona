@@ -11,7 +11,11 @@
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/crypto/drivers/aes.h"
 #include "sw/device/lib/crypto/drivers/entropy.h"
+#ifdef HAS_KEYMGR_DPE
+#include "sw/device/lib/crypto/drivers/keymgr_dpe.h"
+#else
 #include "sw/device/lib/crypto/drivers/keymgr.h"
+#endif
 #include "sw/device/lib/crypto/impl/integrity.h"
 #include "sw/device/lib/crypto/impl/keyblob.h"
 #include "sw/device/lib/crypto/impl/status.h"
@@ -64,13 +68,23 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
     switch (launder32(cdi_sel)) {
       case kOtcryptoKeyCdiSealing:
         HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiSealing);
+#ifdef HAS_KEYMGR_DPE
+        HARDENED_TRY(
+            keymgr_generate_key_aes(diversification, kKeymgrSlotSealing));
+#else
         HARDENED_TRY(
             keymgr_generate_key_aes(diversification, kKeymgrCdiSealing));
+#endif
         break;
       case kOtcryptoKeyCdiAttestation:
         HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiAttestation);
+#ifdef HAS_KEYMGR_DPE
+        HARDENED_TRY(
+            keymgr_generate_key_aes(diversification, kKeymgrSlotAttestation));
+#else
         HARDENED_TRY(
             keymgr_generate_key_aes(diversification, kKeymgrCdiAttestation));
+#endif
         break;
       default:
         HARDENED_TRAP();
