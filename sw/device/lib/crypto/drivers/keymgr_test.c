@@ -188,7 +188,7 @@ status_t sw_keys_change_salt_sealing_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, sizeof(key1.share0));
+  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
 
   return OK_STATUS();
 }
@@ -226,7 +226,7 @@ status_t sw_keys_change_salt_attestation_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, sizeof(key1.share0));
+  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
 
   return OK_STATUS();
 }
@@ -264,7 +264,7 @@ status_t sw_keys_change_version_sealing_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, sizeof(key1.share0));
+  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
 
   return OK_STATUS();
 }
@@ -302,7 +302,7 @@ status_t sw_keys_change_version_attestation_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, sizeof(key1.share0));
+  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
 
   return OK_STATUS();
 }
