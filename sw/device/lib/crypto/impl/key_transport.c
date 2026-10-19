@@ -162,13 +162,23 @@ static status_t aes_kwp_key_construct(const otcrypto_blinded_key_t *key_kek,
     switch (launder32(cdi_sel)) {
       case kOtcryptoKeyCdiSealing:
         HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiSealing);
+#ifdef HAS_KEYMGR_DPE
+        HARDENED_TRY(
+            keymgr_generate_key_aes(diversification, kKeymgrSlotSealing));
+#else
         HARDENED_TRY(
             keymgr_generate_key_aes(diversification, kKeymgrCdiSealing));
+#endif
         break;
       case kOtcryptoKeyCdiAttestation:
         HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiAttestation);
+#ifdef HAS_KEYMGR_DPE
+        HARDENED_TRY(
+            keymgr_generate_key_aes(diversification, kKeymgrSlotAttestation));
+#else
         HARDENED_TRY(
             keymgr_generate_key_aes(diversification, kKeymgrCdiAttestation));
+#endif
         break;
       default:
         HARDENED_TRAP();
