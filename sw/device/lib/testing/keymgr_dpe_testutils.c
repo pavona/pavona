@@ -7,6 +7,7 @@
 #include "hw/top/dt/keymgr_dpe.h"
 #include "hw/top/dt/otp_ctrl.h"
 #include "hw/top/dt/rstmgr.h"
+#include "sw/device/lib/arch/boot_stage.h"
 #include "sw/device/lib/dif/dif_keymgr_dpe.h"
 #include "sw/device/lib/dif/dif_otp_ctrl.h"
 #include "sw/device/lib/dif/dif_rstmgr.h"
@@ -18,6 +19,10 @@
 #include "sw/device/silicon_creator/lib/base/chip.h"
 #include "sw/device/silicon_creator/lib/base/sec_mmio.h"
 #include "sw/device/silicon_creator/lib/drivers/kmac.h"
+
+#ifdef OPENTITAN_IS_EGRET
+#include "sw/device/lib/testing/flash_ctrl_testutils.h"
+#endif
 
 static bool check_lock_otp_partitions(const dif_otp_ctrl_t *otp,
                                       otp_partition_t partition) {
@@ -33,6 +38,62 @@ static bool check_lock_otp_partitions(const dif_otp_ctrl_t *otp,
   CHECK_STATUS_OK(otp_ctrl_testutils_lock_partition(otp, partition, 0));
   return true;
 }
+
+#ifdef OPENTITAN_IS_EGRET
+
+enum {
+  /** Flash Secret partition ID. */
+  kFlashInfoPartitionId = 0,
+
+  /** Secret partition flash bank ID. */
+  kFlashInfoBankId = 0,
+
+  /** Creator Secret flash info page ID. */
+  kFlashInfoPageIdCreatorSecret = 1,
+
+  /** Owner Secret flash info page ID. */
+  kFlashInfoPageIdOwnerSecret = 2,
+};
+
+OT_WARN_UNUSED_RESULT
+static status_t write_info_page(dif_flash_ctrl_state_t *flash, uint32_t page_id,
+                                const keymgr_dpe_testutils_secret_t *data,
+                                bool scramble) {
+  uint32_t address = 0;
+  if (scramble) {
+    TRY(flash_ctrl_testutils_info_region_scrambled_setup(
+        flash, page_id, kFlashInfoBankId, kFlashInfoPartitionId, &address));
+  } else {
+    TRY(flash_ctrl_testutils_info_region_setup(
+        flash, page_id, kFlashInfoBankId, kFlashInfoPartitionId, &address));
+  }
+
+  TRY(flash_ctrl_testutils_erase_and_write_page(
+      flash, address, kFlashInfoPartitionId, data->value,
+      kDifFlashCtrlPartitionTypeInfo, ARRAYSIZE(data->value)));
+
+  keymgr_dpe_testutils_secret_t readback_data;
+  TRY(flash_ctrl_testutils_read(
+      flash, address, kFlashInfoPartitionId, readback_data.value,
+      kDifFlashCtrlPartitionTypeInfo, ARRAYSIZE(readback_data.value), 0));
+  TRY_CHECK(memcmp(data->value, readback_data.value, sizeof(data->value)) == 0);
+  return OK_STATUS();
+}
+
+status_t keymgr_dpe_testutils_flash_init(
+    dif_flash_ctrl_state_t *flash,
+    const keymgr_dpe_testutils_secret_t *creator_secret,
+    const keymgr_dpe_testutils_secret_t *owner_secret) {
+  // Initialize flash secrets.
+  if (creator_secret) {
+    TRY(write_info_page(flash, kFlashInfoPageIdCreatorSecret, creator_secret,
+                        /*scramble=*/true));
+  }
+  TRY(write_info_page(flash, kFlashInfoPageIdOwnerSecret, owner_secret,
+                      /*scramble=*/true));
+  return OK_STATUS();
+}
+#endif
 
 status_t keymgr_dpe_testutils_startup(dif_keymgr_dpe_t *keymgr_dpe,
                                       uint32_t slot_dst_sel) {
@@ -74,6 +135,38 @@ status_t keymgr_dpe_testutils_startup(dif_keymgr_dpe_t *keymgr_dpe,
   return OK_STATUS();
 }
 
+status_t keymgr_dpe_testutils_initialize(dif_keymgr_dpe_t *keymgr_dpe) {
+  // Initialize keymgr and advance to OTPRootKey state.
+  TRY(keymgr_dpe_testutils_startup(keymgr_dpe, 0));
+  LOG_INFO("Keymgr entered OTPRootKey State");
+  // Advance to CreatorRootKey (UDS) state and check that the state is correct.
+  // The sim_dv testbench expects this state.
+  TRY(keymgr_dpe_testutils_advance_state(keymgr_dpe, &kCreatorParams));
+  // Generate identity at CreatorRootKey (to follow same sequence and reuse
+  // chip_sw_keymgr_dpe_key_derivation_vseq.sv).
+  dif_keymgr_dpe_generate_params_t gen_params = {
+      .key_dest = kDifKeymgrDpeKeyDestNone,
+      .slot_src_sel = 0,
+  };
+  dif_keymgr_dpe_output_t output;
+  TRY(keymgr_dpe_testutils_generate(keymgr_dpe, &gen_params, &output));
+  LOG_INFO("Keymgr generated identity at CreatorRootKey State");
+
+  // Advance to OwnerIntermediateKey state and check that the state is correct.
+  // The sim_dv testbench expects this state.
+  TRY(keymgr_dpe_testutils_advance_state(keymgr_dpe, &kOwnerIntParams));
+  LOG_INFO("Keymgr entered OwnerIntKey State");
+  if (kBootStage == kBootStageOwner) {
+    // If this is a silicon owner stage test (i.e. not sim_dv testbench),
+    // advance to OwnerRootKey state and check that the key manager is
+    // available.
+    TRY(keymgr_dpe_testutils_advance_state(keymgr_dpe, &kOwnerRootKeyParams));
+  }
+  TRY(keymgr_dpe_testutils_check_state(keymgr_dpe,
+                                       kDifKeymgrDpeStateAvailable));
+  return OK_STATUS();
+}
+
 status_t keymgr_dpe_testutils_advance_state(
     const dif_keymgr_dpe_t *keymgr_dpe,
     const dif_keymgr_dpe_advance_params_t *params) {
@@ -106,6 +199,12 @@ status_t keymgr_dpe_testutils_check_state(
   TRY_CHECK(act_state == exp_state,
             "KeymgrDPE in unexpected state: %x, expected to be %x", act_state,
             exp_state);
+  return OK_STATUS();
+}
+
+status_t keymgr_dpe_testutils_max_key_version_get(
+    const dif_keymgr_dpe_t *keymgr_dpe, uint32_t *max_key_version) {
+  TRY(dif_keymgr_dpe_read_max_key_version(keymgr_dpe, max_key_version));
   return OK_STATUS();
 }
 

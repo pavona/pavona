@@ -196,7 +196,7 @@ bool test_main(void) {
   rstmgr_testutils_reason_clear();
 #endif
 
-#if defined(OPENTITAN_IS_EGRET)
+#if defined(HAS_KEYMGR)
   if (rst_info & kDifRstmgrResetInfoPor) {
     config_alert_handler();
 
@@ -229,7 +229,7 @@ bool test_main(void) {
 
   return false;
 
-#elif defined(OPENTITAN_IS_DRAGONFLY)
+#elif defined(HAS_KEYMGR_DPE)
   if (rst_info & kDifRstmgrResetInfoPor) {
     // Initialize keymgr_dpe with otp contents, this will cause a SW reset
     CHECK_STATUS_OK(keymgr_dpe_testutils_startup(&keymgr_dpe,
