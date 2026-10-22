@@ -964,7 +964,6 @@ module chip_scafi_deprecated_cw305 #(
     .UsbdevStub(1'b1),
     .RvCoreIbexSecureIbex(0),
     .RomCtrlBootRomInitFile(BootRomInitFile),
-    .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_scafi_deprecated (

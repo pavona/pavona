@@ -1199,8 +1199,9 @@ module chip_${top["name"]}_${target["name"]} #(
     .SecKmacIdleAcceptSwMsg(1'b0),
     .RvCoreIbexSecureIbex(0),
 % endif
+    ## Ibex keeps the default RegFileFF: RegFileFPGA is not reset, which breaks the
+    ## SecureIbex shadow ECC. Do not switch back before lowRISC/ibex#2539 is fixed.
     .RomCtrlBootRomInitFile(BootRomInitFile),
-    .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_${top["name"]} (
