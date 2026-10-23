@@ -30,7 +30,8 @@
 #define MODULE_ID MAKE_MODULE_ID('a', 'g', 'c')
 
 // Check GHASH context size against the underlying implementation.
-static_assert(sizeof(otcrypto_aes_gcm_context_t) >= sizeof(aes_gcm_context_t),
+static_assert(sizeof(((otcrypto_aes_gcm_context_t *)0)->data) >=
+                  sizeof(aes_gcm_context_t),
               "Size of AES-GCM context object for top-level API must be at "
               "least as large as the context for the "
               "underlying implementation.");
