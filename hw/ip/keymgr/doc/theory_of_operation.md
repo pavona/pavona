@@ -42,6 +42,7 @@ Until the initialize command is invoked, the key manager rejects all other softw
 ### Initialized
 
 When transitioning from `Reset` to `Initialized`, random values obtained from the entropy source are used to populate the internal key first.
+In the same cycle in which the root key is latched, all sideload key slots (AES, KMAC, ACC and HMAC) are cleared: they are invalidated and their contents are overwritten with entropy.
 Then the root key stored in OTP, if valid, is loaded into the internal key.
 This ensures that the hamming delta from the previous value to the next value is non-deterministic.
 The advancement from `Initialized` to `CreatorRootKey` is irreversible during the current power cycle.
