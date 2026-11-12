@@ -9,7 +9,8 @@ class cip_rst_safe_base_env #(type CFG_T               = cip_rst_safe_base_env_c
                               type COV_T               = cip_base_env_cov)
                              extends dv_base_env #(CFG_T, VIRTUAL_SEQUENCER_T, SCOREBOARD_T, COV_T);
 
-  `uvm_component_param_utils(cip_rst_safe_base_env #(CFG_T, VIRTUAL_SEQUENCER_T, SCOREBOARD_T, COV_T))
+  `uvm_component_param_utils(cip_rst_safe_base_env #(
+      CFG_T, VIRTUAL_SEQUENCER_T, SCOREBOARD_T, COV_T))
 
   tl_rst_safe_agent                                  m_tl_agents[string];
   tl_reg_adapter #(tl_seq_item)                      m_tl_reg_adapters[string];
@@ -17,6 +18,10 @@ class cip_rst_safe_base_env #(type CFG_T               = cip_rst_safe_base_env_c
   push_pull_agent#(.DeviceDataWidth(EDN_DATA_WIDTH)) m_edn_pull_agent[];
   clk_rst_agent                                      clk_rst_agt;
   delay_agent                                        delay_agt;
+
+  // Interrupt observation is passive and independent of the block's functional predictor.
+  cip_intr_monitor m_intr_monitor;
+  cip_intr_monitor_cfg intr_monitor_cfg;
 
   `uvm_component_new
 
@@ -41,6 +46,18 @@ class cip_rst_safe_base_env #(type CFG_T               = cip_rst_safe_base_env_c
     if (!uvm_config_db#(intr_vif)::get(this, "", "intr_vif", cfg.intr_vif) &&
         cfg.num_interrupts > 0) begin
       `uvm_fatal(get_full_name(), "failed to get intr_vif from uvm_config_db")
+    end
+
+    if (cfg.num_interrupts > 0) begin
+      intr_monitor_cfg = cip_intr_monitor_cfg::type_id::create("intr_monitor_cfg");
+      intr_monitor_cfg.vif = cfg.intr_vif;
+      intr_monitor_cfg.num_interrupts = cfg.num_interrupts;
+      intr_monitor_cfg.reset_domain = cfg.reset_domain;
+      intr_monitor_cfg.is_active = 1'b0;
+      intr_monitor_cfg.has_driver = 1'b0;
+      intr_monitor_cfg.en_cov = 1'b0;
+      uvm_config_db#(cip_intr_monitor_cfg)::set(this, "m_intr_monitor", "cfg", intr_monitor_cfg);
+      m_intr_monitor = cip_intr_monitor::type_id::create("m_intr_monitor", this);
     end
 
     // Only get rst_shadowed_vif if it is an IP level testbench,
@@ -153,6 +170,11 @@ class cip_rst_safe_base_env #(type CFG_T               = cip_rst_safe_base_env_c
     clk_rst_agt.monitor.analysis_port.connect(scoreboard.clk_rst_fifo.analysis_export);
     virtual_sequencer.clk_rst_sequencer_h = clk_rst_agt.sequencer;
     virtual_sequencer.delay_sequencer_h   = delay_agt.sequencer;
+
+    if (cfg.num_interrupts > 0) begin
+      m_intr_monitor.analysis_port.connect(
+          virtual_sequencer.intr_observation_fifo.analysis_export);
+    end
 
     foreach (m_tl_agents[i]) begin
       m_tl_agents[i].monitor.agent_name = i;

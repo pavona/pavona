@@ -1,0 +1,24 @@
+// Copyright zeroRISC Inc.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  build_modes: [
+    {
+      name: cover_reg_top
+    }
+  ]
+
+  // Use the same register-checking ownership as the common CSR tests. The sequence predicts
+  // writes and checks reads; the common scoreboard retains its independent TL error checks.
+  // Interrupt pin checks use monitor observations, not direct interface access.
+  tests: [
+    {
+      name: "{name}_rst_safe_intr_test"
+      build_mode: "cover_reg_top"
+      uvm_test: "{name}_rst_safe_common_test"
+      uvm_test_seq: "cip_rst_safe_intr_test_vseq"
+      run_opts: ["+run_intr_test", "+en_scb=0"]
+      reseed: 50
+    }
+  ]
+}
