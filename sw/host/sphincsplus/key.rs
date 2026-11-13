@@ -201,6 +201,7 @@ impl SpxPublicKey {
         self.algorithm.verify(&self.key, signature, &msg)
     }
 
+    #[allow(clippy::result_large_err)]
     fn parse_asn1_public_key(key: &[u8], label: &str) -> Result<Self, SpxError> {
         // The PEM block is not a raw key, maybe it is an ASN.1 object.
         let r: ParseResult<(ObjectIdentifier, &[u8])> = asn1::parse(key, |d| {
