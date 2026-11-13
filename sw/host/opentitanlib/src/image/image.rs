@@ -563,7 +563,7 @@ impl Image {
         let manifest = self.borrow_manifest_mut()?;
 
         let mut ext_table = manifest.extensions.entries;
-        ext_table.sort_by(|a, b| a.offset.cmp(&b.offset));
+        ext_table.sort_by_key(|a| a.offset);
         for e in ext_table {
             // Ignore any extensions that haven't been added to the image.
             if e.offset == 0 {

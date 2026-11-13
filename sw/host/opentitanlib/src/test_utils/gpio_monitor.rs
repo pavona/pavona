@@ -203,7 +203,7 @@ impl Waves {
     }
 
     pub fn sort_events(&mut self) {
-        self.events.sort_by(|a, b| a.timestamp.cmp(&b.timestamp));
+        self.events.sort_by_key(|a| a.timestamp);
     }
 
     // This function assumes that the events are sorted.

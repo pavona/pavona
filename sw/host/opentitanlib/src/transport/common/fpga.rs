@@ -59,9 +59,6 @@ impl FpgaProgram {
             log::info!("Skip loading the __skip__ bitstream.");
             return Ok(true);
         }
-        if self.check_correct_version(&*uart, &*reset_pin)? {
-            return Ok(true);
-        }
-        Ok(false)
+        self.check_correct_version(&*uart, &*reset_pin)
     }
 }

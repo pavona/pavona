@@ -305,7 +305,7 @@ impl SpiFlash {
             });
         }
         // Sort largest to smallest.
-        erase.sort_by(|a, b| b.size.cmp(&a.size));
+        erase.sort_by_key(|a| std::cmp::Reverse(a.size));
 
         SpiFlash {
             size: sfdp.jedec.density,

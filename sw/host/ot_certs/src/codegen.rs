@@ -254,9 +254,11 @@ fn generate_test_case(
     let tbs_value_struct_name = format!("{}_tbs_values_t", tmpl.name);
     let sig_value_struct_name = format!("{}_sig_values_t", tmpl.name);
 
-    source_unittest.push_str(&format! { r#"
+    source_unittest.push_str(&format!(
+        r#"
         TEST({tmpl_name}, {test_name})
-    "#});
+    "#
+    ));
 
     source_unittest.push_str(
         "
@@ -273,7 +275,7 @@ fn generate_test_case(
                     "static uint8_t g_{var_name}[] = {{ {} }};",
                     bytes
                         .iter()
-                        .map(|x| format!("{:#02x}", x))
+                        .map(|x| format!("{:#x}", x))
                         .collect::<Vec<_>>()
                         .join(", ")
                 )?;
@@ -324,7 +326,8 @@ fn generate_test_case(
     };
 
     // Generate the body of the test.
-    source_unittest.push_str(&format! { r#"
+    source_unittest.push_str(&format!(
+        r#"
             size_t tbs_size = sizeof(g_tbs);
             EXPECT_EQ(kErrorOk, {generate_tbs_fn_name}(&g_tbs_values, g_tbs, &tbs_size));
             EXPECT_GE(tbs_size, {min_tbs_size});
@@ -342,7 +345,7 @@ fn generate_test_case(
             printf("\n");
             EXPECT_EQ(0, memcmp(g_cert_data, kExpectedCert, cert_size));
         "#,
-    });
+    ));
 
     source_unittest.push_str(
         "

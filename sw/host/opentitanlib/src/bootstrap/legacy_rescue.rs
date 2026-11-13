@@ -145,9 +145,7 @@ impl Frame {
             };
             let slice_size = Self::DATA_LEN.min(max_addr - addr);
             frame.data[..slice_size].copy_from_slice(&payload[addr..addr + slice_size]);
-            for i in slice_size..Self::DATA_LEN {
-                frame.data[i] = 0xFF;
-            }
+            frame.data[slice_size..].fill(0xFF);
             frames.push(frame);
 
             addr += Self::DATA_LEN;

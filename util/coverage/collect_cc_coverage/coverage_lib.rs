@@ -512,7 +512,7 @@ fn merge_sf_count_copies(contents: &str) -> Result<String> {
         out.push_str(&format!("FNDA:{count},{name}\n"));
     }
     let mut sorted_da: Vec<_> = da.into_iter().collect();
-    sorted_da.sort_by(|a, b| a.0.cmp(&b.0));
+    sorted_da.sort_by_key(|a| a.0);
     for (lineno, count) in sorted_da {
         out.push_str(&format!("DA:{lineno},{count}\n"));
     }
