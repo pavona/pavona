@@ -100,28 +100,20 @@ fn run_aes_gcm_testcase(
     key.try_extend_from_slice(&test_case.key)?;
 
     // Configure input and output based on operation
-    let input_length;
     let mut input: ArrayVec<u8, AES_GCM_CMD_MAX_MSG_BYTES> = ArrayVec::new();
-    let expected_output;
-    let expected_tag;
-    let expected_tag_check;
-    match test_case.operation.as_str() {
+    let (input_length, expected_output) = match test_case.operation.as_str() {
         "encrypt" => {
             input.try_extend_from_slice(&test_case.plaintext)?;
-            input_length = test_case.plaintext.len();
-            expected_output = &test_case.ciphertext;
-            expected_tag = &test_case.tag;
-            expected_tag_check = test_case.result;
+            (test_case.plaintext.len(), &test_case.ciphertext)
         }
         "decrypt" => {
             input.try_extend_from_slice(&test_case.ciphertext)?;
-            input_length = test_case.ciphertext.len();
-            expected_output = &test_case.plaintext;
-            expected_tag = &test_case.tag;
-            expected_tag_check = test_case.result;
+            (test_case.ciphertext.len(), &test_case.plaintext)
         }
         _ => panic!("Invalid AES-GCM operation"),
-    }
+    };
+    let expected_tag = &test_case.tag;
+    let expected_tag_check = test_case.result;
 
     CryptotestAesGcmData {
         key,
