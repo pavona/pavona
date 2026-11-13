@@ -20,6 +20,7 @@ import sys
 import jsonschema
 
 from acvp_util import acvp_common, apply_expected, load_vector_set
+from cryptotest_util import str_to_byte_array
 from Crypto.PublicKey import ECC
 
 # Accepted ECC curves and corresponding scalar sizes in bytes.
@@ -45,14 +46,14 @@ def parse_siggen(data):
         curve, scalar_bytes = CURVES[group["curve"]]
         hash_alg = HASH_ALGS[group["hashAlg"]]
         if "d" in group:
-            qx = group["qx"]
-            qy = group["qy"]
-            d = group["d"]
+            qx = str_to_byte_array(group["qx"])
+            qy = str_to_byte_array(group["qy"])
+            d = str_to_byte_array(group["d"])
         else:
             key = ECC.generate(curve=curve)
-            qx = key.pointQ.x.to_bytes(scalar_bytes, "big").hex().upper()
-            qy = key.pointQ.y.to_bytes(scalar_bytes, "big").hex().upper()
-            d = key.d.to_bytes(scalar_bytes, "big").hex().upper()
+            qx = list(key.pointQ.x.to_bytes(scalar_bytes, "big"))
+            qy = list(key.pointQ.y.to_bytes(scalar_bytes, "big"))
+            d = list(key.d.to_bytes(scalar_bytes, "big"))
         for test in group["tests"]:
             test_vectors.append({
                 **acvp_common(data, group),
@@ -83,10 +84,10 @@ def parse_sigver(data):
                 "curve": curve,
                 "hash_alg": hash_alg,
                 "message": list(bytes.fromhex(test["message"])),
-                "qx": test["qx"],
-                "qy": test["qy"],
-                "r": test["r"],
-                "s": test["s"],
+                "qx": str_to_byte_array(test["qx"]),
+                "qy": str_to_byte_array(test["qy"]),
+                "r": str_to_byte_array(test["r"]),
+                "s": str_to_byte_array(test["s"]),
             })
     return test_vectors
 
