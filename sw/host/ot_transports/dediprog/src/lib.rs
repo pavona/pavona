@@ -236,7 +236,7 @@ impl Dediprog {
         let Some(captures) = DEDIPROG_VERSION_REGEX.captures(device_id_str) else {
             return Err(TransportError::UsbOpenError(format!(
                 "Unrecognized Dediprog version: {}",
-                &device_id_str
+                device_id_str
             ))
             .into());
         };
@@ -260,7 +260,7 @@ impl Dediprog {
         } else {
             return Err(TransportError::UsbOpenError(format!(
                 "Unrecognized Dediprog version: {}",
-                &device_id_str
+                device_id_str
             ))
             .into());
         };

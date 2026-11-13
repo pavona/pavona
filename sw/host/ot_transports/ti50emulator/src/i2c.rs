@@ -149,7 +149,7 @@ impl Ti50I2cBus {
         let id = self.inner.process.borrow().get_id();
         if self.last_id.get() != id {
             let fd =
-                UnixStream::connect(&self.path).context(format!("Pipe path: {:?}", &self.path))?;
+                UnixStream::connect(&self.path).context(format!("Pipe path: {:?}", self.path))?;
             *socket = Some(fd);
             self.last_id.set(id);
         }

@@ -494,7 +494,7 @@ impl CommandDispatch for GpioMonitoringVcd {
         let gpio_pins = transport.gpio_pins(&self.pins)?;
 
         if !self.quiet {
-            eprintln!("Dumping events to {}", &self.outfile);
+            eprintln!("Dumping events to {}", self.outfile);
             eprint!("[CTRL+C] to exit  ");
         }
         // Putting the terminal input into raw mode is the only way we can catch Ctrl-C.  (This is

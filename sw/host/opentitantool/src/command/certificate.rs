@@ -95,8 +95,8 @@ impl CommandDispatch for CodegenCommand {
         // Generate C and header files.
         let (output_c, output_h) = if let Some(output_dir) = &self.output_dir {
             (
-                output_dir.join(format!("{}.c", &template_name)),
-                output_dir.join(format!("{}.h", &template_name)),
+                output_dir.join(format!("{}.c", template_name)),
+                output_dir.join(format!("{}.h", template_name)),
             )
         } else {
             (

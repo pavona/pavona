@@ -439,8 +439,8 @@ impl EmulatorProcess {
         fs::copy(source, &destination).with_context(|| {
             format!(
                 "Failed to copy resource file: {} to runtime directory: {}",
-                &source.display(),
-                &destination.display()
+                source.display(),
+                destination.display()
             )
         })?;
         Ok(())

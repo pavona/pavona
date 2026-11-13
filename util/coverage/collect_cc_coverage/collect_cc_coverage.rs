@@ -55,8 +55,8 @@ fn main() -> Result<()> {
 
         eprintln!("Profile:");
         eprintln!("  Profraw:  {:?}", path);
-        eprintln!("  BuildID:  {}", &profile.build_id);
-        eprintln!("  Firmware: {:?}", &profile.file_name);
+        eprintln!("  BuildID:  {}", profile.build_id);
+        eprintln!("  Firmware: {:?}", profile.file_name);
         debug_log!("{:?}", &profile.elf);
 
         profile.generate_profraw(&counter, &profraw_file).unwrap();
