@@ -177,7 +177,7 @@ impl DediprogSpi {
             0,
             &usbcmd,
         )?;
-        for chunk in rbuf.chunks_exact_mut(Self::READ_CHUNK_SIZE) {
+        for chunk in rbuf.as_chunks_mut::<{ Self::READ_CHUNK_SIZE }>().0 {
             self.inner
                 .borrow()
                 .device
@@ -235,7 +235,7 @@ impl DediprogSpi {
             0,
             &usbcmd,
         )?;
-        for chunk in wbuf.chunks_exact(Self::WRITE_CHUNK_SIZE) {
+        for chunk in wbuf.as_chunks::<{ Self::WRITE_CHUNK_SIZE }>().0 {
             let mut buf = [0xFFu8; 512];
             buf[0..Self::WRITE_CHUNK_SIZE].clone_from_slice(chunk);
             self.inner

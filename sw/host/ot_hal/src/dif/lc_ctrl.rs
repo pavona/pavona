@@ -327,8 +327,10 @@ impl DifLcCtrlToken {
         let mut out_words = [0u32; 4];
         let bytes = self.0.data;
         bytes
-            .chunks_exact(std::mem::size_of::<u32>())
-            .map(|chunk| u32::from_le_bytes(chunk.try_into().unwrap()))
+            .as_chunks::<{ std::mem::size_of::<u32>() }>()
+            .0
+            .iter()
+            .map(|chunk| u32::from_le_bytes(*chunk))
             .zip(&mut out_words)
             .for_each(|(word, out)| *out = word);
         out_words
