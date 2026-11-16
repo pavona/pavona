@@ -11,6 +11,7 @@ module keymgr_dpe
   import keymgr_pkg::*;
   import keymgr_dpe_pkg::*;
   import keymgr_dpe_reg_pkg::*;
+  import prim_mubi_pkg::*;
 #(
   parameter logic [NumAlerts-1:0] AlertAsyncOn = {NumAlerts{1'b1}},
   // Number of cycles a differential skew is tolerated on the alert signal
@@ -45,6 +46,7 @@ module keymgr_dpe
   // data interface to/from crypto modules
   output kmac_pkg::app_req_t kmac_data_o,
   input  kmac_pkg::app_rsp_t kmac_data_i,
+  output mubi4_t             kmac_sensitive_key_o,
 
   // whether kmac is masked
   // Note this input is not driving ANY logic directly.  Instead it is only used
@@ -606,6 +608,8 @@ module keymgr_dpe
     .cmd_error_o(kmac_cmd_err)
   );
 
+  // SEC_CM: INTERNAL.KEY.SW_NOACCESS
+  assign kmac_sensitive_key_o = mubi4_bool_to_mubi(kmac_key.valid);
 
   /////////////////////////////////////
   //  Side load key storage
@@ -802,7 +806,15 @@ module keymgr_dpe
   `ASSERT_KNOWN(KmacKeyKnownO_A, kmac_key_o)
   `ASSERT_KNOWN(AccKeyKnownO_A, acc_key_o)
   `ASSERT_KNOWN(KmacDataKnownO_A, kmac_data_o)
+  `ASSERT_KNOWN(KmacSensitiveKeyKnownO_A, kmac_sensitive_key_o)
 
+  // Verify the sensitive key indicator for KMAC
+  `ASSERT(KmacSensitiveKeyWhenInternalKey_A,
+          kmac_key.valid |->
+          kmac_sensitive_key_o == MuBi4True)
+  `ASSERT(KmacSensitiveKeyFalseWhenNoInternalKey_A,
+          !kmac_key.valid |->
+          kmac_sensitive_key_o == MuBi4False)
 
   // kmac parameter consistency
   // Both modules must be consistent with regards to masking assumptions

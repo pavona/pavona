@@ -584,6 +584,7 @@ module top_dragonfly #(
   kmac_pkg::app_req_t [KmacNumAppIntf-1:0] kmac_app_req;
   kmac_pkg::app_rsp_t [KmacNumAppIntf-1:0] kmac_app_rsp;
   logic       kmac_en_masking;
+  prim_mubi_pkg::mubi4_t       kmac_keymgr_sensitive_key;
   prim_mubi_pkg::mubi4_t [3:0] clkmgr_aon_idle;
   otp_ctrl_pkg::otp_lc_data_t       otp_ctrl_otp_lc_data;
   otp_ctrl_pkg::lc_otp_program_req_t       lc_ctrl_lc_otp_program_req;
@@ -1895,6 +1896,7 @@ module top_dragonfly #(
       .keymgr_key_i(keymgr_dpe_kmac_key),
       .app_i(kmac_app_req),
       .app_o(kmac_app_rsp),
+      .keymgr_sensitive_key_i(kmac_keymgr_sensitive_key),
       .entropy_o(edn0_edn_req[2]),
       .entropy_i(edn0_edn_rsp[2]),
       .idle_o(clkmgr_aon_idle[3]),
@@ -1941,6 +1943,7 @@ module top_dragonfly #(
       .acc_key_o(keymgr_dpe_acc_key),
       .kmac_data_o(kmac_app_req[0]),
       .kmac_data_i(kmac_app_rsp[0]),
+      .kmac_sensitive_key_o(kmac_keymgr_sensitive_key),
       .otp_key_i(otp_ctrl_otp_keymgr_key),
       .otp_device_id_i(keymgr_dpe_otp_device_id),
       .lc_keymgr_en_i(lc_ctrl_lc_keymgr_en),

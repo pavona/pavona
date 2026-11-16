@@ -177,8 +177,9 @@ module acc_top_sim #(
     .keymgr_key_i       ( kmac_sideload_key   ),
 
     // KeyMgr KDF datapath
-    .app_i              ( kmac_app_req_ifaces ),
-    .app_o              ( kmac_app_rsp_ifaces ),
+    .app_i                  ( kmac_app_req_ifaces ),
+    .app_o                  ( kmac_app_rsp_ifaces ),
+    .keymgr_sensitive_key_i ( prim_mubi_pkg::MuBi4False ),
 
     // Interrupts
     .intr_kmac_done_o   ( kmac_intr_kmac_done   ),
