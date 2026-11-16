@@ -101,6 +101,7 @@ module top_egret #(
   parameter int KmacNumAppIntf = 4,
   parameter kmac_pkg::app_config_t KmacAppCfg[KmacNumAppIntf] =
       '{kmac_pkg::AppCfgKeyMgr, kmac_pkg::AppCfgLcCtrl, kmac_pkg::AppCfgRomCtrl, kmac_pkg::AppCfgACC},
+  parameter int KmacAppIdxKeyMgr = 0,
   // parameters for keymgr
   parameter bit KeymgrUseOtpSeedsInsteadOfFlash = 0,
   parameter bit KeymgrKmacEnMasking = 1,
@@ -2564,6 +2565,7 @@ module top_egret #(
     .SecIdleAcceptSwMsg(SecKmacIdleAcceptSwMsg),
     .NumAppIntf(KmacNumAppIntf),
     .AppCfg(KmacAppCfg),
+    .AppIdxKeyMgr(KmacAppIdxKeyMgr),
     .RndCnstLfsrSeed(RndCnstKmacLfsrSeed),
     .RndCnstLfsrPerm(RndCnstKmacLfsrPerm),
     .RndCnstBufferLfsrSeed(RndCnstKmacBufferLfsrSeed),

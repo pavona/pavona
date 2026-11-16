@@ -84,6 +84,7 @@ module top_dragonfly #(
         kmac_pkg::AppCfgRomCtrl,
         kmac_pkg::AppCfgRomCtrl,
         kmac_pkg::AppCfgACC},
+  parameter int KmacAppIdxKeyMgr = 0,
   // parameters for keymgr_dpe
   parameter bit KeymgrDpeKmacEnMasking = 1,
   // parameters for csrng
@@ -1877,6 +1878,7 @@ module top_dragonfly #(
     .SecIdleAcceptSwMsg(SecKmacIdleAcceptSwMsg),
     .NumAppIntf(KmacNumAppIntf),
     .AppCfg(KmacAppCfg),
+    .AppIdxKeyMgr(KmacAppIdxKeyMgr),
     .RndCnstLfsrSeed(RndCnstKmacLfsrSeed),
     .RndCnstLfsrPerm(RndCnstKmacLfsrPerm),
     .RndCnstBufferLfsrSeed(RndCnstKmacBufferLfsrSeed),
