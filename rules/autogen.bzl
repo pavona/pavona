@@ -12,6 +12,7 @@ load(
     "pavona_require_top_attr",
     "pavona_select_ip_attr",
 )
+load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
 
 """Autogeneration rules for Pavona.
 
@@ -869,26 +870,32 @@ def _autogen_acc_insn_count_header(ctx):
         fail("Expected template to have a `.h.tpl` extension, got: " + str(ctx.files.srcs))
     header = ctx.actions.declare_file(template.basename[:-4])
 
-    # Extract the .elf file to check from the dependency list.
+    # Extract the .elf file to check, if any, from the dependency list.
     elf = [f for t in ctx.attr.deps for f in t[OutputGroupInfo].elf.to_list()]
     if len(elf) != 1:
         fail("Expected only one .elf file in dependencies, got: " + str(elf))
     elf = elf[0]
 
+    # Assemble inputs and arguments for the header generator.
+    inputs = [elf, template, hjson]
+    arguments = [
+        "--elf",
+        elf.path,
+        "--template",
+        template.path,
+        "--hjsonfile",
+        hjson.path,
+        "--headerfile",
+        header.path,
+    ]
+    if ctx.attr._skip_insn_counts[BuildSettingInfo].value:
+        arguments += ["--skip-insn-counts"]
+
     # Run the header generator.
     ctx.actions.run(
         outputs = [header],
-        inputs = [elf, template, hjson],
-        arguments = [
-            "-e",
-            elf.path,
-            "-t",
-            template.path,
-            "-j",
-            hjson.path,
-            "-o",
-            header.path,
-        ],
+        inputs = inputs,
+        arguments = arguments,
         executable = ctx.executable._generator,
     )
 
@@ -913,6 +920,9 @@ autogen_acc_insn_count_header = rule(
             default = "//hw/ip/acc/util:gen_instruction_count_header",
             executable = True,
             cfg = "exec",
+        ),
+        "_skip_insn_counts": attr.label(
+            default = "//sw/device/lib/crypto/impl:skip_insn_counts",
         ),
     },
 )

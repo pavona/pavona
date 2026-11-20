@@ -9,12 +9,18 @@ package(
 )
 
 load("//rules/pavona:defs.bzl", "PAVONA_CPU")
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 
 config_setting(
     name = "crypto_status_debug",
     define_values = {
         "crypto_status_debug": "true",
     },
+)
+
+bool_flag(
+    name = "skip_insn_counts",
+    build_setting_default = False,
 )
 
 cc_library(
