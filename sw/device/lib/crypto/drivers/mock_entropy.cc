@@ -66,5 +66,14 @@ status_t entropy_csrng_generate(const entropy_seed_material_t *seed_material,
 }
 
 status_t entropy_csrng_uninstantiate(void) { return OTCRYPTO_OK; }
+
+status_t entropy_csrng_oneshot(uint32_t *buf, size_t len,
+                               hardened_bool_t fips_check) {
+  (void)buf;
+  (void)len;
+  (void)fips_check;
+  // This mock does not support actually generating random values.
+  return OTCRYPTO_NOT_IMPLEMENTED;
+}
 }
 }  // namespace test
