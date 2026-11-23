@@ -52,14 +52,19 @@ interface spi_if
     endcase
   endtask : get_data_from_sio
 
-  function automatic bit [CSB_WIDTH-1:0] get_active_csb();
-    foreach (csb[i]) begin
-      if (csb[i] === 0) begin
-        return i;
+  // Waits until a chip select is low and returns its index. If csb goes low and back high within
+  // one time step, none is found low and the task goes back to waiting.
+  task automatic wait_active_csb(output bit [CSB_WIDTH-1:0] active_csb);
+    forever begin
+      wait (csb != '1);
+      foreach (csb[i]) begin
+        if (csb[i] === 1'b0) begin
+          active_csb = i;
+          return;
+        end
       end
     end
-    `uvm_fatal(msg_id, "Don't call this function - get_active_csb when there is no active CSB")
-  endfunction : get_active_csb
+  endtask : wait_active_csb
 
   initial forever begin
     @(posedge sck);
@@ -73,4 +78,6 @@ interface spi_if
     @(csb);
     if (en_chk) `DV_CHECK_LE($countones(NUM_CSB'(~csb)), 1, , , msg_id)
   end
+
+  `ASSERT_KNOWN(CsbKnown_A, csb, sck, !rst_n)
 endinterface : spi_if
