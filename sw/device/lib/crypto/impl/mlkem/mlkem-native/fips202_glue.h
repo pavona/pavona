@@ -8,11 +8,17 @@
 #include <stdint.h>
 
 #include "mlkem/src/common.h"
+#include "sw/device/lib/base/hardened.h"
 #include "sw/device/lib/crypto/drivers/kmac.h"
 #include "sw/device/lib/crypto/include/sha3.h"
 
 /** SHAKE128 rate in bytes. */
 #define SHAKE128_RATE 168
+
+// Trap on failure: mlkem-native cannot propagate FIPS-202 errors.
+static MLK_INLINE void mlk_fips202_check(status_t status) {
+  HARDENED_CHECK_EQ(status.value, kHardenedBoolTrue);
+}
 
 typedef struct {
 } MLK_ALIGN mlk_shake128ctx;
@@ -21,8 +27,8 @@ static MLK_INLINE void mlk_shake128_absorb_once(mlk_shake128ctx *state,
                                                 const uint8_t *input,
                                                 size_t inlen) {
   (void)state;
-  kmac_shake128_begin();
-  kmac_absorb(input, inlen);
+  mlk_fips202_check(kmac_shake128_begin());
+  mlk_fips202_check(kmac_absorb(input, inlen));
   kmac_process();
 }
 
@@ -30,7 +36,8 @@ static MLK_INLINE void mlk_shake128_squeezeblocks(uint8_t *output,
                                                   size_t nblocks,
                                                   mlk_shake128ctx *state) {
   (void)state;
-  kmac_squeeze_blocks(nblocks, kHardenedBoolFalse, (uint32_t *)output, NULL);
+  mlk_fips202_check(kmac_squeeze_blocks(nblocks, kHardenedBoolFalse,
+                                        (uint32_t *)output, NULL));
 }
 
 static MLK_INLINE void mlk_shake128_init(mlk_shake128ctx *state) {
@@ -39,7 +46,7 @@ static MLK_INLINE void mlk_shake128_init(mlk_shake128ctx *state) {
 
 static MLK_INLINE void mlk_shake128_release(mlk_shake128ctx *state) {
   (void)state;
-  kmac_squeeze_end(0, kHardenedBoolFalse, NULL, NULL);
+  mlk_fips202_check(kmac_squeeze_end(0, kHardenedBoolFalse, NULL, NULL));
 }
 
 static MLK_INLINE void mlk_shake256(uint8_t *output, size_t outlen,
@@ -50,7 +57,7 @@ static MLK_INLINE void mlk_shake256(uint8_t *output, size_t outlen,
 
   otcrypto_const_byte_buf_t d = {.data = input, .len = inlen};
 
-  otcrypto_shake256(d, &md);
+  mlk_fips202_check(otcrypto_shake256(d, &md));
 }
 
 static MLK_INLINE void mlk_sha3_256(uint8_t *output, const uint8_t *input,
@@ -61,7 +68,7 @@ static MLK_INLINE void mlk_sha3_256(uint8_t *output, const uint8_t *input,
 
   otcrypto_const_byte_buf_t d = {.data = input, .len = inlen};
 
-  otcrypto_sha3_256(d, &md);
+  mlk_fips202_check(otcrypto_sha3_256(d, &md));
 }
 
 static MLK_INLINE void mlk_sha3_512(uint8_t *output, const uint8_t *input,
@@ -72,7 +79,7 @@ static MLK_INLINE void mlk_sha3_512(uint8_t *output, const uint8_t *input,
 
   otcrypto_const_byte_buf_t d = {.data = input, .len = inlen};
 
-  otcrypto_sha3_512(d, &md);
+  mlk_fips202_check(otcrypto_sha3_512(d, &md));
 }
 
 #endif  // OPENTITAN_SW_DEVICE_LIB_CRYPTO_IMPL_MLKEM_MLKEM_NATIVE_FIPS202_GLUE_H_

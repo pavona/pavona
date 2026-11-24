@@ -23,6 +23,7 @@ cc_library(
     copts = ["-Wno-switch-default"],
     includes = ["."],
     deps = [
+        "//sw/device/lib/base:hardened",
         "//sw/device/lib/crypto/impl:sha3",
         "@mldsa_native//:mldsa_native_sources",
     ],

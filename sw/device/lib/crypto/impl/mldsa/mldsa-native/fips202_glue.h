@@ -8,6 +8,7 @@
 #include <stdint.h>
 
 #include "mldsa/src/common.h"
+#include "sw/device/lib/base/hardened.h"
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/crypto/drivers/kmac.h"
 #include "sw/device/lib/crypto/include/sha3.h"
@@ -16,6 +17,11 @@
 #define SHAKE128_RATE 168
 /** SHAKE256 rate in bytes. */
 #define SHAKE256_RATE 136
+
+// Trap on failure: mldsa-native cannot propagate FIPS-202 errors.
+static MLD_INLINE void mld_fips202_check(status_t status) {
+  HARDENED_CHECK_EQ(status.value, kHardenedBoolTrue);
+}
 
 typedef struct {
 } MLD_ALIGN mld_shake128ctx;
@@ -27,8 +33,8 @@ static MLD_INLINE void mld_shake128_absorb_once(mld_shake128ctx *state,
                                                 const uint8_t *input,
                                                 size_t inlen) {
   (void)state;
-  kmac_shake128_begin();
-  kmac_absorb(input, inlen);
+  mld_fips202_check(kmac_shake128_begin());
+  mld_fips202_check(kmac_absorb(input, inlen));
   kmac_process();
 }
 
@@ -36,18 +42,19 @@ static MLD_INLINE void mld_shake128_squeezeblocks(uint8_t *output,
                                                   size_t nblocks,
                                                   mld_shake128ctx *state) {
   (void)state;
-  kmac_squeeze_blocks(nblocks, kHardenedBoolFalse, (uint32_t *)output, NULL);
+  mld_fips202_check(kmac_squeeze_blocks(nblocks, kHardenedBoolFalse,
+                                        (uint32_t *)output, NULL));
 }
 
 static MLD_INLINE void mld_shake128_init(mld_shake128ctx *state) {
   (void)state;
-  kmac_shake128_begin();
+  mld_fips202_check(kmac_shake128_begin());
 }
 
 static MLD_INLINE void mld_shake128_absorb(mld_shake128ctx *state,
                                            const uint8_t *input, size_t inlen) {
   (void)state;
-  kmac_absorb(input, inlen);
+  mld_fips202_check(kmac_absorb(input, inlen));
 }
 
 static MLD_INLINE void mld_shake128_finalize(mld_shake128ctx *state) {
@@ -62,12 +69,14 @@ static MLD_INLINE void mld_shake128_squeeze(uint8_t *output, size_t outlen,
   size_t remainder = outlen % SHAKE128_RATE;
 
   if (nblocks > 0) {
-    kmac_squeeze_blocks(nblocks, kHardenedBoolFalse, (uint32_t *)output, NULL);
+    mld_fips202_check(kmac_squeeze_blocks(nblocks, kHardenedBoolFalse,
+                                          (uint32_t *)output, NULL));
   }
 
   if (remainder > 0) {
     uint8_t block[SHAKE128_RATE];
-    kmac_squeeze_blocks(1, kHardenedBoolFalse, (uint32_t *)block, NULL);
+    mld_fips202_check(
+        kmac_squeeze_blocks(1, kHardenedBoolFalse, (uint32_t *)block, NULL));
     for (size_t i = 0; i < remainder; i++) {
       output[nblocks * SHAKE128_RATE + i] = block[i];
     }
@@ -76,15 +85,15 @@ static MLD_INLINE void mld_shake128_squeeze(uint8_t *output, size_t outlen,
 
 static MLD_INLINE void mld_shake128_release(mld_shake128ctx *state) {
   (void)state;
-  kmac_squeeze_end(0, kHardenedBoolFalse, NULL, NULL);
+  mld_fips202_check(kmac_squeeze_end(0, kHardenedBoolFalse, NULL, NULL));
 }
 
 static MLD_INLINE void mld_shake256_absorb_once(mld_shake256ctx *state,
                                                 const uint8_t *input,
                                                 size_t inlen) {
   (void)state;
-  kmac_shake256_begin();
-  kmac_absorb(input, inlen);
+  mld_fips202_check(kmac_shake256_begin());
+  mld_fips202_check(kmac_absorb(input, inlen));
   kmac_process();
 }
 
@@ -92,18 +101,19 @@ static MLD_INLINE void mld_shake256_squeezeblocks(uint8_t *output,
                                                   size_t nblocks,
                                                   mld_shake256ctx *state) {
   (void)state;
-  kmac_squeeze_blocks(nblocks, kHardenedBoolFalse, (uint32_t *)output, NULL);
+  mld_fips202_check(kmac_squeeze_blocks(nblocks, kHardenedBoolFalse,
+                                        (uint32_t *)output, NULL));
 }
 
 static MLD_INLINE void mld_shake256_init(mld_shake256ctx *state) {
   (void)state;
-  kmac_shake256_begin();
+  mld_fips202_check(kmac_shake256_begin());
 }
 
 static MLD_INLINE void mld_shake256_absorb(mld_shake256ctx *state,
                                            const uint8_t *input, size_t inlen) {
   (void)state;
-  kmac_absorb(input, inlen);
+  mld_fips202_check(kmac_absorb(input, inlen));
 }
 
 static MLD_INLINE void mld_shake256_finalize(mld_shake256ctx *state) {
@@ -118,12 +128,14 @@ static MLD_INLINE void mld_shake256_squeeze(uint8_t *output, size_t outlen,
   size_t remainder = outlen % SHAKE256_RATE;
 
   if (nblocks > 0) {
-    kmac_squeeze_blocks(nblocks, kHardenedBoolFalse, (uint32_t *)output, NULL);
+    mld_fips202_check(kmac_squeeze_blocks(nblocks, kHardenedBoolFalse,
+                                          (uint32_t *)output, NULL));
   }
 
   if (remainder > 0) {
     uint8_t block[SHAKE256_RATE];
-    kmac_squeeze_blocks(1, kHardenedBoolFalse, (uint32_t *)block, NULL);
+    mld_fips202_check(
+        kmac_squeeze_blocks(1, kHardenedBoolFalse, (uint32_t *)block, NULL));
     for (size_t i = 0; i < remainder; i++) {
       output[nblocks * SHAKE256_RATE + i] = block[i];
     }
@@ -132,7 +144,7 @@ static MLD_INLINE void mld_shake256_squeeze(uint8_t *output, size_t outlen,
 
 static MLD_INLINE void mld_shake256_release(mld_shake256ctx *state) {
   (void)state;
-  kmac_squeeze_end(0, kHardenedBoolFalse, NULL, NULL);
+  mld_fips202_check(kmac_squeeze_end(0, kHardenedBoolFalse, NULL, NULL));
 }
 
 static MLD_INLINE void mld_shake256(uint8_t *output, size_t outlen,
@@ -143,7 +155,7 @@ static MLD_INLINE void mld_shake256(uint8_t *output, size_t outlen,
 
   otcrypto_const_byte_buf_t d = {.data = input, .len = inlen};
 
-  otcrypto_shake256(d, &md);
+  mld_fips202_check(otcrypto_shake256(d, &md));
 }
 
 static MLD_INLINE void mld_sha3_256(uint8_t *output, const uint8_t *input,
@@ -154,7 +166,7 @@ static MLD_INLINE void mld_sha3_256(uint8_t *output, const uint8_t *input,
 
   otcrypto_const_byte_buf_t d = {.data = input, .len = inlen};
 
-  otcrypto_sha3_256(d, &md);
+  mld_fips202_check(otcrypto_sha3_256(d, &md));
 }
 
 static MLD_INLINE void mld_sha3_512(uint8_t *output, const uint8_t *input,
@@ -165,7 +177,7 @@ static MLD_INLINE void mld_sha3_512(uint8_t *output, const uint8_t *input,
 
   otcrypto_const_byte_buf_t d = {.data = input, .len = inlen};
 
-  otcrypto_sha3_512(d, &md);
+  mld_fips202_check(otcrypto_sha3_512(d, &md));
 }
 
 #endif  // OPENTITAN_SW_DEVICE_LIB_CRYPTO_IMPL_MLDSA_MLDSA_NATIVE_FIPS202_GLUE_H_
