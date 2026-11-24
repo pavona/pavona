@@ -74,6 +74,8 @@ bazel-*
 
 # Site-specific bazel configuration
 .bazelrc-site
+# Nix shell bazel configuration
+.bazelrc-nix
 
 # Compilation database generated from build system
 compile_commands.json
@@ -101,3 +103,5 @@ doxylint-xml/
 
 # Generated remote cache .bazelrc file
 /.remote-cache.bazelrc
+# nix build result link to nix store
+/result
