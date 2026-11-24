@@ -172,3 +172,6 @@ build --remote_upload_local_results=false
 
 # Disable telemetry in `aspect_rules_lint`.
 common --repo_env=DO_NOT_TRACK=1
+
+# try to import the bazelrc built by the nix shell if you are running inside it
+try-import %workspace%/.bazelrc-nix
