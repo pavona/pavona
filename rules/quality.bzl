@@ -1,4 +1,5 @@
 # Copyright lowRISC contributors (OpenTitan project).
+# Copyright zeroRISC Inc.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
@@ -15,7 +16,9 @@ def _ensure_tag(tags, *tag):
             tags.append(t)
     return tags
 
-def _cc_aspect_impl(target, ctx, action_callback):
+_SKIP_DIRS = ["external", "sw/vendor", "third_party"]
+
+def _cc_aspect_impl(target, ctx, action_callback, extensions = ["c", "cc", "h"]):
     """Aspect implementation for C/C++ targets with configurable callback."""
 
     def make_output_group_info(files = []):
@@ -23,7 +26,7 @@ def _cc_aspect_impl(target, ctx, action_callback):
         args = {ctx.attr._output_group_name: files}
         return OutputGroupInfo(**args)
 
-    if ctx.rule.kind not in ["cc_library", "cc_binary", "cc_test"]:
+    if ctx.rule.kind not in ["cc_library", "cc_binary", "cc_test", "pavona_binary", "pavona_test"]:
         return [make_output_group_info()]
 
     if CcInfo in target:
@@ -54,9 +57,9 @@ def _cc_aspect_impl(target, ctx, action_callback):
 
     outputs = []
     for src in all_srcs:
-        if src.path.startswith("external/"):
+        if src.path.startswith(tuple([d + "/" for d in _SKIP_DIRS])):
             continue
-        if not src.extension in ["c", "cc", "h"]:
+        if not src.extension in extensions:
             continue
 
         generated_file = ctx.actions.declare_file(
@@ -89,7 +92,7 @@ def _cc_aspect_impl(target, ctx, action_callback):
             system_include_directories = cc_compile_ctx.system_includes,
             framework_include_directories = cc_compile_ctx.framework_includes,
             preprocessor_defines = depset(
-                direct = ctx.rule.attr.local_defines,
+                direct = getattr(ctx.rule.attr, "defines", []) + ctx.rule.attr.local_defines,
                 transitive = [cc_compile_ctx.defines],
             ),
         )
@@ -110,9 +113,39 @@ def _cc_aspect_impl(target, ctx, action_callback):
 #
 #  ./bazelisk.sh run @llvm_toolchain_llvm//:bin/clang-tidy -- --checks='*' --list-checks
 _CLANG_TIDY_CHECKS = [
-    "clang-analyzer-core.*",
-    # Disable advice to replace `memcpy` with `mempcy_s`.
-    "-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling",
+    "bugprone-infinite-loop",
+    "bugprone-macro-parentheses",
+    "bugprone-macro-repeated-side-effects",
+    "bugprone-misplaced-widening-cast",
+    "bugprone-not-null-terminated-result",
+    "bugprone-suspicious-memset-usage",
+    "bugprone-suspicious-semicolon",
+    "bugprone-swapped-arguments",
+    "clang-analyzer-core.DivideZero",
+    "clang-analyzer-core.NullPointerArithm",
+    "clang-analyzer-core.StackAddressEscape",
+    "clang-analyzer-core.uninitialized.ArraySubscript",
+    "clang-analyzer-core.uninitialized.UndefReturn",
+    "clang-analyzer-core.VLASize",
+    "clang-analyzer-security.cert.env.InvalidPtr",
+    "clang-analyzer-security.FloatLoopCounter",
+    "clang-analyzer-security.insecureAPI.bcmp",
+    "clang-analyzer-security.insecureAPI.bcopy",
+    "clang-analyzer-security.insecureAPI.bzero",
+    "clang-analyzer-security.insecureAPI.getpw",
+    "clang-analyzer-security.insecureAPI.gets",
+    "clang-analyzer-security.insecureAPI.mkstemp",
+    "clang-analyzer-security.insecureAPI.mktemp",
+    "clang-analyzer-security.insecureAPI.rand",
+    "clang-analyzer-security.insecureAPI.strcpy",
+    "clang-analyzer-security.insecureAPI.UncheckedReturn",
+    "clang-analyzer-security.insecureAPI.vfork",
+    "clang-analyzer-security.MmapWriteExec",
+    "clang-analyzer-security.PutenvStackArray",
+    "clang-analyzer-security.SetgidSetuidOrder",
+    "clang-analyzer-security.VAList",
+    "clang-analyzer-unix.cstring.BadSizeArg",
+    "clang-analyzer-unix.cstring.NullArg",
 ]
 
 def _clang_tidy_run_action(ctx, cc_toolchain, cc_compile_ctx, generated_file, command_line, src):
@@ -144,6 +177,10 @@ def _clang_tidy_run_action(ctx, cc_toolchain, cc_compile_ctx, generated_file, co
     # Specify a regex header filter. Without this, clang-tidy will not
     # report or fix errors in header files.
     args.add("--header-filter=.*\\.h$")
+
+    # Skip headers from _SKIP_DIRS.
+    args.add("--exclude-header-filter=(^|/)({})/".format("|".join(_SKIP_DIRS)))
+
     args.add("--use-color")
 
     for arg in command_line:
@@ -154,11 +191,17 @@ def _clang_tidy_run_action(ctx, cc_toolchain, cc_compile_ctx, generated_file, co
     # Tell clang-tidy which source file to analyze.
     args.add(src)
 
+    # Adding "--" avoids noisy output about not finding a compilation database.
+    # This flag says that the argument list is complete and that compile_commands.json
+    # should not be loaded.
+    # See also the comment in rules/scripts/clang_tidy.py
+    args.add("--")
+
     ctx.actions.run(
         executable = ctx.attr._clang_tidy_wrapper.files_to_run,
         arguments = [args],
         inputs = depset(
-            direct = [src],
+            direct = [src] + [f for f in ctx.rule.files.srcs if f.extension == "h"],
             transitive = [
                 cc_toolchain.all_files,
                 cc_compile_ctx.headers,
@@ -169,9 +212,9 @@ def _clang_tidy_run_action(ctx, cc_toolchain, cc_compile_ctx, generated_file, co
         progress_message = "Running clang tidy on {}".format(src.path),
     )
 
-def _make_clang_tidy_aspect(enable_fix):
+def _make_clang_tidy_aspect(enable_fix, **kwargs):
     return aspect(
-        implementation = lambda target, ctx: _cc_aspect_impl(target, ctx, _clang_tidy_run_action),
+        implementation = lambda target, ctx: _cc_aspect_impl(target, ctx, _clang_tidy_run_action, **kwargs),
         attr_aspects = ["deps"],
         attrs = {
             "_clang_tidy_wrapper": attr.label(
@@ -199,6 +242,7 @@ def _make_clang_tidy_aspect(enable_fix):
 
 clang_tidy_fix_aspect = _make_clang_tidy_aspect(True)
 clang_tidy_check_aspect = _make_clang_tidy_aspect(False)
+clang_tidy_ci_aspect = _make_clang_tidy_aspect(False, extensions = ["c", "h"])
 
 def _audit_sec_mmio_calls_run_action(ctx, cc_toolchain, cc_compile_ctx, generated_file, command_line, src):
     """Generates an action that runs the sec_mmio audit script on one source."""
