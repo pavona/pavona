@@ -594,7 +594,7 @@ typedef struct otcrypto_blinded_key {
   /**
    * Key configuration information.
    */
-  const otcrypto_key_config_t config;
+  otcrypto_key_config_t config;
   /**
    * Length of blinded key material in bytes.
    */
