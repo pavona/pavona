@@ -178,6 +178,12 @@ This means the internal key, even though functionally 256b, is maintained as 512
 The KMAC processed outputs are also in 2-shares.
 For `generate-output-sw` commands, software is responsible for determining whether the key manager output should be preserved in shares or combined.
 
+### Sensitive key indicator
+
+The internal key, which must never be visible to software, is handed to the KMAC engine over the same sideload interface that also carries the sideload key of that engine.
+To protect it, keymgr_dpe provides a sensitive key indicator (`mubi4`):
+* `kmac_sensitive_key_o` is `kMultiBitBool4True` while KMAC is the KDF engine and the internal key is valid, i.e. it is being forwarded to KMAC.
+
 ## Errors, Faults and Alerts
 
 The key manager has two overall categories of errors:

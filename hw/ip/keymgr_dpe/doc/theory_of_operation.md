@@ -220,6 +220,12 @@ During key generation operations, KDF inputs are 0 padded to `GenDataWidth` bits
 * `dest_seed` is a 256-bit diversification value for each cryptographic key type {AES, KMAC, ACC}.
 * `output_key` is a 256-bit diversification value for distinguishing software and sideload keys.
 
+#### Sensitive key indicator
+
+The internal key, which must never be visible to software, is handed to the KMAC engine over the same sideload interface that also carries the sideload key of that engine.
+To protect it, keymgr_dpe provides a sensitive key indicator (`mubi4`):
+* `kmac_sensitive_key_o` is `kMultiBitBool4True` while KMAC is the KDF engine and the internal key is valid, i.e. it is being forwarded to KMAC.
+
 ### Life Cycle Connection
 The function of the key manager is directly managed by the [life cycle controller](../../lc_ctrl/doc/theory_of_operation.md#key_manager_en).
 
