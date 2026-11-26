@@ -76,13 +76,15 @@ enum ot_status_create_record_magic {
   OT_SCR_UNKNOWN_MOD_ID = 0xffffffff,
 };
 
-#ifdef __cplusplus
+#if defined(__cplusplus) || OT_BUILD_FOR_STATIC_ANALYZER
 /* Recording statuses in C++ is not really useful since that means the code
  * will not run on the target. It also creates problems with g++ because
  * some statuses are created in classes and putting symbols in sections from
- * both global functions and classes creates in conflict in section types. */
+ * both global functions and classes creates in conflict in section types.
+ * Static analysis does not need the records either, and clang-tidy passes
+ * absolute paths, so __FILE__ can be longer than the filename field. */
 #define _RECORD_STATUS_CREATE(...)
-#else /* __cplusplus */
+#else /* defined(__cplusplus) || OT_BUILD_FOR_STATIC_ANALYZER */
 #define _RECORD_STATUS_CREATE(code_val, mod_id, file)                      \
   /* We are only interested in non-Ok statuses so we try to avoid them. */ \
   /* Assume that the code is a constant value so that the compiler will */ \
@@ -101,7 +103,7 @@ enum ot_status_create_record_magic {
       .filename = file, /* NOLINT(bugprone-macro-parentheses) */ \
     }; \
   })
-#endif /* __cplusplus */
+#endif /* defined(__cplusplus) || OT_BUILD_FOR_STATIC_ANALYZER */
 
 #define _DIF_RESULT_INTO_STATUS(val_)                                       \
   ({                                                                        \
