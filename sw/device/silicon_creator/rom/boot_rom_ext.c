@@ -446,10 +446,6 @@ static rom_error_t rom_boot_rom_ext(const manifest_t *manifest,
   }
   HARDENED_CHECK_EQ(manifest, manifest_check);
 
-#if OT_BUILD_FOR_STATIC_ANALYZER
-  assert(manifest_check != NULL);
-#endif
-
   if (launder32(manifest_check->address_translation) == kHardenedBoolTrue) {
     HARDENED_CHECK_EQ(manifest_check->address_translation, kHardenedBoolTrue);
     HARDENED_CHECK_EQ(rom_ext_vma_get(manifest_check,
