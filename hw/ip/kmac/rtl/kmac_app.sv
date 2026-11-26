@@ -743,6 +743,7 @@ module kmac_app
     // Handle errors outside the terminal error state.
     if (st_d != StTerminalError) begin
       // Key from keymgr is used but not valid, so abort into the invalid key error state.
+      // SEC_CM: KEYMGR_SENSITIVE_KEY.INTERSIG.MUBI
       if ((keymgr_key_used && !keymgr_key_i.valid) || err_sensitive_key_used) begin
         st_d = StKeyMgrErrKeyNotValid;
       end
