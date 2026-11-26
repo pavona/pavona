@@ -582,10 +582,16 @@ inline uintptr_t ct_cmovw(ct_boolw_t c, uintptr_t a, uintptr_t b) {
       ::"r"((uint32_t)(a_)), "r"((uint32_t)(b_)))
 // clang-format on
 
+// When we're building for static analysis, use a trap the analyzer knows does
+// not return.
+#if OT_BUILD_FOR_STATIC_ANALYZER
+#define HARDENED_TRAP_() __builtin_trap()
+#else
 #define HARDENED_TRAP_()                      \
   do {                                        \
     asm volatile(HARDENED_UNIMP_SEQUENCE_()); \
   } while (false)
+#endif
 
 #else  // OT_DISABLE_HARDENING
 // We allow disabling hardening to measure the impact of the hardened sequences
