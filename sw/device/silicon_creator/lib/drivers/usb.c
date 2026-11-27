@@ -356,15 +356,16 @@ static void handle_in(void) {
     }
 
     // Complete the transfer.
+    uint8_t ep_addr = ep;
     if ((endpoint->type & kUsbEpTypeControl) == 0) {
-      ep |= kUsbDirIn;
+      ep_addr |= kUsbDirIn;
     }
     if (endpoint->transfer.flags & kUsbTransferFlagsZlpAck) {
       endpoint->transfer.flags = 0;
       endpoint = out_endpoints + ep;
     }
     endpoint->transfer.flags |= kUsbTransferFlagsDone | error;
-    endpoint->handler(endpoint->user_ctx, ep, endpoint->transfer.flags,
+    endpoint->handler(endpoint->user_ctx, ep_addr, endpoint->transfer.flags,
                       &endpoint->transfer.bytes_transfered);
   }
 }
