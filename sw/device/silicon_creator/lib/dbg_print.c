@@ -13,7 +13,6 @@
 #include <stdio.h>
 #endif
 
-#include "sw/device/lib/base/bitfield.h"
 #include "sw/device/lib/base/csr.h"
 #include "sw/device/silicon_creator/lib/drivers/uart.h"
 #include "sw/device/silicon_creator/lib/epmp_defs.h"
@@ -167,7 +166,7 @@ void dbg_print_epmp(void) {
     uint32_t addr = pmpaddr[i];
     uint32_t size = 0;
     if (mode == EPMP_CFG_A_NAPOT) {
-      size = 1 << bitfield_count_trailing_zeroes32(~addr);
+      size = (addr + 1) & ~addr;
       addr = addr & ~(size - 1);
       size <<= 3;
     } else if (mode == EPMP_CFG_A_TOR) {
