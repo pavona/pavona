@@ -292,7 +292,6 @@ cc_library(
     deps = [
         ":epmp_defs",
         ":error",
-        "//sw/device/lib/base:bitfield",
         "//sw/device/lib/base:csr",
         "//sw/device/lib/base:macros",
         "//sw/device/silicon_creator/lib/drivers:uart",

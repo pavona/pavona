@@ -93,15 +93,14 @@ bool ibex_addr_remap_is_enabled(size_t slot) {
 static bool remap_verify(uint32_t reg_matching, uint32_t reg_remap,
                          uint32_t matching_addr, uint32_t remap_addr,
                          size_t size) {
-  /* Check that matching register is non-zero
+  /* Check that matching register is neither zero nor all ones
    * (otherwise the NAPOT formula below does not work) */
-  if (reg_matching == 0) {
+  if (reg_matching == 0 || reg_matching == UINT32_MAX) {
     return false;
   }
 
   /* decode NAPOT encoding */
-  uint32_t reg_matching_size =
-      1 << bitfield_count_trailing_zeroes32(~reg_matching);
+  uint32_t reg_matching_size = (reg_matching + 1) & ~reg_matching;
   uint32_t reg_matching_addr = reg_matching & ~(reg_matching_size - 1);
 
   /* Check that the matching address is within the remap range */
