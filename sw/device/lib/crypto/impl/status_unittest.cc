@@ -21,7 +21,7 @@ TEST(Status, OkIsHardenedTrue) {
 
 int HammingDistance(int32_t a, int32_t b) {
   // The hamming distance is the number of bits different between the two words.
-  return bitfield_popcount32(a ^ b);
+  return bitfield_popcount32(static_cast<uint32_t>(a ^ b));
 }
 
 // Check the Hamming distances of the top-level error codes.
