@@ -205,7 +205,7 @@ void _ottf_main(void) {
   //
   // Note that performing these comparisons on their addresses is UB, and will
   // cause this entire function to get deleted by the compiler.
-  if (&_bss_start > &_bss_end || &_data_start > &_data_end) {
+  if (bss_start_addr > bss_end_addr || data_start_addr > data_end_addr) {
     // Something has gone terribly wrong and we have no hope of continuing the
     // test, so we're going to just abort.
     abort();
@@ -213,8 +213,8 @@ void _ottf_main(void) {
 
   // Ensure that .bss was *actually* zeroed at the start of execution. If it
   // wasn't, we note the offset from _bss_start at which it wasn't.
-  char *bss = &_bss_start;
-  ptrdiff_t bss_len = &_bss_end - &_bss_start;
+  char *bss = (char *)bss_start_addr;
+  ptrdiff_t bss_len = (ptrdiff_t)(bss_end_addr - bss_start_addr);
   int bad_bss_index = -1;
   for (int i = 0; i < bss_len; ++i) {
     if (bss[i] != 0) {
@@ -224,9 +224,9 @@ void _ottf_main(void) {
   }
 
   // Similarly, ensure that .data has the values in the init section.
-  char *data = &_data_start;
-  char *data_init = &_data_init_start;
-  ptrdiff_t data_len = &_data_end - &_data_start;
+  char *data = (char *)data_start_addr;
+  char *data_init = (char *)data_init_start_addr;
+  ptrdiff_t data_len = (ptrdiff_t)(data_end_addr - data_start_addr);
   int bad_data_index = -1;
   for (int i = 0; i < data_len; ++i) {
     if (data[i] != data_init[i]) {
