@@ -279,7 +279,7 @@ status_t keyblob_from_key_and_mask(const uint32_t *key, const uint32_t *mask,
   // share0 = key ^ mask, share1 = mask
   size_t key_words = keyblob_share_num_words(config);
   size_t i = 0;
-  for (; launder32(i) < key_words; i++) {
+  for (; launderw(i) < key_words; i++) {
     keyblob[i] = key[i] ^ mask[i];
   }
   HARDENED_CHECK_EQ(i, key_words);
@@ -304,7 +304,7 @@ status_t keyblob_remask(otcrypto_blinded_key_t *key) {
   uint32_t mask[16];
   size_t num_chunks = ceil_div(key_share_words, ARRAYSIZE(mask));
   size_t chunk = 0;
-  for (; launder32(chunk) < num_chunks; chunk++) {
+  for (; launderw(chunk) < num_chunks; chunk++) {
     size_t off = chunk * ARRAYSIZE(mask);
     size_t n = key_share_words - off;
     if (n > ARRAYSIZE(mask)) {

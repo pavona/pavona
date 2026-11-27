@@ -86,7 +86,7 @@ status_t aes_kwp_wrap(const aes_key_t kek, uint32_t *buf,
   // byte-length encoded as a big-endian 32-bit integer.
   uint32_t A[kSemiblockWords];
   A[0] = 0xa65959a6;
-  A[1] = __builtin_bswap32(plaintext_len);
+  A[1] = __builtin_bswap32((uint32_t)plaintext_len);
 
   uint64_t t = 1;
   for (size_t j = 0; j < 6; j++) {
@@ -219,7 +219,7 @@ status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
   // this check isn't constant-time.
   unsigned char *pad_start = ((unsigned char *)buf) + *plaintext_len;
   size_t i;
-  for (i = 0; launder32(i) < pad_len; ++i) {
+  for (i = 0; launderw(i) < pad_len; ++i) {
     if (launder32(pad_start[i]) != 0) {
       *success = kHardenedBoolFalse;
       memset(buf, 0, ciphertext_len);

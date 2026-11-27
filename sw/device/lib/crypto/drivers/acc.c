@@ -95,7 +95,7 @@ static status_t check_offset_len(uint32_t offset_bytes, size_t num_words,
   if (num_words > UINT32_MAX / sizeof(uint32_t)) {
     return OTCRYPTO_BAD_ARGS;
   }
-  uint32_t num_bytes = num_words * sizeof(uint32_t);
+  uint32_t num_bytes = (uint32_t)(num_words * sizeof(uint32_t));
 
   if (offset_bytes > UINT32_MAX - num_bytes) {
     return OTCRYPTO_BAD_ARGS;
@@ -172,7 +172,7 @@ status_t acc_dmem_write(size_t num_words, const uint32_t *src,
   for (size_t i = 0; i < random_order_len(&iter_copy); i++) {
     size_t idx = random_order_advance(&iter_copy);
     if (idx < num_words) {
-      uint32_t addr = dest + idx * sizeof(uint32_t);
+      uint32_t addr = dest + (uint32_t)(idx * sizeof(uint32_t));
       uint32_t value = src[idx];
       update_checksum_for_write(&checksum, addr, value);
     }
@@ -188,9 +188,9 @@ status_t acc_dmem_write(size_t num_words, const uint32_t *src,
     // Prevent the compiler from re-ordering the loop.
     barrierw(offset);
 
-    if (launder32(idx) < num_words) {
+    if (launderw(idx) < num_words) {
       HARDENED_CHECK_LT(idx, num_words);
-      uint32_t addr = dest + offset;
+      uint32_t addr = dest + (uint32_t)offset;
       uint32_t value = src[idx];
       abs_mmio_write32(dmem_addr + addr, value);
     }
@@ -212,9 +212,10 @@ status_t acc_dmem_set(size_t num_words, const uint32_t src, acc_addr_t dest) {
   // No need to randomize here, since all the values are the same.
   size_t i = 0;
   const uint32_t kBase = acc_base();
-  for (; launder32(i) < num_words; ++i) {
-    abs_mmio_write32(kBase + ACC_DMEM_REG_OFFSET + dest + i * sizeof(uint32_t),
-                     src);
+  for (; launderw(i) < num_words; ++i) {
+    abs_mmio_write32(
+        kBase + ACC_DMEM_REG_OFFSET + dest + (uint32_t)(i * sizeof(uint32_t)),
+        src);
     HARDENED_CHECK_LT(i, num_words);
   }
   HARDENED_CHECK_EQ(i, num_words);
@@ -226,9 +227,9 @@ status_t acc_dmem_read(size_t num_words, acc_addr_t src, uint32_t *dest) {
 
   size_t i = 0;
   const uint32_t kBase = acc_base();
-  for (; launder32(i) < num_words; ++i) {
+  for (; launderw(i) < num_words; ++i) {
     dest[i] = abs_mmio_read32(kBase + ACC_DMEM_REG_OFFSET + src +
-                              i * sizeof(uint32_t));
+                              (uint32_t)(i * sizeof(uint32_t)));
   }
   HARDENED_CHECK_EQ(i, num_words);
 

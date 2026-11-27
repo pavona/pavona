@@ -79,8 +79,10 @@ static status_t write_key(const aes_key_t key) {
   // Write random words to remaining key registers.
   size_t i = key.key_len;
   for (; i < kAesKeyWordLenMax; i++) {
-    abs_mmio_write32(share0 + i * sizeof(uint32_t), ibex_rnd32_read());
-    abs_mmio_write32(share1 + i * sizeof(uint32_t), ibex_rnd32_read());
+    abs_mmio_write32(share0 + (uint32_t)(i * sizeof(uint32_t)),
+                     ibex_rnd32_read());
+    abs_mmio_write32(share1 + (uint32_t)(i * sizeof(uint32_t)),
+                     ibex_rnd32_read());
   }
   HARDENED_CHECK_EQ(i, kAesKeyWordLenMax);
 
@@ -150,7 +152,7 @@ static status_t compute_ctrl_reg(const aes_key_t key, hardened_bool_t encrypt,
   // Translate the key length to the hardware-encoding value and write the
   // control reg field.
   hardened_bool_t len_written = kHardenedBoolFalse;
-  switch (launder32(key.key_len)) {
+  switch (launderw(key.key_len)) {
     case kAesKeyWordLen128:
       HARDENED_CHECK_EQ(key.key_len, kAesKeyWordLen128);
       *ctrl_reg =
@@ -217,8 +219,9 @@ static status_t set_phase(aes_gcm_hw_phase_t phase, size_t num_valid_bytes) {
   }
   HARDENED_TRY(spin_until(AES_STATUS_IDLE_BIT));
 
-  uint32_t reg = bitfield_field32_write(
-      0, AES_CTRL_GCM_SHADOWED_NUM_VALID_BYTES_FIELD, num_valid_bytes);
+  uint32_t reg =
+      bitfield_field32_write(0, AES_CTRL_GCM_SHADOWED_NUM_VALID_BYTES_FIELD,
+                             (uint32_t)num_valid_bytes);
   reg = bitfield_field32_write(reg, AES_CTRL_GCM_SHADOWED_PHASE_FIELD, phase);
   abs_mmio_write32_shadowed(aes_base() + AES_CTRL_GCM_SHADOWED_REG_OFFSET, reg);
 
@@ -362,7 +365,7 @@ static status_t gcm_begin(const aes_key_t key, const aes_block_t *iv,
   // The last word is the counter, which the hardware derives from the IV.
   uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
   for (size_t i = 0; i < kAesGcmHwIvNumWords; ++i) {
-    abs_mmio_write32(iv_offset + i * sizeof(uint32_t), iv->data[i]);
+    abs_mmio_write32(iv_offset + (uint32_t)(i * sizeof(uint32_t)), iv->data[i]);
   }
   abs_mmio_write32(iv_offset + kAesGcmHwIvNumWords * sizeof(uint32_t), 0);
 
@@ -429,7 +432,7 @@ status_t aes_gcm_hw_process(aes_gcm_hw_phase_t phase, size_t len,
   }
 
   size_t done = 0;
-  while (launder32(done) < len) {
+  while (launderw(done) < len) {
     size_t n = len - done > kAesBlockNumBytes ? kAesBlockNumBytes : len - done;
     // Enter the phase before the first block, and before a partial last block
     // to set the correct number of valid bytes.
@@ -454,7 +457,7 @@ static status_t gcm_save(aes_block_t *ghash_state, aes_block_t *iv) {
   HARDENED_TRY(spin_until(AES_STATUS_IDLE_BIT));
   uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
   for (size_t i = 0; i < ARRAYSIZE(iv->data); ++i) {
-    iv->data[i] = abs_mmio_read32(iv_offset + i * sizeof(uint32_t));
+    iv->data[i] = abs_mmio_read32(iv_offset + (uint32_t)(i * sizeof(uint32_t)));
   }
   return OTCRYPTO_OK;
 }
@@ -490,7 +493,7 @@ status_t aes_gcm_hw_restore(const aes_key_t key, hardened_bool_t encrypt,
   // Load the IV register, including the counter of the data processed so far.
   uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
   for (size_t i = 0; i < ARRAYSIZE(iv->data); ++i) {
-    abs_mmio_write32(iv_offset + i * sizeof(uint32_t), iv->data[i]);
+    abs_mmio_write32(iv_offset + (uint32_t)(i * sizeof(uint32_t)), iv->data[i]);
   }
   // Switch to `phase`.
   return set_phase(phase, kAesBlockNumBytes);

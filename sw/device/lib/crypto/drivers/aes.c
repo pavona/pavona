@@ -79,8 +79,10 @@ static status_t aes_write_key(aes_key_t key) {
   // Write random words to remaining key registers.
   size_t i = key.key_len;
   for (; i < kAesKeyWordLenMax; i++) {
-    abs_mmio_write32(share0 + i * sizeof(uint32_t), ibex_rnd32_read());
-    abs_mmio_write32(share1 + i * sizeof(uint32_t), ibex_rnd32_read());
+    abs_mmio_write32(share0 + (uint32_t)(i * sizeof(uint32_t)),
+                     ibex_rnd32_read());
+    abs_mmio_write32(share1 + (uint32_t)(i * sizeof(uint32_t)),
+                     ibex_rnd32_read());
   }
   HARDENED_CHECK_EQ(i, kAesKeyWordLenMax);
 
@@ -187,7 +189,7 @@ static status_t compute_ctrl_reg(aes_key_t key, hardened_bool_t encrypt,
   // Translate the key length to the hardware-encoding value and write the
   // control reg field.
   hardened_bool_t len_written = kHardenedBoolFalse;
-  switch (launder32(key.key_len)) {
+  switch (launderw(key.key_len)) {
     case kAesKeyWordLen128:
       HARDENED_CHECK_EQ(key.key_len, kAesKeyWordLen128);
       *ctrl_reg =
@@ -282,7 +284,8 @@ static status_t aes_begin(aes_key_t key, const aes_block_t *iv,
     HARDENED_CHECK_NE(key.mode, kAesCipherModeEcb);
     uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
     for (size_t i = 0; i < ARRAYSIZE(iv->data); ++i) {
-      abs_mmio_write32(iv_offset + i * sizeof(uint32_t), iv->data[i]);
+      abs_mmio_write32(iv_offset + (uint32_t)(i * sizeof(uint32_t)),
+                       iv->data[i]);
     }
   }
 
@@ -347,7 +350,8 @@ status_t aes_end(aes_block_t *iv) {
     // Read back the current IV from the hardware.
     uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
     for (size_t i = 0; i < ARRAYSIZE(iv->data); ++i) {
-      iv->data[i] = abs_mmio_read32(iv_offset + i * sizeof(uint32_t));
+      iv->data[i] =
+          abs_mmio_read32(iv_offset + (uint32_t)(i * sizeof(uint32_t)));
     }
   }
 

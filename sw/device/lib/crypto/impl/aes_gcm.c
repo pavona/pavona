@@ -261,7 +261,7 @@ static status_t aes_gcm_check_tag_length(size_t word_len,
   HARDENED_CHECK_GT(bit_len, 0);
   HARDENED_CHECK_EQ(bit_len % 32, 0);
 
-  if (launder32(word_len) != bit_len / 32) {
+  if (launderw(word_len) != bit_len / 32) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(word_len, bit_len / 32);
@@ -299,7 +299,7 @@ static status_t load_key_if_sideloaded(const aes_key_t key) {
   }
   HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
   keymgr_diversification_t diversification;
-  uint32_t key_bytelen = key.key_len * sizeof(uint32_t);
+  uint32_t key_bytelen = (uint32_t)(key.key_len * sizeof(uint32_t));
   HARDENED_TRY(keyblob_buffer_to_keymgr_diversification(
       key.key_shares[0], key_bytelen, kOtcryptoKeyModeAesGcm,
       &diversification));
@@ -374,7 +374,7 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt(otcrypto_blinded_key_t *key,
   }
 
   // Ensure the plaintext and ciphertext lengths match.
-  if (launder32(ciphertext.len) != plaintext.len) {
+  if (launderw(ciphertext.len) != plaintext.len) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(ciphertext.len, plaintext.len);
@@ -436,7 +436,7 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt(
   HARDENED_TRY(load_key_if_sideloaded(aes_key));
 
   // Ensure the plaintext and ciphertext lengths match.
-  if (launder32(ciphertext.len) != plaintext.len) {
+  if (launderw(ciphertext.len) != plaintext.len) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(ciphertext.len, plaintext.len);

@@ -253,7 +253,7 @@ static status_t get_block(otcrypto_const_byte_buf_t input,
   // Randomize the destination buffer.
   hardened_memshred(block->data, ARRAYSIZE(block->data));
 
-  if (launder32(index) < num_full_blocks) {
+  if (launderw(index) < num_full_blocks) {
     HARDENED_CHECK_LT(index, num_full_blocks);
     // No need to worry about padding, just copy the data into the output
     // block.
@@ -309,7 +309,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
   } else if (aes_operation == kOtcryptoAesOperationDecrypt) {
     // If the operation is decryption, the input length must be divisible by
     // the block size.
-    if (launder32(cipher_input.len) % kAesBlockNumBytes != 0) {
+    if (launderw(cipher_input.len) % kAesBlockNumBytes != 0) {
       return OTCRYPTO_BAD_ARGS;
     }
     HARDENED_CHECK_EQ(cipher_input.len % kAesBlockNumBytes, 0);
@@ -320,7 +320,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
   //   - Input length must be nonzero.
   //   - Output length must match number of input blocks.
   if (cipher_input.len == 0 ||
-      launder32(cipher_output.len) != input_nblocks * kAesBlockNumBytes) {
+      launderw(cipher_output.len) != input_nblocks * kAesBlockNumBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(cipher_output.len, input_nblocks * kAesBlockNumBytes);
@@ -334,7 +334,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
     HARDENED_CHECK_NE(aes_mode, kAesCipherModeEcb);
 
     // The IV must be exactly one block long.
-    if (launder32(iv.len) != kAesBlockNumWords) {
+    if (launderw(iv.len) != kAesBlockNumWords) {
       return OTCRYPTO_BAD_ARGS;
     }
     HARDENED_CHECK_EQ(iv.len, kAesBlockNumWords);
@@ -389,7 +389,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
 
   // Provide the first `block_offset` number of input blocks and call the AES
   // cipher.
-  for (i = 0; launder32(i) < block_offset; ++i) {
+  for (i = 0; launderw(i) < block_offset; ++i) {
     HARDENED_TRY(get_block(cipher_input, aes_padding, i, &block_in));
     HARDENED_TRY(aes_update(/*dest=*/NULL, &block_in));
   }
@@ -398,7 +398,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
 
   // Call the AES cipher while providing new input and copying data to the
   // output buffer.
-  for (i = block_offset; launder32(i) < input_nblocks; ++i) {
+  for (i = block_offset; launderw(i) < input_nblocks; ++i) {
     HARDENED_TRY(get_block(cipher_input, aes_padding, i, &block_in));
     hardened_memshred(block_out.data, ARRAYSIZE(block_out.data));
     HARDENED_TRY(aes_update(&block_out, &block_in));
@@ -411,7 +411,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
 
   // Retrieve the output from the final `block_offset` blocks (providing no
   // input).
-  for (i = block_offset; launder32(i) > 0; --i) {
+  for (i = block_offset; launderw(i) > 0; --i) {
     HARDENED_TRY(aes_update(&block_out, /*src=*/NULL));
     // TODO(lowrisc/opentitan#17711) Change to `hardened_memcpy`.
     memcpy(&cipher_output.data[(input_nblocks - i) * kAesBlockNumBytes],

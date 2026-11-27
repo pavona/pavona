@@ -253,7 +253,7 @@ otcrypto_status_t otcrypto_key_wrap(const otcrypto_blinded_key_t *key_to_wrap,
   hardened_memcpy(plaintext, (const uint32_t *)&key_to_wrap->config,
                   config_words);
   plaintext[config_words] = key_to_wrap->checksum;
-  plaintext[config_words + 1] = keyblob_words;
+  plaintext[config_words + 1] = (uint32_t)keyblob_words;
   hardened_memcpy(plaintext + config_words + 2, key_to_wrap->keyblob,
                   keyblob_words);
 
@@ -376,9 +376,9 @@ otcrypto_status_t otcrypto_import_blinded_key(
   HARDENED_TRY(keyblob_ensure_xor_masked(blinded_key->config));
 
   // Check the lengths of the shares.
-  size_t share_words = launder32(keyblob_share_num_words(blinded_key->config));
-  if (launder32(key_share0.len) != share_words ||
-      launder32(key_share1.len) != share_words) {
+  size_t share_words = launderw(keyblob_share_num_words(blinded_key->config));
+  if (launderw(key_share0.len) != share_words ||
+      launderw(key_share1.len) != share_words) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(key_share0.len,
@@ -425,9 +425,9 @@ otcrypto_status_t otcrypto_export_blinded_key(
   HARDENED_CHECK_EQ(blinded_key->config.exportable, kHardenedBoolTrue);
 
   // Check the lengths of the shares.
-  size_t share_words = launder32(keyblob_share_num_words(blinded_key->config));
-  if (launder32(key_share0.len) != share_words ||
-      launder32(key_share1.len) != share_words) {
+  size_t share_words = launderw(keyblob_share_num_words(blinded_key->config));
+  if (launderw(key_share0.len) != share_words ||
+      launderw(key_share1.len) != share_words) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(key_share0.len,
