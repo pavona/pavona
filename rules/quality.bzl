@@ -121,6 +121,7 @@ _CLANG_TIDY_CHECKS = [
     "bugprone-suspicious-memset-usage",
     "bugprone-suspicious-semicolon",
     "bugprone-swapped-arguments",
+    "clang-analyzer-core.BitwiseShift",
     "clang-analyzer-core.DivideZero",
     "clang-analyzer-core.NullPointerArithm",
     "clang-analyzer-core.StackAddressEscape",
