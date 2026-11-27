@@ -146,7 +146,8 @@ TEST(Keyblob, FromToSharesNoop) {
   // Convert shares to keyblob array.
   size_t keyblob_words = 0;
   EXPECT_OK(keyblob_num_words(kConfigCtr128, &keyblob_words));
-  uint32_t keyblob_bytes = keyblob_words * sizeof(uint32_t);
+  uint32_t keyblob_bytes =
+      static_cast<uint32_t>(keyblob_words * sizeof(uint32_t));
   std::vector<uint32_t> keyblob(keyblob_words, 0);
   status_t err = keyblob_from_shares(test_share0.data(), test_share1.data(),
                                      kConfigCtr128, keyblob.data());
@@ -187,7 +188,8 @@ TEST(Keyblob, FromKeyMaskDoesNotChangeKey) {
   // Convert key/mask to keyblob array.
   size_t keyblob_words = 0;
   EXPECT_OK(keyblob_num_words(kConfigCtr128, &keyblob_words));
-  uint32_t keyblob_bytes = keyblob_words * sizeof(uint32_t);
+  uint32_t keyblob_bytes =
+      static_cast<uint32_t>(keyblob_words * sizeof(uint32_t));
   std::vector<uint32_t> keyblob(keyblob_words, 0);
   EXPECT_OK(keyblob_from_key_and_mask(test_key.data(), test_mask.data(),
                                       kConfigCtr128, keyblob.data()));
@@ -334,7 +336,8 @@ TEST(Keyblob, RemaskDoesNotChangeKey) {
   // Convert key and initial mask to keyblob array.
   size_t keyblob_words = 0;
   EXPECT_OK(keyblob_num_words(kConfigCtr128, &keyblob_words));
-  uint32_t keyblob_bytes = keyblob_words * sizeof(uint32_t);
+  uint32_t keyblob_bytes =
+      static_cast<uint32_t>(keyblob_words * sizeof(uint32_t));
   std::vector<uint32_t> keyblob(keyblob_words, 0);
   EXPECT_OK(keyblob_from_key_and_mask(test_key.data(), test_mask.data(),
                                       kConfigCtr128, keyblob.data()));
@@ -378,7 +381,8 @@ TEST(Keyblob, RemaskPassesIntegrity) {
   // Convert key and initial mask to keyblob array.
   size_t keyblob_words = 0;
   EXPECT_OK(keyblob_num_words(kConfigCtr128, &keyblob_words));
-  uint32_t keyblob_bytes = keyblob_words * sizeof(uint32_t);
+  uint32_t keyblob_bytes =
+      static_cast<uint32_t>(keyblob_words * sizeof(uint32_t));
   std::vector<uint32_t> keyblob(keyblob_words, 0);
   EXPECT_OK(keyblob_from_key_and_mask(test_key.data(), test_mask.data(),
                                       kConfigCtr128, keyblob.data()));

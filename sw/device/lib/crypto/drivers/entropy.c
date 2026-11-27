@@ -368,11 +368,11 @@ static status_t csrng_send_app_cmd(uint32_t base_address,
   }
 
   // Calculate the amount of seed material we will need to send.
-  uint32_t cmd_len = cmd.seed_material == NULL ? 0 : cmd.seed_material->len;
-  if (launder32(cmd_len) & ~kAppCmdFieldCmdLen.mask) {
+  size_t cmd_len = cmd.seed_material == NULL ? 0 : cmd.seed_material->len;
+  if (launderw(cmd_len) & ~(size_t)kAppCmdFieldCmdLen.mask) {
     return OTCRYPTO_RECOV_ERR;
   }
-  HARDENED_CHECK_EQ(cmd_len & ~kAppCmdFieldCmdLen.mask, 0);
+  HARDENED_CHECK_EQ(cmd_len & ~(size_t)kAppCmdFieldCmdLen.mask, 0);
 
   // Initialize the return value. We will XOR values into this register
   // throughout the computation and end up with an OK error code only if we
@@ -472,7 +472,8 @@ static status_t csrng_send_app_cmd(uint32_t base_address,
       return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_NE(cmd_reg, 0);
-  cmd_reg = bitfield_field32_write(cmd_reg, kAppCmdFieldCmdLen, cmd_len);
+  cmd_reg =
+      bitfield_field32_write(cmd_reg, kAppCmdFieldCmdLen, (uint32_t)cmd_len);
   cmd_reg = bitfield_field32_write(cmd_reg, kAppCmdFieldGlen, cmd.generate_len);
   cmd_reg =
       bitfield_field32_write(cmd_reg, kAppCmdFieldFlag0, kMultiBitBool4False);
@@ -486,7 +487,7 @@ static status_t csrng_send_app_cmd(uint32_t base_address,
   abs_mmio_write32(cmd_reg_addr, cmd_reg);
 
   size_t i = launder32(0);
-  for (; launder32(i) < cmd_len; ++i) {
+  for (; launderw(i) < cmd_len; ++i) {
     // Before writing each word of additional data, the command ready or command
     // reg ready bit needs to be polled if the command is issued to CSRNG or the
     // SW register of EDN, respectively.
@@ -1073,12 +1074,15 @@ status_t entropy_csrng_generate_start(
   // Round up the number of 128bit blocks. Aligning with respect to uint32_t.
   // TODO(lowrisc/opentitan#6112): Consider using a canonical reference for
   // alignment operations.
-  const uint32_t num_128bit_blocks = ceil_div(len, 4);
+  size_t num_128bit_blocks = ceil_div(len, 4);
+  if (num_128bit_blocks > UINT32_MAX) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   return csrng_send_app_cmd(csrng_base(),
                             (entropy_csrng_cmd_t){
                                 .id = kEntropyDrbgOpGenerate,
                                 .seed_material = seed_material,
-                                .generate_len = num_128bit_blocks,
+                                .generate_len = (uint32_t)num_128bit_blocks,
                             },
                             kEntropyCsrngSendAppCmdTypeCsrng);
 }

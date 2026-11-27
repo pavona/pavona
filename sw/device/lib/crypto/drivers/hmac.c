@@ -259,8 +259,9 @@ static status_t context_restore(hmac_ctx_t *ctx) {
     // For SHA-256 and HMAC-256, we do not need to write to the second half of
     // DIGEST registers, but we do it anyway to keep the driver simple.
     for (size_t i = 0; i < kHmacMaxDigestWords; i++) {
-      abs_mmio_write32(kBase + HMAC_DIGEST_0_REG_OFFSET + sizeof(uint32_t) * i,
-                       ctx->H[i]);
+      abs_mmio_write32(
+          kBase + HMAC_DIGEST_0_REG_OFFSET + (uint32_t)(sizeof(uint32_t) * i),
+          ctx->H[i]);
     }
     abs_mmio_write32(kBase + HMAC_MSG_LENGTH_LOWER_REG_OFFSET, ctx->lower);
     abs_mmio_write32(kBase + HMAC_MSG_LENGTH_UPPER_REG_OFFSET, ctx->upper);
@@ -306,20 +307,19 @@ static void msg_fifo_write(const uint8_t *message, size_t message_len) {
   size_t i = 0;
   const uint32_t kBase = hmac_base();
   for (; misalignment32_of((uintptr_t)(&message[i])) > 0 &&
-         launder32(i) < message_len;
+         launderw(i) < message_len;
        i++) {
     abs_mmio_write8(kBase + HMAC_MSG_FIFO_REG_OFFSET, message[i]);
   }
 
   // Write one word at a time as long as there is a full word available.
-  for (; launder32(i) + sizeof(uint32_t) <= message_len;
-       i += sizeof(uint32_t)) {
+  for (; launderw(i) + sizeof(uint32_t) <= message_len; i += sizeof(uint32_t)) {
     uint32_t next_word = read_32(&message[i]);
     abs_mmio_write32(kBase + HMAC_MSG_FIFO_REG_OFFSET, next_word);
   }
 
   // For the last few bytes, we need to write one byte at a time again.
-  for (; launder32(i) < message_len; i++) {
+  for (; launderw(i) < message_len; i++) {
     abs_mmio_write8(kBase + HMAC_MSG_FIFO_REG_OFFSET, message[i]);
   }
 
@@ -557,7 +557,7 @@ void hmac_hmac_sha512_init(const hmac_key_t key, hmac_ctx_t *ctx) {
 uint32_t hmac_key_integrity_checksum(const hmac_key_t *key) {
   uint32_t ctx;
   crc32_init(&ctx);
-  crc32_add32(&ctx, key->key_len);
+  crc32_add32(&ctx, (uint32_t)key->key_len);
   crc32_add(&ctx, key->key_block, key->key_len * sizeof(uint32_t));
   return crc32_finish(&ctx);
 }

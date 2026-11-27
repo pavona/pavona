@@ -55,7 +55,7 @@ enum {
 };
 
 // Inline wrapper function for KMAC base address
-static inline uintptr_t kmac_base(void) {
+static inline uint32_t kmac_base(void) {
   return dt_kmac_primary_reg_block(kDtKmac);
 }
 
@@ -175,7 +175,7 @@ static_assert(KMAC_KEY_LEN_LEN_OFFSET == 0,
 OT_WARN_UNUSED_RESULT
 static status_t key_len_reg_get(size_t key_len, uint32_t *key_len_reg) {
   *key_len_reg = 0;
-  switch (launder32(key_len)) {
+  switch (launderw(key_len)) {
     case 128 / 8:
       HARDENED_CHECK_EQ(key_len * 8, 128);
       *key_len_reg = KMAC_KEY_LEN_LEN_VALUE_KEY128;
@@ -377,7 +377,7 @@ static status_t set_prefix_regs(const unsigned char *func_name,
   unsigned char *prefix_bytes = (unsigned char *)prefix;
 
   // Encode the length of the function name parameter using `left_encode`.
-  uint32_t func_name_bitlen = 8 * func_name_bytelen;
+  uint32_t func_name_bitlen = (uint32_t)(8 * func_name_bytelen);
   uint8_t func_name_bitlen_nbytes = byte_len(func_name_bitlen);
   func_name_bitlen = __builtin_bswap32(func_name_bitlen);
   unsigned char *func_name_bitlen_ptr = (unsigned char *)&func_name_bitlen;
@@ -393,7 +393,7 @@ static status_t set_prefix_regs(const unsigned char *func_name,
 
   // Encode the length of the customization string parameter using
   // `left_encode`.
-  uint32_t cust_str_bitlen = 8 * cust_str_bytelen;
+  uint32_t cust_str_bitlen = (uint32_t)(8 * cust_str_bytelen);
   uint8_t cust_str_bitlen_nbytes = byte_len(cust_str_bitlen);
   cust_str_bitlen = __builtin_bswap32(cust_str_bitlen);
   unsigned char *cust_str_bitlen_ptr = (unsigned char *)&cust_str_bitlen;
@@ -581,14 +581,14 @@ static status_t write_key_block(kmac_blinded_key_t *key) {
   // Write random words to the key registers first for SCA defense.
   for (size_t i = 0; i * sizeof(uint32_t) < key->len; i++) {
     abs_mmio_write32(
-        kBase + KMAC_KEY_SHARE0_0_REG_OFFSET + i * sizeof(uint32_t),
+        kBase + KMAC_KEY_SHARE0_0_REG_OFFSET + (uint32_t)(i * sizeof(uint32_t)),
         ibex_rnd32_read());
   }
   hardened_mmio_write(kBase + KMAC_KEY_SHARE0_0_REG_OFFSET, key->share0,
                       key->len / sizeof(uint32_t));
   for (size_t i = 0; i * sizeof(uint32_t) < key->len; i++) {
     abs_mmio_write32(
-        kBase + KMAC_KEY_SHARE1_0_REG_OFFSET + i * sizeof(uint32_t),
+        kBase + KMAC_KEY_SHARE1_0_REG_OFFSET + (uint32_t)(i * sizeof(uint32_t)),
         ibex_rnd32_read());
   }
   hardened_mmio_write(kBase + KMAC_KEY_SHARE1_0_REG_OFFSET, key->share1,
@@ -651,7 +651,7 @@ static status_t encode_digest_length(size_t digest_wordlen) {
   if (digest_wordlen > (UINT32_MAX / (8 * sizeof(uint32_t)))) {
     return OTCRYPTO_BAD_ARGS;
   }
-  uint32_t digest_bitlen = 8 * sizeof(uint32_t) * digest_wordlen;
+  uint32_t digest_bitlen = (uint32_t)(8 * sizeof(uint32_t) * digest_wordlen);
   const uint32_t kBase = kmac_base();
 
   // Write the number of bits in big-endian order, using only as many bytes as
@@ -713,9 +713,10 @@ static status_t read_state(size_t nwords, hardened_bool_t read_masked,
 
     // Unmask the digest as we read it.
     for (size_t offset = 0; offset < nwords; offset++) {
-      share0[offset] = abs_mmio_read32(kAddrShare0 + offset * sizeof(uint32_t));
+      share0[offset] =
+          abs_mmio_read32(kAddrShare0 + (uint32_t)(offset * sizeof(uint32_t)));
       share0[offset] ^=
-          abs_mmio_read32(kAddrShare1 + offset * sizeof(uint32_t));
+          abs_mmio_read32(kAddrShare1 + (uint32_t)(offset * sizeof(uint32_t)));
     }
   }
 
@@ -731,7 +732,7 @@ status_t kmac_squeeze_blocks(size_t nblocks, hardened_bool_t read_masked,
   }
 
   size_t i = 0;
-  for (; launder32(i) < nblocks; i++) {
+  for (; launderw(i) < nblocks; i++) {
     HARDENED_TRY(read_state(keccak_rate_words, read_masked, blocks_share0,
                             blocks_share1));
     blocks_share0 += keccak_rate_words;
