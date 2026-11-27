@@ -33,13 +33,13 @@ static inline void buffer_pool_init(void) {
 
 static inline void buffer_pool_put(uint8_t id) {
   HARDENED_CHECK_NE(buffer_pool, UINT32_MAX);
-  buffer_pool |= (1 << id);
+  buffer_pool |= (1u << id);
 }
 
 static inline uint8_t buffer_pool_get(void) {
   HARDENED_CHECK_NE(buffer_pool, 0);
   uint8_t id = (uint8_t)bitfield_find_first_set32((int32_t)buffer_pool) - 1;
-  buffer_pool &= (uint32_t)(~(1 << id));
+  buffer_pool &= ~(1u << id);
   return id;
 }
 
