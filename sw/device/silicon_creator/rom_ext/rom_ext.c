@@ -492,7 +492,7 @@ static rom_error_t rom_ext_start(boot_data_t *boot_data, boot_log_t *boot_log) {
   // Print the version of immutable section if exists.
   if ((size_t)_rom_ext_immutable_size > kImmVersionSize) {
     imm_section_version_t *version =
-        (imm_section_version_t *)((char *)_rom_ext_immutable_end -
+        (imm_section_version_t *)((uintptr_t)_rom_ext_immutable_end -
                                   kImmVersionSize);
     dbg_printf("IMM_SECTION:%u.%u-%x%c\r\n", version->major, version->minor,
                version->commit_hash, version->build_status);

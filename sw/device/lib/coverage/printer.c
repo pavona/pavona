@@ -141,6 +141,7 @@ void coverage_printer_run(void) {
 void coverage_invalidate(void) { coverage_status = 0x42; }
 
 bool coverage_is_valid(void) {
+  // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound)
   if (coverage_status != *(uint32_t *)BUILD_ID) {
     return false;
   }
