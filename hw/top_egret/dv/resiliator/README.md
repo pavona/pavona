@@ -46,22 +46,28 @@ Build the model and the firmware:
 ```sh
 ./bazelisk.sh build \
   //hw/top_egret/dv/resiliator:verilator_resiliator_ibex \
-  //hw/top_egret/dv/resiliator/fw:auth_check_hex
+  //hw/top_egret/dv/resiliator/fw:auth_check_hex \
+  //hw/top_egret/dv/resiliator/fw:auth_check_no_icache_hex
 ```
 
-Run the full campaign the way CI does:
+Run both campaigns the way CI does:
 
 ```sh
 ./ci/scripts/run-resiliator-campaign.py egret
 ```
 
-The campaign runner creates a temporary working directory `<tmp_dir>` and runs
-the simulator there. The simulator writes its results to
-`<tmp_dir>/resiliator_out/`.
+The campaign runner runs with the instruction cache enabled and disabled. Both use
+the same RTL model. Both campaigns run even if one fails; any undetected fault
+fails the job.
 
-The firmware implements two ways to encode the result of the authentication check, branch-less and branching.
-By default, this setup tests the branch-less version. To test the branching variant instead, point the campaign
-at `//hw/top_egret/dv/resiliator/fw:auth_check_branch_hex`.
+Results are written to `<tmp_dir>/icache/resiliator_out/` and
+`<tmp_dir>/no_icache/resiliator_out/`. To run just one campaign, pass
+`--campaign icache` or `--campaign no_icache`.
+
+The campaign runner uses the branchless authentication verdict. To test the branching
+variant, set the firmware targets in `config.json` to
+`//hw/top_egret/dv/resiliator/fw:auth_check_branch_hex` and
+`//hw/top_egret/dv/resiliator/fw:auth_check_branch_no_icache_hex`.
 
 
 ## Scoping the campaign
@@ -86,6 +92,4 @@ Verilator prints during the build:
 - Resiliator: Considering all signals with prefix ibex_resiliator_top.u_core (N total, emitted N of them)
 ```
 
-The `ci/scripts/run-resiliator-campaign.py` script fails the job if the
-campaign reports `Total Flip-Flops : 0` in order to avoid silent failures in case, e.g.,
-a part of the design is renamed.
+The runner fails if no flip-flops are targeted or no injection results are produced.

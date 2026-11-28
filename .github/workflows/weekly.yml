@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Prepare environment
         uses: ./.github/actions/prepare-env
-      - name: Run fault-injection campaign
+      - name: Run fault-injection campaigns with and without ICache
         id: campaign
         run: ./ci/scripts/run-resiliator-campaign.py egret
       - name: Upload campaign results

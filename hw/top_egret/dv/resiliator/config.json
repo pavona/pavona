@@ -8,13 +8,15 @@
   "build": {
     "jobs": 8,
     "targets": [
-      "//hw/top_egret/dv/resiliator:verilator_resiliator_ibex",
-      "//hw/top_egret/dv/resiliator/fw:auth_check_hex"
+      "//hw/top_egret/dv/resiliator:verilator_resiliator_ibex"
     ]
   },
   "simulation": {
     "simulator_target": "//hw/top_egret/dv/resiliator:sim_binary",
-    "firmware_target": "//hw/top_egret/dv/resiliator/fw:auth_check_hex",
+    "campaigns": {
+      "icache": "//hw/top_egret/dv/resiliator/fw:auth_check_hex",
+      "no_icache": "//hw/top_egret/dv/resiliator/fw:auth_check_no_icache_hex"
+    },
     "timeout": 80000000,
     "output_directory": "resiliator_out",
     "results_file": "sim_results"

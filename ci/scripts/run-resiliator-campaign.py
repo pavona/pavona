@@ -47,44 +47,10 @@ def write_github_output(name, value):
             output.write(f"{name}={value}\n")
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Run a Resiliator fault-injection campaign")
-    parser.add_argument("top", nargs="?", help="top-level design (defaults to the config value)")
-    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    args = parser.parse_args()
-
-    config = load_config(args.config)
-    top = args.top or config["top"]
-    if top != config["top"]:
-        raise RuntimeError(f"Config supports top '{config['top']}', not '{top}'")
-
-    bazel = ROOT_DIR / "bazelisk.sh"
-    extra_flags = [f"--//hw/top={top}", *shlex.split(os.environ.get("BAZEL_EXTRA_FLAGS", ""))]
-    build = config["build"]
-    simulation = config["simulation"]
-
-    print("::group::Build Resiliator model and firmware")
-    try:
-        run(
-            [
-                bazel,
-                "build",
-                f"--//hw:make_options=-j,{build['jobs']}",
-                *extra_flags,
-                *build["targets"],
-            ],
-            cwd=ROOT_DIR,
-        )
-    finally:
-        print("::endgroup::")
-
-    simulator = bazel_output(bazel, extra_flags, simulation["simulator_target"])
-    firmware = bazel_output(bazel, extra_flags, simulation["firmware_target"])
-
-    work_dir = Path(tempfile.mkdtemp())
+def run_campaign(simulator, firmware, simulation, work_dir):
+    work_dir.mkdir()
     output_dir = work_dir / simulation["output_directory"]
     print(f"Campaign results: {output_dir}")
-    write_github_output("results", output_dir)
 
     command = [
         simulator,
@@ -95,11 +61,7 @@ def main():
     if window:
         command.extend(["-w", window])
 
-    print("::group::Resiliator Fault injection campaign")
-    try:
-        run(command, cwd=work_dir, stdin=subprocess.DEVNULL)
-    finally:
-        print("::endgroup::")
+    run(command, cwd=work_dir, stdin=subprocess.DEVNULL)
 
     results_file = output_dir / simulation["results_file"]
     if not results_file.is_file():
@@ -119,13 +81,70 @@ def main():
     summary = results.split("\nPer flip-flop:", 1)[0]
     print(summary, end="" if summary.endswith("\n") else "\n")
 
-    findings = sum(line.startswith("Successful injection") for line in results.splitlines())
-    if findings:
-        label = "finding" if findings == 1 else "findings"
-        print(f"{top}: FAIL ({findings} {label})")
-        return 1
-    print(f"{top}: PASS (0 findings)")
-    return 0
+    return sum(line.startswith("Successful injection") for line in results.splitlines())
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Run Resiliator fault-injection campaigns")
+    parser.add_argument("top", nargs="?", help="top-level design (defaults to the config value)")
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument(
+        "--campaign", choices=("icache", "no_icache"), help="run one campaign (defaults to both)"
+    )
+    args = parser.parse_args()
+
+    config = load_config(args.config)
+    top = args.top or config["top"]
+    if top != config["top"]:
+        raise RuntimeError(f"Config supports top '{config['top']}', not '{top}'")
+
+    bazel = ROOT_DIR / "bazelisk.sh"
+    extra_flags = [f"--//hw/top={top}", *shlex.split(os.environ.get("BAZEL_EXTRA_FLAGS", ""))]
+    build = config["build"]
+    simulation = config["simulation"]
+    campaigns = simulation["campaigns"]
+    if args.campaign:
+        campaigns = {args.campaign: campaigns[args.campaign]}
+
+    print("::group::Build Resiliator model and firmware")
+    try:
+        run(
+            [
+                bazel,
+                "build",
+                f"--//hw:make_options=-j,{build['jobs']}",
+                *extra_flags,
+                *build["targets"],
+                *campaigns.values(),
+            ],
+            cwd=ROOT_DIR,
+        )
+    finally:
+        print("::endgroup::")
+
+    simulator = bazel_output(bazel, extra_flags, simulation["simulator_target"])
+    work_dir = Path(tempfile.mkdtemp())
+    write_github_output("results", work_dir)
+
+    # Successful injections fail the CI after all campaigns are done.
+    # Exceptions fail the CI immediately.
+    exit_code = 0
+    for name, target in campaigns.items():
+        print(f"::group::Resiliator campaign: {name}")
+        try:
+            firmware = bazel_output(bazel, extra_flags, target)
+            findings = run_campaign(simulator, firmware, simulation, work_dir / name)
+        finally:
+            print("::endgroup::")
+
+        if findings > 0:
+            exit_code = 1
+            label = "finding" if findings == 1 else "findings"
+            print(f"{name}: FAIL ({findings} {label})")
+        else:
+            print(f"{name}: PASS (0 findings)")
+
+    return exit_code
 
 
 if __name__ == "__main__":
