@@ -19,7 +19,7 @@ ld_library(
 # Use Egret's toolchain settings with the testbench's linker script.
 [
     pavona_binary(
-        name = "auth_check_" + variant,
+        name = "auth_check_" + variant + suffix,
         srcs = [
             "auth_check.c",
             "start.S",
@@ -28,51 +28,72 @@ ld_library(
         copts = [
             "-O0",
             "-DVERDICT_" + variant.upper(),
+            "-DRESILIATOR_ICACHE=" + icache,
         ],
         exec_env = ["//hw/top_egret:sim_verilator_base"],
         kind = "ram",
         linker_script = ":resiliator_fw_ld",
-        deps = ["//sw/device/lib/crt"],
+        deps = [
+            "//sw/device/lib/base:csr",
+            "//sw/device/lib/crt",
+        ],
     )
     for variant in [
         "branchless",
         "branch",
+    ]
+    for suffix, icache in [
+        ("", "1"),
+        ("_no_icache", "0"),
     ]
 ]
 
 # Raw firmware images linked at address zero.
 [
     filegroup(
-        name = "auth_check_" + variant + "_bin",
-        srcs = [":auth_check_" + variant],
+        name = "auth_check_" + variant + suffix + "_bin",
+        srcs = [":auth_check_" + variant + suffix],
         output_group = "sim_verilator_binary",
     )
     for variant in [
         "branchless",
         "branch",
     ]
+    for suffix in [
+        "",
+        "_no_icache",
+    ]
 ]
 
 # Convert binaries to $readmemh images, loaded via +firmware=.
 [
     genrule(
-        name = "auth_check_" + variant + "_hex",
+        name = "auth_check_" + variant + suffix + "_hex",
         srcs = [
-            ":auth_check_" + variant + "_bin",
+            ":auth_check_" + variant + suffix + "_bin",
             "//hw:resiliator_makehex",
         ],
-        outs = ["auth_check_" + variant + ".hex"],
+        outs = ["auth_check_" + variant + suffix + ".hex"],
         cmd = ("python3 $(location //hw:resiliator_makehex) " +
-               "$(location :auth_check_" + variant + "_bin) > $@"),
+               "$(location :auth_check_" + variant + suffix + "_bin) > $@"),
     )
     for variant in [
         "branchless",
         "branch",
     ]
+    for suffix in [
+        "",
+        "_no_icache",
+    ]
 ]
 
-# Default firmware for the campaign.
+# Branchless firmware for the two regression campaigns.
 alias(
     name = "auth_check_hex",
     actual = ":auth_check_branchless_hex",
+)
+
+alias(
+    name = "auth_check_no_icache_hex",
+    actual = ":auth_check_branchless_no_icache_hex",
 )
