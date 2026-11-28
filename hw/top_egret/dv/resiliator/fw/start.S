@@ -9,6 +9,7 @@
 //   0x80  reset vector
 
 #include "hw/vendor/kjnsen_resiliator/firmware/injection.h"
+#include "sw/device/lib/base/csr_registers.h"
 
 // Match failure() in injection.h; its C macro cannot be used from assembly.
 #define RESILIATOR_FAILURE_WORD 0x40b58633
@@ -81,6 +82,19 @@ _start:
 .option norelax
   la   gp, __global_pointer$
 .option pop
+
+#if RESILIATOR_ICACHE
+  // Enable the instruction cache, matching Egret's CREATOR_SW_CFG_CPUCTRL = 1.
+  csrsi CSR_REG_CPUCTRL, 1
+#else
+  csrci CSR_REG_CPUCTRL, 1
+#endif
+
+  // Allow the cache's 256-cycle reset invalidation to finish.
+  li   t0, 256
+.Lcache_init:
+  addi t0, t0, -1
+  bnez t0, .Lcache_init
 
   // Zero .bss. crt_section_clear takes (start, end) in a0/a1.
   la   a0, _bss_start
