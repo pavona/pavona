@@ -8,13 +8,9 @@
 Uses the internalProjection files from the NIST ACVP-Server repo.
 Supports both pure Ed25519 (preHash=false) and HashEd25519
 (preHash=true).
-
-For HashEd25519, the parser pre-hashes the message with SHA-512 so the
-firmware receives the 64-byte digest directly.
 """
 
 import argparse
-import hashlib
 import json
 import sys
 
@@ -25,8 +21,7 @@ def parse_sigver(data):
     """Parse EDDSA-SigVer internalProjection.
 
     Supports both pure Ed25519 (preHash=false) and HashEd25519
-    (preHash=true). For HashEd25519, the message is pre-hashed with
-    SHA-512 before output.
+    (preHash=true).
     """
     test_vectors = []
     for group in data["testGroups"]:
@@ -36,12 +31,8 @@ def parse_sigver(data):
         pre_hash = group.get("preHash", False)
         for test in group["tests"]:
             msg_bytes = bytes.fromhex(test["message"])
-            if pre_hash:
-                message = list(hashlib.sha512(msg_bytes).digest())
-                sign_mode = "hash_eddsa"
-            else:
-                message = list(msg_bytes)
-                sign_mode = "eddsa"
+            message = list(msg_bytes)
+            sign_mode = "hash_eddsa" if pre_hash else "eddsa"
             test_vectors.append({
                 "vendor": "acvp",
                 "test_case_id": test["tcId"],
@@ -60,8 +51,7 @@ def parse_siggen(data):
     """Parse EDDSA-SigGen internalProjection.
 
     Supports both pure Ed25519 (preHash=false) and HashEd25519
-    (preHash=true). For HashEd25519, the message is pre-hashed with
-    SHA-512 before output.
+    (preHash=true).
     """
     test_vectors = []
     for group in data["testGroups"]:
@@ -74,12 +64,8 @@ def parse_siggen(data):
         for test in group["tests"]:
             msg_bytes = bytes.fromhex(test["message"])
             context = list(bytes.fromhex(test.get("context", "")))
-            if pre_hash:
-                message = list(hashlib.sha512(msg_bytes).digest())
-                sign_mode = "hash_eddsa"
-            else:
-                message = list(msg_bytes)
-                sign_mode = "eddsa"
+            message = list(msg_bytes)
+            sign_mode = "hash_eddsa" if pre_hash else "eddsa"
             test_vectors.append({
                 "vendor": "acvp",
                 "test_case_id": test["tcId"],
