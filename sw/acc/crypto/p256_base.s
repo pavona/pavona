@@ -1285,7 +1285,7 @@ scalar_mult_int:
   bn.rshi   w2, w2, w20 >> 64
 
   /* double-and-add loop with decreasing index */
-  loopi     320, 64
+  loopi     320, 63
 
     /* double point Q
        Q = (w8, w9, w10) <= 2*(w8, w9, w10) = 2*Q */
