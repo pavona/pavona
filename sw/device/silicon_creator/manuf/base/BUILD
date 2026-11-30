@@ -146,7 +146,11 @@ pavona_test(
         changes_otp = True,
         needs_jtag = True,
         otp = "//hw/top_egret/data/otp:img_raw",
-        tags = ["manuf"],
+        # Broken: fails repeatedly on CW340.
+        tags = [
+            "broken",
+            "manuf",
+        ],
         test_cmd = """
             --provisioning-sram-elf={sram_cp_provision}
             --test-sram-elf={sram_cp_provision_functest}

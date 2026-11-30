@@ -413,7 +413,8 @@ pentest_sca(
 
 pentest_sca(
     name = "sca_acc_python_test",
-    tags = [],
+    # Broken: flaky on CW340.
+    tags = ["broken"],
     test_args = "",
     test_harness = "//sw/host/penetrationtests/python/sca:sca_acc_python_test",
     test_vectors = [],

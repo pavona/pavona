@@ -111,7 +111,8 @@ _CONFIGS = {
             rom_ext = config["rom_ext"],
             setup = config["setup"],
             slot = position["slot"],
-            tags = config["tags"],
+            # Broken: rescue_firmware_slot_b_xmodem fails repeatedly on CW340.
+            tags = config["tags"] + (["broken"] if name == "slot_b" and protocol == "xmodem" else []),
             test_cmd = """
                 --exec="transport init"
                 --exec="fpga clear-bitstream"

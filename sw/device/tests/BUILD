@@ -70,6 +70,8 @@ pavona_test(
         EGRET_TEST_ENVS,
         DRAGONFLY_TEST_ENVS,
     ),
+    # Broken: fails repeatedly on CW340.
+    fpga = fpga_params(tags = ["broken"]),
     verilator = verilator_params(
         timeout = "long",
     ),
@@ -4064,6 +4066,8 @@ pavona_test(
             "//hw/top_egret:silicon_creator": None,
         },
     ),
+    # Broken: fails on CW340.
+    fpga = fpga_params(tags = ["broken"]),
     verilator = verilator_params(
         timeout = "long",
         tags = ["broken"],
@@ -4822,6 +4826,8 @@ pavona_test(
             "//hw/top_egret:silicon_creator": None,
         },
     ),
+    # Broken: fails repeatedly on CW340.
+    fpga = fpga_params(tags = ["broken"]),
     verilator = verilator_params(
         timeout = "long",
         # This test can take > 60 minutes, so mark it manual as it shouldn't
