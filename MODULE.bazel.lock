@@ -334,7 +334,7 @@
     },
     "//third_party/acvp_testvectors:extensions.bzl%acvp_testvectors": {
       "general": {
-        "bzlTransitiveDigest": "sQJ24ryTRVj7Ubneo7s23lFKhbt/aIaXFs6z0J3RA9Y=",
+        "bzlTransitiveDigest": "PEgmBBfRbWXhmstiVIPqCR93KRzdcCrksz36q2ImSh0=",
         "usagesDigest": "aQyJZB4+BH8LKepQrQKng17NJSDhmZ8VbPjsUEggYI0=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -506,6 +506,14 @@
               "sha256": "17ae35a8ddf252ec1b21ec0c1199fcb2f4ccd68a04c25c21886be7afc6679089",
               "downloaded_file_path": "prompt.json",
               "url": "https://storage.googleapis.com/pavona-test-vectors/acvp-vectors/1.1.0.43/ECDSA-sigVer-FIPS186-5/e773d5978b6110429e893dac070c48f1fb481cdbc76c175d9944e890d5adb2e2/prompt.json"
+            }
+          },
+          "acvp_vectors_eddsa-siggen_internalProjection.json": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_file",
+            "attributes": {
+              "sha256": "443ae8f4e39abd35b711ce08f3582aa229fc74dbbf5d9f813594316bc0804609",
+              "downloaded_file_path": "internalProjection.json",
+              "url": "https://storage.googleapis.com/pavona-test-vectors/acvp-vectors/1.1.0.43/EDDSA-sigGen-1.0/f0e028bc9184a1e3f10b8ee49c750ddb76735e12cfd8def5efd645098ace8ee1/internalProjection.json"
             }
           },
           "acvp_vectors_eddsa-sigver_expectedResults.json": {
@@ -901,6 +909,7 @@
                 "ecdsa-siggen/prompt.json": "acvp_vectors_ecdsa-siggen_prompt.json",
                 "ecdsa-sigver/expectedResults.json": "acvp_vectors_ecdsa-sigver_expectedResults.json",
                 "ecdsa-sigver/prompt.json": "acvp_vectors_ecdsa-sigver_prompt.json",
+                "eddsa-siggen/internalProjection.json": "acvp_vectors_eddsa-siggen_internalProjection.json",
                 "eddsa-sigver/expectedResults.json": "acvp_vectors_eddsa-sigver_expectedResults.json",
                 "eddsa-sigver/prompt.json": "acvp_vectors_eddsa-sigver_prompt.json",
                 "hmac-sha2-256/expectedResults.json": "acvp_vectors_hmac-sha2-256_expectedResults.json",

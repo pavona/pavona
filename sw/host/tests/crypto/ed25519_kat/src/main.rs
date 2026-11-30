@@ -9,7 +9,7 @@ use serde::Deserialize;
 use serde_json::json;
 use std::time::Duration;
 
-use cryptotest_acvp::{AcvpIds, AcvpOpts, Fields, ResponseBuilder, read_vectors};
+use cryptotest_acvp::{AcvpIds, AcvpOpts, Fields, ResponseBuilder, hex, read_vectors};
 use cryptotest_commands::commands::CryptotestCommand;
 use cryptotest_commands::ed25519_commands::{
     CryptotestEd25519Message, CryptotestEd25519PublicKey, CryptotestEd25519SiggenData,
@@ -118,6 +118,7 @@ fn run_ed25519_sign(
     test_case: &Ed25519TestCase,
     opts: &Opts,
     spi_console: &SpiConsoleDevice,
+    responses: &mut ResponseBuilder,
 ) -> Result<bool> {
     Ed25519Subcommand::Ed25519Siggen.send(spi_console)?;
 
@@ -149,7 +150,17 @@ fn run_ed25519_sign(
     .send(spi_console)?;
 
     let output = CryptotestEd25519SiggenOutput::recv(spi_console, opts.timeout, false, false)?;
-    Ok(output.success && output.signature[..output.signature_len] == *test_case.expected_signature)
+    let signature = &output.signature[..output.signature_len];
+    if test_case.vendor == "acvp" {
+        let mut group_fields = Fields::new();
+        group_fields.insert("q".to_string(), json!(hex(&test_case.public_key)));
+        responses.set_group_fields(&test_case.acvp, group_fields);
+        let mut fields = Fields::new();
+        fields.insert("signature".to_string(), json!(hex(signature)));
+        responses.add(&test_case.acvp, test_case.test_case_id, fields);
+    }
+    Ok(output.success
+        && (test_case.expected_signature.is_empty() || signature == test_case.expected_signature))
 }
 
 fn run_ed25519_testcase(
@@ -178,7 +189,7 @@ fn run_ed25519_testcase(
             }
             success
         }
-        "sign" => run_ed25519_sign(test_case, opts, spi_console)?,
+        "sign" => run_ed25519_sign(test_case, opts, spi_console, responses)?,
         _ => panic!("Unsupported Ed25519 operation: {}", test_case.operation),
     };
 

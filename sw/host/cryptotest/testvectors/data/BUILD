@@ -153,12 +153,12 @@ run_binary(
     name = "acvp_eddsa_siggen_json",
     srcs = [
         "//sw/host/cryptotest/testvectors/data/schemas:ed25519_schema.json",
-        "@acvp_testvectors//EDDSA-SigGen-1.0:internalProjection.json",
+        "@acvp_vectors//:eddsa-siggen/internalProjection.json",
     ],
     outs = [":acvp_eddsa_siggen.json"],
     args = [
         "--src",
-        "$(location @acvp_testvectors//EDDSA-SigGen-1.0:internalProjection.json)",
+        "$(location @acvp_vectors//:eddsa-siggen/internalProjection.json)",
         "--dst",
         "$(location :acvp_eddsa_siggen.json)",
         "--schema",
