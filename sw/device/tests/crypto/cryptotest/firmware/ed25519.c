@@ -7,8 +7,10 @@
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
+#include "sw/device/lib/crypto/impl/sha2/sha512.h"
 #include "sw/device/lib/crypto/include/datatypes.h"
 #include "sw/device/lib/crypto/include/ed25519.h"
+#include "sw/device/lib/crypto/include/sha2.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
@@ -29,6 +31,32 @@ static const otcrypto_key_config_t kEd25519PrivateKeyConfig = {
     .hw_backed = kHardenedBoolFalse,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
+
+/**
+ * Computes the SHA-512 digest of a message, which HashEdDSA signs.
+ *
+ * @param data Message.
+ * @param len Length of the message in bytes.
+ * @param[out] digest_data Digest (`kSha512DigestWords` words).
+ * @return Status code (OK or error).
+ */
+static status_t prehash_message(const uint8_t *data, size_t len,
+                                uint32_t *digest_data) {
+  otcrypto_const_byte_buf_t message = {
+      .data = data,
+      .len = len,
+  };
+  otcrypto_hash_digest_t digest = {
+      .mode = kOtcryptoHashModeSha512,
+      .len = kSha512DigestWords,
+      .data = digest_data,
+  };
+  otcrypto_status_t status = otcrypto_sha2_512(message, &digest);
+  if (status.value != kOtcryptoStatusValueOk) {
+    return INTERNAL(status.value);
+  }
+  return OK_STATUS();
+}
 
 static status_t handle_ed25519_sigver(ujson_t *uj) {
   cryptotest_ed25519_sign_mode_t uj_sign_mode;
@@ -51,11 +79,6 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
       .key = pk_data,
   };
   public_key.checksum = integrity_unblinded_checksum(&public_key);
-
-  otcrypto_const_byte_buf_t message = {
-      .data = uj_message.input,
-      .len = uj_message.input_len,
-  };
 
   otcrypto_const_byte_buf_t context = {
       .data = NULL,
@@ -84,6 +107,17 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
     default:
       return INVALID_ARGUMENT();
   }
+
+  // Set up the message.
+  bool prehash = sign_mode == kOtcryptoEddsaSignModeHashEddsa;
+  uint32_t digest_data[kSha512DigestWords];
+  if (prehash) {
+    TRY(prehash_message(uj_message.input, uj_message.input_len, digest_data));
+  }
+  otcrypto_const_byte_buf_t message = {
+      .data = prehash ? (const uint8_t *)digest_data : uj_message.input,
+      .len = prehash ? kSha512DigestBytes : uj_message.input_len,
+  };
 
   // Verify.
   hardened_bool_t verification_result = kHardenedBoolFalse;
@@ -132,9 +166,14 @@ static status_t handle_ed25519_siggen(ujson_t *uj) {
   private_key.checksum = integrity_blinded_checksum(&private_key);
 
   // Set up the message.
+  bool prehash = sign_mode == kOtcryptoEddsaSignModeHashEddsa;
+  uint32_t digest_data[kSha512DigestWords];
+  if (prehash) {
+    TRY(prehash_message(uj_data.message, uj_data.message_len, digest_data));
+  }
   otcrypto_const_byte_buf_t message = {
-      .data = uj_data.message,
-      .len = uj_data.message_len,
+      .data = prehash ? (const uint8_t *)digest_data : uj_data.message,
+      .len = prehash ? kSha512DigestBytes : uj_data.message_len,
   };
 
   // Set up the context.
