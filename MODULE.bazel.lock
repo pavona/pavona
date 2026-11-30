@@ -334,7 +334,7 @@
     },
     "//third_party/acvp_testvectors:extensions.bzl%acvp_testvectors": {
       "general": {
-        "bzlTransitiveDigest": "39cqyHxTjRiBBa9ye2qhEe4yjVVqjbDWpKCDmsKQqFs=",
+        "bzlTransitiveDigest": "mGUnUhN10p8FWm8wQkiMOAy+yceRRg5O+BDTrEZcqiE=",
         "usagesDigest": "aQyJZB4+BH8LKepQrQKng17NJSDhmZ8VbPjsUEggYI0=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -506,6 +506,22 @@
               "sha256": "17ae35a8ddf252ec1b21ec0c1199fcb2f4ccd68a04c25c21886be7afc6679089",
               "downloaded_file_path": "prompt.json",
               "url": "https://storage.googleapis.com/pavona-test-vectors/acvp-vectors/1.1.0.43/ECDSA-sigVer-FIPS186-5/e773d5978b6110429e893dac070c48f1fb481cdbc76c175d9944e890d5adb2e2/prompt.json"
+            }
+          },
+          "acvp_vectors_eddsa-sigver_expectedResults.json": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_file",
+            "attributes": {
+              "sha256": "3426095e73f01f7d021169d348fa0a351229a4eb9a2bade05f59a7215b9d84c0",
+              "downloaded_file_path": "expectedResults.json",
+              "url": "https://storage.googleapis.com/pavona-test-vectors/acvp-vectors/1.1.0.43/EDDSA-sigVer-1.0/a654a575c697cb6e2abe5ec383ac39f2a75f76c1206c88b673195a1866ecb344/expectedResults.json"
+            }
+          },
+          "acvp_vectors_eddsa-sigver_prompt.json": {
+            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_file",
+            "attributes": {
+              "sha256": "c80e28c2400aec97da85bdff672e4c18d0632fdeee23b09891ad9482f97bc8a7",
+              "downloaded_file_path": "prompt.json",
+              "url": "https://storage.googleapis.com/pavona-test-vectors/acvp-vectors/1.1.0.43/EDDSA-sigVer-1.0/a654a575c697cb6e2abe5ec383ac39f2a75f76c1206c88b673195a1866ecb344/prompt.json"
             }
           },
           "acvp_vectors_hmac-sha2-256_expectedResults.json": {
@@ -845,6 +861,8 @@
                 "ecdsa-siggen/prompt.json": "acvp_vectors_ecdsa-siggen_prompt.json",
                 "ecdsa-sigver/expectedResults.json": "acvp_vectors_ecdsa-sigver_expectedResults.json",
                 "ecdsa-sigver/prompt.json": "acvp_vectors_ecdsa-sigver_prompt.json",
+                "eddsa-sigver/expectedResults.json": "acvp_vectors_eddsa-sigver_expectedResults.json",
+                "eddsa-sigver/prompt.json": "acvp_vectors_eddsa-sigver_prompt.json",
                 "hmac-sha2-256/expectedResults.json": "acvp_vectors_hmac-sha2-256_expectedResults.json",
                 "hmac-sha2-256/prompt.json": "acvp_vectors_hmac-sha2-256_prompt.json",
                 "hmac-sha2-384/expectedResults.json": "acvp_vectors_hmac-sha2-384_expectedResults.json",
