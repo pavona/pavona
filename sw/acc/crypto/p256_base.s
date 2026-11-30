@@ -823,6 +823,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w13
   jal       x1, mul_modp
   bn.mov    w14, w19
@@ -833,6 +834,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w14
   jal       x1, mul_modp
   bn.mov    w15, w19
@@ -843,6 +845,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w13
   jal       x1, mul_modp
   bn.mov    w16, w19
@@ -853,6 +856,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w16
   jal       x1, mul_modp
   bn.mov    w17, w19
@@ -863,6 +867,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w12
   jal       x1, mul_modp
   bn.mov    w18, w19
@@ -873,6 +878,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w10
   jal       x1, mul_modp
 
@@ -882,6 +888,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w18
   jal       x1, mul_modp
 
@@ -891,6 +898,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w18
   jal       x1, mul_modp
 
@@ -900,6 +908,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w17
   jal       x1, mul_modp
 
@@ -909,6 +918,7 @@ proj_to_affine:
     bn.mov    w25, w19
     jal       x1, mul_modp
     bn.mov    w24, w19
+  endloop
   bn.mov    w25, w10
   jal       x1, mul_modp
   bn.mov    w14, w19
@@ -993,6 +1003,7 @@ mod_inv:
 
     _nomul:
     nop
+  endloop
 
   ret
 
@@ -1437,6 +1448,7 @@ scalar_mult_int:
     /* Shift k1 left 1 bit. */
     bn.rshi   w3, w3, w2 >> 255
     bn.rshi   w2, w2, w7 >> 255
+  endloop
 
   /* Check if the z-coordinate of Q is 0. If so, fail; this represents the
      point at infinity and means the scalar was zero mod n, which likely

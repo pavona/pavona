@@ -89,5 +89,6 @@ mod_inv_p384:
 
     _nomul:
     nop
+  endloop
 
   ret

@@ -205,6 +205,7 @@ p384_isoncurve_proj:
     bn.addc   w11, w1,  w13
     bn.sel    w16, w10, w0, C
     bn.sel    w17, w11, w1, C
+  endloop
 
   /* add domain parameter bz^3
      x^3 + axz^2 + bz^3 mod p = [w1,w0] <= [w17,w16] + [w5,w4] mod [w13,w12] */

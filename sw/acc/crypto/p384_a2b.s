@@ -247,6 +247,7 @@ p384_arithmetic_to_boolean:
 
     /* Clear flags. */
     bn.add    w31, w31, w31
+  endloop
 
   /* [w21,w20] = x'     <= [w21,w20] ^ [w4,w3] = x' ^ T
 

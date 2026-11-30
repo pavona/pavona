@@ -62,6 +62,7 @@ store_aff_proj:
   loopi 6, 2
     bn.sid    x2, 0(x12++)
     addi      x2, x2, 1
+  endloop
   nop
 
   ret
@@ -92,6 +93,7 @@ store_proj:
   loopi 6, 2
     bn.sid    x2, 0(x12++)
     addi      x2, x2, 1
+  endloop
   nop
   ret
 
@@ -398,6 +400,7 @@ p384_verify:
     _ver_end_loop:
     /* increment counter */
     addi     x15, x15, 1
+  endloop
 
   /* load domain parameter p (order of finite field)
      [w13, w12] <= p = dmem[p384_p] */
