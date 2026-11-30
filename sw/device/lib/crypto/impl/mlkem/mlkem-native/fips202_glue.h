@@ -20,8 +20,11 @@ static MLK_INLINE void mlk_fips202_check(status_t status) {
   HARDENED_CHECK_EQ(status.value, kHardenedBoolTrue);
 }
 
+/** SHAKE128 context; unused, the state lives in the KMAC block. */
 typedef struct {
-} MLK_ALIGN mlk_shake128ctx;
+  /** Unused. */
+  int dummy;
+} mlk_shake128ctx;
 
 static MLK_INLINE void mlk_shake128_absorb_once(mlk_shake128ctx *state,
                                                 const uint8_t *input,

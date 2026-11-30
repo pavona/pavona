@@ -115,7 +115,8 @@
  * replacement for mldsa/src/fips202/fips202.h, and exposing
  * the same API (see FIPS202.md).
  */
-#define MLD_CONFIG_FIPS202_CUSTOM_HEADER "fips202_glue.h"
+#define MLD_CONFIG_FIPS202_CUSTOM_HEADER \
+  "sw/device/lib/crypto/impl/mldsa/mldsa-native/fips202_glue.h"
 
 /**
  * MLD_CONFIG_SERIAL_FIPS202_ONLY
