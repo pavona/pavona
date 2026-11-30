@@ -43,7 +43,7 @@
         "enum": ["eddsa", "hash_eddsa"]
       },
       "message": {
-        "description": "Message or pre-hashed message",
+        "description": "Message",
         "$ref": "#/$defs/byte_array"
       },
       "public_key": {
