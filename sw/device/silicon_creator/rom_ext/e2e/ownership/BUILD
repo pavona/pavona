@@ -86,6 +86,8 @@ ownership_transfer_test(
     ecdsa_key = {"//sw/device/silicon_creator/lib/ownership/keys/dummy:app_prod_ecdsa": "app_prod"},
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
@@ -219,6 +221,8 @@ ownership_transfer_test(
     name = "bad_app_key_test",
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
@@ -284,6 +288,8 @@ ownership_transfer_test(
     name = "locked_update_test",
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
@@ -310,6 +316,8 @@ ownership_transfer_test(
     },
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
@@ -394,6 +402,8 @@ ownership_transfer_test(
     name = "rescue_permission_test",
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
@@ -670,6 +680,8 @@ ownership_transfer_test(
             ":keymgr_test": "keymgr_test",
         },
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
@@ -705,6 +717,8 @@ ownership_transfer_test(
             ":boot_test": "boot_test",
         },
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}

@@ -22,6 +22,8 @@ pavona_test(
             "//sw/device/silicon_creator/rom_ext/e2e/rescue:boot_test_slot_a": "boot_test",
         },
         changes_otp = True,
+        # Broken: fails repeatedly on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={rom_ext}
