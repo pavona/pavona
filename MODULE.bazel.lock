@@ -334,7 +334,7 @@
     },
     "//third_party/acvp_testvectors:extensions.bzl%acvp_testvectors": {
       "general": {
-        "bzlTransitiveDigest": "mZT9kPq4rzDvTT6rAbNQFJmDfhODuzEV+lsvAbAsZ8k=",
+        "bzlTransitiveDigest": "qPVYvrrZplr15Db2RRf+gFyN+rMZauhm5y3jtrErEZ4=",
         "usagesDigest": "aQyJZB4+BH8LKepQrQKng17NJSDhmZ8VbPjsUEggYI0=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},
@@ -912,18 +912,6 @@
                 "shake-256/expectedResults.json": "acvp_vectors_shake-256_expectedResults.json",
                 "shake-256/prompt.json": "acvp_vectors_shake-256_prompt.json"
               }
-            }
-          },
-          "acvp_testvectors": {
-            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
-            "attributes": {
-              "build_file": "@@//third_party/acvp_testvectors:BUILD.acvp_testvectors.bazel",
-              "sha256": "394c1b549364e5ee76e249a9ca40c59a38342d2826579d8e4b4c478e5d05485a",
-              "strip_prefix": "ACVP-Server-1.1.0.43/gen-val/json-files",
-              "url": "https://github.com/usnistgov/ACVP-Server/archive/refs/tags/v1.1.0.43.tar.gz",
-              "patch_cmds": [
-                "for dir in */; do echo 'exports_files(glob([\"**\"]))' > \"${dir}BUILD.bazel\"; done"
-              ]
             }
           }
         },
