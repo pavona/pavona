@@ -91,6 +91,14 @@ ACVP_VECTOR_SETS = {
             "prompt.json": "17ae35a8ddf252ec1b21ec0c1199fcb2f4ccd68a04c25c21886be7afc6679089",
         },
     },
+    "eddsa-sigver": {
+        "algorithm": "EDDSA-sigVer-1.0",
+        "registration_sha256": "a654a575c697cb6e2abe5ec383ac39f2a75f76c1206c88b673195a1866ecb344",
+        "files": {
+            "expectedResults.json": "3426095e73f01f7d021169d348fa0a351229a4eb9a2bade05f59a7215b9d84c0",
+            "prompt.json": "c80e28c2400aec97da85bdff672e4c18d0632fdeee23b09891ad9482f97bc8a7",
+        },
+    },
     "hmac-sha2-256": {
         "algorithm": "HMAC-SHA2-256-2.0",
         "registration_sha256": "ea6d25291b3a9712e8979cb4f681c68af7e324750ac72c6e65f101b797d03480",
