@@ -161,6 +161,7 @@ py_binary(
     deps = [
         ":acvp_util",
         requirement("jsonschema"),
+        requirement("pycryptodome"),
     ],
 )
 
