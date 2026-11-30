@@ -20,9 +20,9 @@
 /hw/**/data/*testplan*.hjson    @apinise @LouisTheLuis @matutem @ysekhar
 
 # Software
-/sw/                            @furquan-zr @ngildenhuys @rtorok-zr @vlpannel
-/sw/device/lib/crypto/          @mkannwischer @pqcfox
-/sw/acc/                        @mkannwischer @pqcfox
+/sw/                            @davidschrammel @furquan-zr @FuzzyLitchi @ngildenhuys @rtorok-zr @vlpannel
+/sw/device/lib/crypto/          @davidschrammel @mkannwischer @pqcfox
+/sw/acc/                        @apinise @mkannwischer @pqcfox
 /sw/host/                       @mkannwischer @pqcfox @rtorok-zr @vlpannel
 
 # Tools
