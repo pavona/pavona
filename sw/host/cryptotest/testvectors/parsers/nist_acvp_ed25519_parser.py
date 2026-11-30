@@ -9,6 +9,7 @@ Reads a `prompt.json` vector set: the inputs an ACVP session hands the
 implementation under test. The harness assembles the response.
 Supports:
   - EDDSA-sigVer-1.0 (sigver)
+  - EDDSA-sigGen-1.0 (siggen)
 
 Each test carries the `tg_id` and `vs_id` it came from, which the harness
 needs to rebuild the test group structure of the response.
@@ -18,9 +19,11 @@ Pure Ed25519 and HashEd25519 are supported. Ed448 is not.
 
 import argparse
 import json
+import secrets
 import sys
 
 import jsonschema
+from Crypto.Signature import eddsa
 
 from acvp_util import acvp_common, apply_expected, load_vector_set
 
@@ -46,37 +49,34 @@ def parse_sigver(data):
 
 
 def parse_siggen(data):
-    """Parse EDDSA-SigGen internalProjection.
-
-    Supports both pure Ed25519 (preHash=false) and HashEd25519
-    (preHash=true).
-    """
+    """Parse an EDDSA-sigGen prompt or internalProjection.
+    Response: q per test group, signature per test case."""
     test_vectors = []
     for group in data["testGroups"]:
         if group["curve"] != "ED-25519":
-            continue
-
-        pre_hash = group.get("preHash", False)
-        d = list(bytes.fromhex(group["d"]))
-        q = list(bytes.fromhex(group["q"]))
+            raise SystemExit("parse_siggen: curves other than ED-25519 are not implemented")
+        mode = "hash_eddsa" if group["preHash"] else "eddsa"
+        if "d" in group:
+            d = bytes.fromhex(group["d"])
+            q = bytes.fromhex(group["q"])
+        else:
+            d = secrets.token_bytes(32)
+            q = eddsa.import_private_key(d).public_key().export_key(format="raw")
         for test in group["tests"]:
-            msg_bytes = bytes.fromhex(test["message"])
-            context = list(bytes.fromhex(test.get("context", "")))
-            message = list(msg_bytes)
-            sign_mode = "hash_eddsa" if pre_hash else "eddsa"
-            test_vectors.append({
-                "vendor": "acvp",
+            vector = {
+                **acvp_common(data, group),
                 "test_case_id": test["tcId"],
-                "algorithm": "EDDSA",
                 "operation": "sign",
-                "sign_mode": sign_mode,
-                "private_key": d,
-                "public_key": q,
-                "message": message,
-                "context": context,
-                "expected_signature": list(bytes.fromhex(test["signature"])),
+                "sign_mode": mode,
+                "private_key": list(d),
+                "public_key": list(q),
+                "message": list(bytes.fromhex(test["message"])),
+                "context": list(bytes.fromhex(test.get("context", ""))),
                 "result": True,
-            })
+            }
+            if "signature" in test:
+                vector["expected_signature"] = list(bytes.fromhex(test["signature"]))
+            test_vectors.append(vector)
     return test_vectors
 
 
