@@ -9,6 +9,8 @@
  * once, for the parameter set that carries the shared code.
  */
 
+#define MLD_CONFIG_FILE \
+  "sw/device/lib/crypto/impl/mldsa/mldsa-native/mldsa_native_config.h"
 #define MLD_CONFIG_MULTILEVEL_WITH_SHARED
 #define MLD_CONFIG_PARAMETER_SET 44
 #include "mldsa/mldsa_native_asm.S"

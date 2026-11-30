@@ -72,7 +72,8 @@
  * If set, it must be the name of a file serving as the replacement for
  * mlkem/src/fips202/fips202.h, and exposing the same API (see FIPS202.md).
  */
-#define MLK_CONFIG_FIPS202_CUSTOM_HEADER "fips202_glue.h"
+#define MLK_CONFIG_FIPS202_CUSTOM_HEADER \
+  "sw/device/lib/crypto/impl/mlkem/mlkem-native/fips202_glue.h"
 
 /**
  * MLK_CONFIG_SERIAL_FIPS202_ONLY

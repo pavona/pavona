@@ -23,11 +23,17 @@ static MLD_INLINE void mld_fips202_check(status_t status) {
   HARDENED_CHECK_EQ(status.value, kHardenedBoolTrue);
 }
 
+/** SHAKE128 context; unused, the state lives in the KMAC block. */
 typedef struct {
-} MLD_ALIGN mld_shake128ctx;
+  /** Unused. */
+  int dummy;
+} mld_shake128ctx;
 
+/** SHAKE256 context; unused, the state lives in the KMAC block. */
 typedef struct {
-} MLD_ALIGN mld_shake256ctx;
+  /** Unused. */
+  int dummy;
+} mld_shake256ctx;
 
 static MLD_INLINE void mld_shake128_absorb_once(mld_shake128ctx *state,
                                                 const uint8_t *input,
