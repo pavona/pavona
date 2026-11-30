@@ -257,6 +257,7 @@ p256_verify:
 
     /* increment counter */
     add      x12, x12, x11
+  endloop
 
   /* compute inverse of z-coordinate: w1 = z_c^-1  mod p */
   bn.mov    w0, w13

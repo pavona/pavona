@@ -1178,6 +1178,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
 
   /* Exp: 0b1111111 = 0b111+0b111000
      Val: r1111111 <= r111*r111000 mod p
@@ -1196,6 +1197,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w2
   bn.mov    w11, w3
   jal       x1, p384_mulmod_p
@@ -1210,6 +1212,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w4
   bn.mov    w11, w5
   jal       x1, p384_mulmod_p
@@ -1222,6 +1225,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w2
   bn.mov    w11, w3
   jal       x1, p384_mulmod_p
@@ -1260,6 +1264,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w6
   bn.mov    w11, w7
   jal       x1, p384_mulmod_p
@@ -1274,6 +1279,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w6
   bn.mov    w11, w7
   jal       x1, p384_mulmod_p
@@ -1288,6 +1294,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w6
   bn.mov    w11, w7
   jal       x1, p384_mulmod_p
@@ -1300,6 +1307,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w0
   bn.mov    w11, w1
   jal       x1, p384_mulmod_p
@@ -1313,6 +1321,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w9
   bn.mov    w11, w8
   jal       x1, p384_mulmod_p
@@ -1321,6 +1330,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w2
   bn.mov    w11, w3
   jal       x1, p384_mulmod_p
@@ -1329,6 +1339,7 @@ proj_to_affine_p384:
     bn.mov    w11, w17
     jal       x1, p384_mulmod_p
     nop
+  endloop
   bn.mov    w10, w29
   bn.mov    w11, w30
   jal       x1, p384_mulmod_p

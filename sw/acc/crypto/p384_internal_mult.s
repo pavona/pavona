@@ -303,6 +303,7 @@ scalar_mult_int_p384:
       bn.lid    x25, 0(x5++)
       bn.sel    w11, w16, w17, L
       bn.movr   x2++, x23
+    endloop
     addi  x4, x4, -192
     addi  x5, x5, -192
 
@@ -353,6 +354,7 @@ scalar_mult_int_p384:
     jal       x1, p384_mulmod_p
     bn.mov    w29, w16
     bn.mov    w30, w17
+  endloop
 
   ret
 

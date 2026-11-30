@@ -421,6 +421,7 @@ arithmetic_to_boolean:
     bn.addc   w4, w2, w2
     bn.rshi   w4, w4, w31 >> 1
     bn.rshi   w4, w31, w4 >> 255
+  endloop
 
   /* [w21,w20] = x'     <= [w21,w20] ^ [w4,w3] = x' ^ T
 
