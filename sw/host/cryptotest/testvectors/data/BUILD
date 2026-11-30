@@ -130,20 +130,23 @@ run_binary(
     name = "acvp_eddsa_sigver_json",
     srcs = [
         "//sw/host/cryptotest/testvectors/data/schemas:ed25519_schema.json",
-        "@acvp_testvectors//EDDSA-SigVer-1.0:internalProjection.json",
+        "@acvp_vectors//:eddsa-sigver/expectedResults.json",
+        "@acvp_vectors//:eddsa-sigver/prompt.json",
     ],
     outs = [":acvp_eddsa_sigver.json"],
     args = [
         "--src",
-        "$(location @acvp_testvectors//EDDSA-SigVer-1.0:internalProjection.json)",
+        "$(location @acvp_vectors//:eddsa-sigver/prompt.json)",
         "--dst",
         "$(location :acvp_eddsa_sigver.json)",
         "--schema",
         "$(location //sw/host/cryptotest/testvectors/data/schemas:ed25519_schema.json)",
+        "--expected",
+        "$(location @acvp_vectors//:eddsa-sigver/expectedResults.json)",
         "--test-type",
         "sigver",
     ],
-    tool = "//sw/host/cryptotest/testvectors/parsers:nist_acvp_eddsa_parser",
+    tool = "//sw/host/cryptotest/testvectors/parsers:nist_acvp_ed25519_parser",
 )
 
 run_binary(
@@ -163,7 +166,7 @@ run_binary(
         "--test-type",
         "siggen",
     ],
-    tool = "//sw/host/cryptotest/testvectors/parsers:nist_acvp_eddsa_parser",
+    tool = "//sw/host/cryptotest/testvectors/parsers:nist_acvp_ed25519_parser",
 )
 
 # Number of tests per configuration (e.g. Verify P-256 SHA-256)
