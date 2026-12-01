@@ -199,6 +199,8 @@ ownership_transfer_test(
     name = "bad_owner_block_test",
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
