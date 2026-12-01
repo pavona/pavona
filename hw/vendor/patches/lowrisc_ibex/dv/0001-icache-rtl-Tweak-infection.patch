@@ -1,0 +1,180 @@
+From 3665f13c6341632253ba1f8bceeae3e116734198 Mon Sep 17 00:00:00 2001
+From: Pascal Nasahl <nasahlpa@lowrisc.org>
+Date: Wed, 11 Feb 2026 17:08:05 +0100
+Subject: [PATCH 1/1] [icache/rtl] Tweak infection
+
+Before writing data and tag into the data and tag banks, XOR a tweak on
+top. When reading back the data and tag from the banks, un-XOR them using
+the tweak.
+
+Signed-off-by: Pascal Nasahl <nasahlpa@lowrisc.org>
+(cherry picked from commit 556dff115b19be2a22e125a6215186c113d5eaba)
+---
+ riscv_compliance/rtl/ibex_riscv_compliance.sv | 48 ++++++++++---------
+ uvm/core_ibex/tb/core_ibex_tb_top.sv          | 46 +++++++++---------
+ uvm/icache/dv/tb/tb.sv                        | 12 +++--
+ 3 files changed, 56 insertions(+), 50 deletions(-)
+
+diff --git a/riscv_compliance/rtl/ibex_riscv_compliance.sv b/riscv_compliance/rtl/ibex_riscv_compliance.sv
+index c3f2552ded..ea53592d21 100644
+--- a/riscv_compliance/rtl/ibex_riscv_compliance.sv
++++ b/riscv_compliance/rtl/ibex_riscv_compliance.sv
+@@ -29,6 +29,7 @@ module ibex_riscv_compliance (
+   parameter bit WritebackStage            = 1'b0;
+   parameter bit ICache                    = 1'b0;
+   parameter bit ICacheECC                 = 1'b0;
++  parameter bit ICacheTweakInfection      = 1'b0;
+   parameter bit BranchPredictor           = 1'b0;
+   parameter bit SecureIbex                = 1'b0;
+   parameter int unsigned LockstepOffset   = 1;
+@@ -140,29 +141,30 @@ module ibex_riscv_compliance (
+   end
+ 
+   ibex_top_tracing #(
+-      .PMPEnable        (PMPEnable         ),
+-      .PMPGranularity   (PMPGranularity    ),
+-      .PMPNumRegions    (PMPNumRegions     ),
+-      .MHPMCounterNum   (MHPMCounterNum    ),
+-      .MHPMCounterWidth (MHPMCounterWidth  ),
+-      .RV32E            (RV32E             ),
+-      .RV32M            (RV32M             ),
+-      .RV32B            (RV32B             ),
+-      .RV32ZC           (RV32ZC            ),
+-      .RegFile          (RegFile           ),
+-      .BranchTargetALU  (BranchTargetALU   ),
+-      .WritebackStage   (WritebackStage    ),
+-      .ICache           (ICache            ),
+-      .ICacheECC        (ICacheECC         ),
+-      .BranchPredictor  (BranchPredictor   ),
+-      .DbgTriggerEn     (DbgTriggerEn      ),
+-      .SecureIbex       (SecureIbex        ),
+-      .LockstepOffset   (LockstepOffset    ),
+-      .ICacheScramble   (ICacheScramble    ),
+-      .DmBaseAddr       (32'h00000000      ),
+-      .DmAddrMask       (32'h00000003      ),
+-      .DmHaltAddr       (32'h00000000      ),
+-      .DmExceptionAddr  (32'h00000000      )
++      .PMPEnable            (PMPEnable           ),
++      .PMPGranularity       (PMPGranularity      ),
++      .PMPNumRegions        (PMPNumRegions       ),
++      .MHPMCounterNum       (MHPMCounterNum      ),
++      .MHPMCounterWidth     (MHPMCounterWidth    ),
++      .RV32E                (RV32E               ),
++      .RV32M                (RV32M               ),
++      .RV32B                (RV32B               ),
++      .RV32ZC               (RV32ZC              ),
++      .RegFile              (RegFile             ),
++      .BranchTargetALU      (BranchTargetALU     ),
++      .WritebackStage       (WritebackStage      ),
++      .ICache               (ICache              ),
++      .ICacheECC            (ICacheECC           ),
++      .ICacheTweakInfection (ICacheTweakInfection),
++      .BranchPredictor      (BranchPredictor     ),
++      .DbgTriggerEn         (DbgTriggerEn        ),
++      .SecureIbex           (SecureIbex          ),
++      .LockstepOffset       (LockstepOffset      ),
++      .ICacheScramble       (ICacheScramble      ),
++      .DmBaseAddr           (32'h00000000        ),
++      .DmAddrMask           (32'h00000003        ),
++      .DmHaltAddr           (32'h00000000        ),
++      .DmExceptionAddr      (32'h00000000        )
+     ) u_top (
+       .clk_i                     (clk_sys              ),
+       .rst_ni                    (rst_sys_n            ),
+diff --git a/uvm/core_ibex/tb/core_ibex_tb_top.sv b/uvm/core_ibex/tb/core_ibex_tb_top.sv
+index 18b05a29d3..953efa22bf 100644
+--- a/uvm/core_ibex/tb/core_ibex_tb_top.sv
++++ b/uvm/core_ibex/tb/core_ibex_tb_top.sv
+@@ -66,6 +66,7 @@ module core_ibex_tb_top;
+   parameter bit WritebackStage            = 1'b0;
+   parameter bit ICache                    = 1'b0;
+   parameter bit ICacheECC                 = 1'b0;
++  parameter bit ICacheTweakInfection      = 1'b0;
+   parameter bit BranchPredictor           = 1'b0;
+   parameter bit SecureIbex                = 1'b0;
+   parameter int unsigned LockstepOffset   = 1;
+@@ -94,28 +95,29 @@ module core_ibex_tb_top;
+   assign {scramble_key, scramble_nonce} = scrambling_key_if.d_data;
+ 
+   ibex_top_tracing #(
+-    .PMPEnable        (PMPEnable        ),
+-    .PMPGranularity   (PMPGranularity   ),
+-    .PMPNumRegions    (PMPNumRegions    ),
+-    .MHPMCounterNum   (MHPMCounterNum   ),
+-    .MHPMCounterWidth (MHPMCounterWidth ),
+-    .RV32E            (RV32E            ),
+-    .RV32M            (RV32M            ),
+-    .RV32B            (RV32B            ),
+-    .RegFile          (RegFile          ),
+-    .BranchTargetALU  (BranchTargetALU  ),
+-    .WritebackStage   (WritebackStage   ),
+-    .ICache           (ICache           ),
+-    .ICacheECC        (ICacheECC        ),
+-    .SecureIbex       (SecureIbex       ),
+-    .LockstepOffset   (LockstepOffset   ),
+-    .ICacheScramble   (ICacheScramble   ),
+-    .BranchPredictor  (BranchPredictor  ),
+-    .DbgTriggerEn     (DbgTriggerEn     ),
+-    .DmBaseAddr       (DmBaseAddr       ),
+-    .DmAddrMask       (DmAddrMask       ),
+-    .DmHaltAddr       (DmHaltAddr       ),
+-    .DmExceptionAddr  (DmExceptionAddr  )
++    .PMPEnable            (PMPEnable           ),
++    .PMPGranularity       (PMPGranularity      ),
++    .PMPNumRegions        (PMPNumRegions       ),
++    .MHPMCounterNum       (MHPMCounterNum      ),
++    .MHPMCounterWidth     (MHPMCounterWidth    ),
++    .RV32E                (RV32E               ),
++    .RV32M                (RV32M               ),
++    .RV32B                (RV32B               ),
++    .RegFile              (RegFile             ),
++    .BranchTargetALU      (BranchTargetALU     ),
++    .WritebackStage       (WritebackStage      ),
++    .ICache               (ICache              ),
++    .ICacheECC            (ICacheECC           ),
++    .ICacheTweakInfection (ICacheTweakInfection),
++    .SecureIbex           (SecureIbex          ),
++    .LockstepOffset       (LockstepOffset      ),
++    .ICacheScramble       (ICacheScramble      ),
++    .BranchPredictor      (BranchPredictor     ),
++    .DbgTriggerEn         (DbgTriggerEn        ),
++    .DmBaseAddr           (DmBaseAddr          ),
++    .DmAddrMask           (DmAddrMask          ),
++    .DmHaltAddr           (DmHaltAddr          ),
++    .DmExceptionAddr      (DmExceptionAddr     )
+ 
+   ) dut (
+     .clk_i                     (clk                        ),
+diff --git a/uvm/icache/dv/tb/tb.sv b/uvm/icache/dv/tb/tb.sv
+index 0b1d0e0018..f664192a97 100644
+--- a/uvm/icache/dv/tb/tb.sv
++++ b/uvm/icache/dv/tb/tb.sv
+@@ -4,7 +4,8 @@
+ //
+ import ibex_pkg::*;
+ module tb #(
+- parameter bit ICacheECC = 1'b1
++ parameter bit ICacheECC = 1'b1,
++ parameter bit ICacheTweakInfection = 1'b1
+  );
+   // dep packages
+   import uvm_pkg::*;
+@@ -49,10 +50,11 @@ module tb #(
+ 
+   // DUT
+   ibex_icache #(
+-      .ICacheECC       (ICacheECC),
+-      .BusSizeECC      (BusSizeECC),
+-      .TagSizeECC      (TagSizeECC),
+-      .LineSizeECC     (LineSizeECC)
++      .ICacheECC            (ICacheECC),
++      .ICacheTweakInfection (ICacheTweakInfection),
++      .BusSizeECC           (BusSizeECC),
++      .TagSizeECC           (TagSizeECC),
++      .LineSizeECC          (LineSizeECC)
+   ) dut (
+       .clk_i               ( clk                        ),
+       .rst_ni              ( rst_n                      ),
+-- 
+2.56.0
+
