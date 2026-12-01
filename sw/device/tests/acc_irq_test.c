@@ -103,8 +103,8 @@ static void run_test_with_irqs(dif_acc_t *acc, acc_app_t app,
   }
 
   check_acc_status(acc, expected_status);
-  check_acc_err_bits(acc, expected_insn_cnt);
-  check_acc_insn_cnt(acc, expected_err_bits);
+  check_acc_err_bits(acc, expected_err_bits);
+  check_acc_insn_cnt(acc, expected_insn_cnt);
 }
 
 /**
