@@ -5,7 +5,7 @@
 
 load("@rules_fuzzing//fuzzing:cc_defs.bzl", "cc_fuzz_test")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
-load("//hw/top:defs.bzl", "pavona_if_ip", "pavona_require_ip", "pavona_select_top")
+load("//hw/top:defs.bzl", "pavona_if_ip", "pavona_require_ip", "pavona_require_top", "pavona_select_top")
 load("//rules:cross_platform.bzl", "dual_cc_library", "dual_inputs")
 load("//rules:files.bzl", "output_groups")
 load("//rules:linker.bzl", "ld_library")
@@ -162,6 +162,7 @@ cc_library(
     name = "boot_second_rom",
     srcs = ["boot_second_rom.c"],
     hdrs = ["boot_second_rom.h"],
+    target_compatible_with = pavona_require_top("dragonfly"),
     deps = [
         ":boot_policy",
         ":rom_cfi",
