@@ -6,7 +6,7 @@ load(
     "@bazel_skylib//lib:dicts.bzl",
     "dicts",
 )
-load("//hw/top:defs.bzl", "pavona_if_ip", "pavona_require_ip", "pavona_select_top")
+load("//hw/top:defs.bzl", "pavona_if_ip", "pavona_require_ip", "pavona_require_top", "pavona_select_top")
 load("//rules:autogen.bzl", "autogen_chip_info")
 load("//rules:cross_platform.bzl", "dual_cc_device_library_of", "dual_cc_library", "dual_inputs")
 load("//rules/pavona:defs.bzl", "PAVONA_CPU")
@@ -676,6 +676,7 @@ cc_library(
     name = "rom_patch",
     srcs = ["rom_patch.c"],
     hdrs = ["rom_patch.h"],
+    target_compatible_with = pavona_require_top("dragonfly"),
     deps = [
         ":error",
         "//hw/top:otp_ctrl_c_regs",

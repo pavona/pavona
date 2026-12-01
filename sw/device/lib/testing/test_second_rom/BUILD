@@ -3,7 +3,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//hw/top:defs.bzl", "pavona_select_top")
+load("//hw/top:defs.bzl", "pavona_require_top", "pavona_select_top")
 load(
     "//rules/pavona:defs.bzl",
     "pavona_binary",
@@ -82,6 +82,7 @@ cc_library(
         "test_second_rom.c",
         "test_second_rom_start.S",
     ],
+    target_compatible_with = pavona_require_top("dragonfly"),
     deps = [
         ":dragonfly_test_second_rom_lib",
         "//hw/top:ast_c_regs",
