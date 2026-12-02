@@ -12,13 +12,13 @@
 #![test_runner(test_runner)]
 #![reexport_test_harness_main = "test_main"]
 
-use crate::acc::AccComponent;
 use crate::hil::symmetric_encryption::AES128_BLOCK_SIZE;
+use crate::otbn::OtbnComponent;
 use capsules_aes_gcm::aes_gcm;
 use capsules_core::virtualizers::virtual_aes_ccm;
 use capsules_core::virtualizers::virtual_alarm::{MuxAlarm, VirtualMuxAlarm};
-use egret::chip::EgretDefaultPeripherals;
-use egret::chip_config::EgretConfig;
+use earlgrey::chip::EarlGreyDefaultPeripherals;
+use earlgrey::chip_config::EarlGreyConfig;
 use kernel::capabilities;
 use kernel::component::Component;
 use kernel::hil;
@@ -38,8 +38,8 @@ use kernel::{create_capability, debug, static_init};
 use lowrisc::flash_ctrl::FlashMPConfig;
 use rv32i::csr;
 
-mod acc;
 pub mod io;
+mod otbn;
 
 const NUM_PROCS: usize = 4;
 
@@ -48,22 +48,23 @@ const NUM_PROCS: usize = 4;
 // at least.
 static mut PROCESSES: [Option<&'static dyn kernel::process::Process>; 4] = [None; NUM_PROCS];
 
-// Test access to the peripherals
+// Test otbness to the peripherals
 #[cfg(test)]
-static mut PERIPHERALS: Option<&'static EgretDefaultPeripherals<ChipConfig>> = None;
-// Test access to board
+static mut PERIPHERALS: Option<&'static EarlGreyDefaultPeripherals<ChipConfig>> = None;
+// Test otbness to board
 #[cfg(test)]
 static mut BOARD: Option<&'static kernel::Kernel> = None;
-// Test access to platform
+// Test otbness to platform
 #[cfg(test)]
-static mut PLATFORM: Option<&'static Egret> = None;
-// Test access to main loop capability
+static mut PLATFORM: Option<&'static EarlGrey> = None;
+// Test otbness to main loop capability
 #[cfg(test)]
 static mut MAIN_CAP: Option<&dyn kernel::capabilities::MainLoopCapability> = None;
-// Test access to alarm
-static mut ALARM: Option<&'static MuxAlarm<'static, egret::timer::RvTimer<'static, ChipConfig>>> =
-    None;
-// Test access to TicKV
+// Test otbness to alarm
+static mut ALARM: Option<
+    &'static MuxAlarm<'static, earlgrey::timer::RvTimer<'static, ChipConfig>>,
+> = None;
+// Test otbness to TicKV
 static mut TICKV: Option<
     &capsules_extra::tickv::TicKVSystem<
         'static,
@@ -75,24 +76,24 @@ static mut TICKV: Option<
         2048,
     >,
 > = None;
-// Test access to AES
+// Test otbness to AES
 static mut AES: Option<
     &aes_gcm::Aes128Gcm<
         'static,
-        virtual_aes_ccm::VirtualAES128CCM<'static, egret::aes::Aes<'static>>,
+        virtual_aes_ccm::VirtualAES128CCM<'static, earlgrey::aes::Aes<'static>>,
     >,
 > = None;
-// Test access to SipHash
+// Test otbness to SipHash
 static mut SIPHASH: Option<&capsules_extra::sip_hash::SipHasher24<'static>> = None;
-// Test access to RSA
-static mut RSA_HARDWARE: Option<&lowrisc::rsa::AccRsa<'static>> = None;
+// Test otbness to RSA
+static mut RSA_HARDWARE: Option<&lowrisc::rsa::OtbnRsa<'static>> = None;
 
-// Test access to a software SHA256
+// Test otbness to a software SHA256
 #[cfg(test)]
 static mut SHA256SOFT: Option<&capsules_extra::sha256::Sha256Software<'static>> = None;
 
 static mut CHIP: Option<
-    &'static egret::chip::Egret<EgretDefaultPeripherals<ChipConfig>, ChipConfig>,
+    &'static earlgrey::chip::EarlGrey<EarlGreyDefaultPeripherals<ChipConfig>, ChipConfig>,
 > = None;
 static mut PROCESS_PRINTER: Option<&'static kernel::process::ProcessPrinterText> = None;
 
@@ -105,7 +106,7 @@ const FAULT_RESPONSE: kernel::process::PanicFaultPolicy = kernel::process::Panic
 pub static mut STACK_MEMORY: [u8; 0x1400] = [0; 0x1400];
 
 enum ChipConfig {}
-impl EgretConfig for ChipConfig {
+impl EarlGreyConfig for ChipConfig {
     const NAME: &'static str = "fpga_cw310";
     const CPU_FREQ: u32 = 24_000_000;
     const PERIPHERAL_FREQ: u32 = 6_000_000;
@@ -115,17 +116,17 @@ impl EgretConfig for ChipConfig {
 
 /// A structure representing this platform that holds references to all
 /// capsules for this platform. We've included an alarm and console.
-struct Egret {
+struct EarlGrey {
     led: &'static capsules_core::led::LedDriver<
         'static,
-        LedHigh<'static, egret::gpio::GpioPin<'static>>,
+        LedHigh<'static, earlgrey::gpio::GpioPin<'static>>,
         8,
     >,
-    gpio: &'static capsules_core::gpio::GPIO<'static, egret::gpio::GpioPin<'static>>,
+    gpio: &'static capsules_core::gpio::GPIO<'static, earlgrey::gpio::GpioPin<'static>>,
     console: &'static capsules_core::console::Console<'static>,
     alarm: &'static capsules_core::alarm::AlarmDriver<
         'static,
-        VirtualMuxAlarm<'static, egret::timer::RvTimer<'static, ChipConfig>>,
+        VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<'static, ChipConfig>>,
     >,
     hmac: &'static capsules_extra::hmac::HmacDriver<'static, lowrisc::hmac::Hmac<'static>, 32>,
     lldb: &'static capsules_core::low_level_debug::LowLevelDebug<
@@ -146,7 +147,7 @@ struct Egret {
         'static,
         aes_gcm::Aes128Gcm<
             'static,
-            virtual_aes_ccm::VirtualAES128CCM<'static, egret::aes::Aes<'static>>,
+            virtual_aes_ccm::VirtualAES128CCM<'static, earlgrey::aes::Aes<'static>>,
         >,
     >,
     kv_driver: &'static capsules_extra::kv_driver::KVStoreDriver<
@@ -174,13 +175,13 @@ struct Egret {
     syscall_filter: &'static TbfHeaderFilterDefaultAllow,
     scheduler: &'static PrioritySched,
     scheduler_timer: &'static VirtualSchedulerTimer<
-        VirtualMuxAlarm<'static, egret::timer::RvTimer<'static, ChipConfig>>,
+        VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<'static, ChipConfig>>,
     >,
     watchdog: &'static lowrisc::aon_timer::AonTimer,
 }
 
 /// Mapping of integer syscalls to objects that implement syscalls.
-impl SyscallDriverLookup for Egret {
+impl SyscallDriverLookup for EarlGrey {
     fn with_driver<F, R>(&self, driver_num: usize, f: F) -> R
     where
         F: FnOnce(Option<&dyn kernel::syscall::SyscallDriver>) -> R,
@@ -204,16 +205,21 @@ impl SyscallDriverLookup for Egret {
 
 impl
     KernelResources<
-        egret::chip::Egret<'static, EgretDefaultPeripherals<'static, ChipConfig>, ChipConfig>,
-    > for Egret
+        earlgrey::chip::EarlGrey<
+            'static,
+            EarlGreyDefaultPeripherals<'static, ChipConfig>,
+            ChipConfig,
+        >,
+    > for EarlGrey
 {
     type SyscallDriverLookup = Self;
     type SyscallFilter = TbfHeaderFilterDefaultAllow;
     type ProcessFault = ();
     type CredentialsCheckingPolicy = ();
     type Scheduler = PrioritySched;
-    type SchedulerTimer =
-        VirtualSchedulerTimer<VirtualMuxAlarm<'static, egret::timer::RvTimer<'static, ChipConfig>>>;
+    type SchedulerTimer = VirtualSchedulerTimer<
+        VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<'static, ChipConfig>>,
+    >;
     type WatchDog = lowrisc::aon_timer::AonTimer;
     type ContextSwitchCallback = ();
 
@@ -245,12 +251,16 @@ impl
 
 unsafe fn setup() -> (
     &'static kernel::Kernel,
-    &'static Egret,
-    &'static egret::chip::Egret<'static, EgretDefaultPeripherals<'static, ChipConfig>, ChipConfig>,
-    &'static EgretDefaultPeripherals<'static, ChipConfig>,
+    &'static EarlGrey,
+    &'static earlgrey::chip::EarlGrey<
+        'static,
+        EarlGreyDefaultPeripherals<'static, ChipConfig>,
+        ChipConfig,
+    >,
+    &'static EarlGreyDefaultPeripherals<'static, ChipConfig>,
 ) {
     // Ibex-specific handler
-    egret::chip::configure_trap_handler();
+    earlgrey::chip::configure_trap_handler();
 
     // initialize capabilities
     let process_mgmt_cap = create_capability!(capabilities::ProcessManagementCapability);
@@ -259,8 +269,8 @@ unsafe fn setup() -> (
     let board_kernel = static_init!(kernel::Kernel, kernel::Kernel::new(&PROCESSES));
 
     let peripherals = static_init!(
-        EgretDefaultPeripherals<ChipConfig>,
-        EgretDefaultPeripherals::new()
+        EarlGreyDefaultPeripherals<ChipConfig>,
+        EarlGreyDefaultPeripherals::new()
     );
     peripherals.init();
 
@@ -279,7 +289,7 @@ unsafe fn setup() -> (
     // LEDs
     // Start with half on and half off
     let led = components::led::LedsComponent::new().finalize(components::led_component_static!(
-        LedHigh<'static, egret::gpio::GpioPin>,
+        LedHigh<'static, earlgrey::gpio::GpioPin>,
         LedHigh::new(&peripherals.gpio_port[8]),
         LedHigh::new(&peripherals.gpio_port[9]),
         LedHigh::new(&peripherals.gpio_port[10]),
@@ -294,7 +304,7 @@ unsafe fn setup() -> (
         board_kernel,
         capsules_core::gpio::DRIVER_NUM,
         components::gpio_component_helper!(
-            egret::gpio::GpioPin,
+            earlgrey::gpio::GpioPin,
             0 => &peripherals.gpio_port[0],
             1 => &peripherals.gpio_port[1],
             2 => &peripherals.gpio_port[2],
@@ -305,18 +315,18 @@ unsafe fn setup() -> (
             7 => &peripherals.gpio_port[15]
         ),
     )
-    .finalize(components::gpio_component_static!(egret::gpio::GpioPin));
+    .finalize(components::gpio_component_static!(earlgrey::gpio::GpioPin));
 
     let hardware_alarm = static_init!(
-        egret::timer::RvTimer<ChipConfig>,
-        egret::timer::RvTimer::new()
+        earlgrey::timer::RvTimer<ChipConfig>,
+        earlgrey::timer::RvTimer::new()
     );
     hardware_alarm.setup();
 
     // Create a shared virtualization mux layer on top of a single hardware
     // alarm.
     let mux_alarm = static_init!(
-        MuxAlarm<'static, egret::timer::RvTimer<ChipConfig>>,
+        MuxAlarm<'static, earlgrey::timer::RvTimer<ChipConfig>>,
         MuxAlarm::new(hardware_alarm)
     );
     hil::time::Alarm::set_alarm_client(hardware_alarm, mux_alarm);
@@ -325,13 +335,13 @@ unsafe fn setup() -> (
 
     // Alarm
     let virtual_alarm_user = static_init!(
-        VirtualMuxAlarm<'static, egret::timer::RvTimer<ChipConfig>>,
+        VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<ChipConfig>>,
         VirtualMuxAlarm::new(mux_alarm)
     );
     virtual_alarm_user.setup();
 
     let scheduler_timer_virtual_alarm = static_init!(
-        VirtualMuxAlarm<'static, egret::timer::RvTimer<ChipConfig>>,
+        VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<ChipConfig>>,
         VirtualMuxAlarm::new(mux_alarm)
     );
     scheduler_timer_virtual_alarm.setup();
@@ -339,7 +349,7 @@ unsafe fn setup() -> (
     let alarm = static_init!(
         capsules_core::alarm::AlarmDriver<
             'static,
-            VirtualMuxAlarm<'static, egret::timer::RvTimer<ChipConfig>>,
+            VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<ChipConfig>>,
         >,
         capsules_core::alarm::AlarmDriver::new(
             virtual_alarm_user,
@@ -349,13 +359,15 @@ unsafe fn setup() -> (
     hil::time::Alarm::set_alarm_client(virtual_alarm_user, alarm);
 
     let scheduler_timer = static_init!(
-        VirtualSchedulerTimer<VirtualMuxAlarm<'static, egret::timer::RvTimer<'static, ChipConfig>>>,
+        VirtualSchedulerTimer<
+            VirtualMuxAlarm<'static, earlgrey::timer::RvTimer<'static, ChipConfig>>,
+        >,
         VirtualSchedulerTimer::new(scheduler_timer_virtual_alarm)
     );
 
     let chip = static_init!(
-        egret::chip::Egret<EgretDefaultPeripherals<ChipConfig>, ChipConfig>,
-        egret::chip::Egret::new(peripherals, hardware_alarm)
+        earlgrey::chip::EarlGrey<EarlGreyDefaultPeripherals<ChipConfig>, ChipConfig>,
+        earlgrey::chip::EarlGrey::new(peripherals, hardware_alarm)
     );
     CHIP = Some(chip);
 
@@ -436,7 +448,7 @@ unsafe fn setup() -> (
     //     capsules_extra::usb::usb_user::DRIVER_NUM,
     //     &peripherals.usb,
     // )
-    // .finalize(components::usb_component_static!(egret::usbdev::Usb));
+    // .finalize(components::usb_component_static!(earlgrey::usbdev::Usb));
 
     // Kernel storage region, allocated with the storage_volume!
     // macro in common/utils.rs
@@ -597,17 +609,17 @@ unsafe fn setup() -> (
         >
     ));
 
-    let mux_acc =
-        crate::acc::AccelMuxComponent::new(&peripherals.acc).finalize(acc_mux_component_static!());
+    let mux_otbn = crate::otbn::AccelMuxComponent::new(&peripherals.otbn)
+        .finalize(otbn_mux_component_static!());
 
-    let acc = AccComponent::new(&mux_acc).finalize(crate::acc_component_static!());
+    let otbn = OtbnComponent::new(&mux_otbn).finalize(crate::otbn_component_static!());
 
-    let acc_rsa_internal_buf = static_init!([u8; 512], [0; 512]);
+    let otbn_rsa_internal_buf = static_init!([u8; 512], [0; 512]);
 
-    // Use the ACC to create an RSA engine
+    // Use the OTBN to create an RSA engine
     if let Ok((rsa_imem_start, rsa_imem_length, rsa_dmem_start, rsa_dmem_length)) =
-        crate::acc::find_app(
-            "acc-rsa",
+        crate::otbn::find_app(
+            "otbn-rsa",
             core::slice::from_raw_parts(
                 &_sapps as *const u8,
                 &_eapps as *const u8 as usize - &_sapps as *const u8 as usize,
@@ -615,22 +627,22 @@ unsafe fn setup() -> (
         )
     {
         let rsa_hardware = static_init!(
-            lowrisc::rsa::AccRsa<'static>,
-            lowrisc::rsa::AccRsa::new(
-                acc,
+            lowrisc::rsa::OtbnRsa<'static>,
+            lowrisc::rsa::OtbnRsa::new(
+                otbn,
                 lowrisc::rsa::AppAddresses {
                     imem_start: rsa_imem_start,
                     imem_size: rsa_imem_length,
                     dmem_start: rsa_dmem_start,
                     dmem_size: rsa_dmem_length
                 },
-                acc_rsa_internal_buf,
+                otbn_rsa_internal_buf,
             )
         );
-        peripherals.acc.set_client(rsa_hardware);
+        peripherals.otbn.set_client(rsa_hardware);
         RSA_HARDWARE = Some(rsa_hardware);
     } else {
-        debug!("Unable to find acc-rsa, disabling RSA support");
+        debug!("Unable to find otbn-rsa, disabling RSA support");
     }
 
     // Convert hardware RNG to the Random interface.
@@ -652,21 +664,21 @@ unsafe fn setup() -> (
     const CRYPT_SIZE: usize = 7 * AES128_BLOCK_SIZE;
 
     let ccm_mux = static_init!(
-        virtual_aes_ccm::MuxAES128CCM<'static, egret::aes::Aes<'static>>,
+        virtual_aes_ccm::MuxAES128CCM<'static, earlgrey::aes::Aes<'static>>,
         virtual_aes_ccm::MuxAES128CCM::new(&peripherals.aes)
     );
     kernel::deferred_call::DeferredCallClient::register(ccm_mux);
     peripherals.aes.set_client(ccm_mux);
 
     let ccm_client = components::aes::AesVirtualComponent::new(ccm_mux).finalize(
-        components::aes_virtual_component_static!(egret::aes::Aes<'static>),
+        components::aes_virtual_component_static!(earlgrey::aes::Aes<'static>),
     );
 
     let crypt_buf2 = static_init!([u8; CRYPT_SIZE], [0x00; CRYPT_SIZE]);
     let gcm_client = static_init!(
         aes_gcm::Aes128Gcm<
             'static,
-            virtual_aes_ccm::VirtualAES128CCM<'static, egret::aes::Aes<'static>>,
+            virtual_aes_ccm::VirtualAES128CCM<'static, earlgrey::aes::Aes<'static>>,
         >,
         aes_gcm::Aes128Gcm::new(ccm_client, crypt_buf2)
     );
@@ -680,7 +692,7 @@ unsafe fn setup() -> (
     .finalize(components::aes_driver_component_static!(
         aes_gcm::Aes128Gcm<
             'static,
-            virtual_aes_ccm::VirtualAES128CCM<'static, egret::aes::Aes<'static>>,
+            virtual_aes_ccm::VirtualAES128CCM<'static, earlgrey::aes::Aes<'static>>,
         >,
     ));
 
@@ -736,9 +748,9 @@ unsafe fn setup() -> (
         .finalize(components::priority_component_static!());
     let watchdog = &peripherals.watchdog;
 
-    let egret = static_init!(
-        Egret,
-        Egret {
+    let earlgrey = static_init!(
+        EarlGrey,
+        EarlGrey {
             gpio,
             led,
             console,
@@ -791,7 +803,7 @@ unsafe fn setup() -> (
         mpu::Permissions::ReadWriteOnly,
         &mut mpu_config,
     );
-    // Access to the MMIO devices
+    // Otbness to the MMIO devices
     chip.pmp
         .allocate_kernel_region(
             0x4000_0000 as *const u8,
@@ -824,7 +836,7 @@ unsafe fn setup() -> (
     });
     debug!("OpenTitan (downstream) initialisation complete. Entering main loop");
 
-    (board_kernel, egret, chip, peripherals)
+    (board_kernel, earlgrey, chip, peripherals)
 }
 
 /// Main function.
@@ -838,11 +850,11 @@ pub unsafe fn main() {
 
     #[cfg(not(test))]
     {
-        let (board_kernel, egret, chip, _peripherals) = setup();
+        let (board_kernel, earlgrey, chip, _peripherals) = setup();
 
         let main_loop_cap = create_capability!(capabilities::MainLoopCapability);
 
-        board_kernel.kernel_loop(egret, chip, None::<&kernel::ipc::IPC<0>>, &main_loop_cap);
+        board_kernel.kernel_loop(earlgrey, chip, None::<&kernel::ipc::IPC<0>>, &main_loop_cap);
     }
 }
 
@@ -852,10 +864,10 @@ use kernel::platform::watchdog::WatchDog;
 #[cfg(test)]
 fn test_runner(tests: &[&dyn Fn()]) {
     unsafe {
-        let (board_kernel, egret, _chip, peripherals) = setup();
+        let (board_kernel, earlgrey, _chip, peripherals) = setup();
 
         BOARD = Some(board_kernel);
-        PLATFORM = Some(&egret);
+        PLATFORM = Some(&earlgrey);
         PERIPHERALS = Some(peripherals);
         MAIN_CAP = Some(&create_capability!(capabilities::MainLoopCapability));
 

@@ -153,7 +153,7 @@ def _tock_image_impl(ctx):
               cp {} {} &&\
               chmod +rw {} &&\
               {} install\
-                --board pavona_egret\
+                --board opentitan_earlgrey \
                 --flash-file {}\
                 --app-address {}\
                 {}\
