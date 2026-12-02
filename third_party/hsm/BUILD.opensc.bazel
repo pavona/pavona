@@ -26,6 +26,10 @@ configure_make(
         # directory and complaining that it will be unable to install there.
         "--with-completiondir=xxx-completions",
     ],
+    copts = [
+        "-Wno-unterminated-string-initialization",
+        "-Wno-unused-but-set-global",
+    ],
     lib_source = ":all_srcs",
     out_shared_libs = [
         # It would be nice to configure this package to build `opensc-pkcs11.so`

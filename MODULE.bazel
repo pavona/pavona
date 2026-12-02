@@ -10,7 +10,7 @@ bazel_dep(name = "bazel_skylib", version = "1.8.2")
 bazel_dep(name = "googletest", version = "1.14.0.bcr.1")
 bazel_dep(name = "platforms", version = "1.0.0")
 bazel_dep(name = "rules_cc", version = "0.2.18")
-bazel_dep(name = "rules_foreign_cc", version = "0.9.0")
+bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_fuzzing", version = "0.8.0")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
 bazel_dep(name = "rules_python", version = "2.2.0")
@@ -62,17 +62,6 @@ single_version_override(
         "@pavona_pavona//third_party/rust/patches:rules_rust.bindgen_static_lib.patch",
     ],
     version = "0.59.2",
-)
-
-single_version_override(
-    module_name = "rules_foreign_cc",
-    patches = [
-        # Patch to remove all build log file output when using rules_foreign_cc
-        # toolchains to ensure deterministic Bazel builds. See upstream issue:
-        # https://github.com/bazel-contrib/rules_foreign_cc/issues/1313
-        "@pavona_pavona//third_party/foreign_cc/patches:rules_foreign_cc.remove_log_output.patch",
-    ],
-    version = "0.9.0",
 )
 
 single_version_override(
@@ -272,6 +261,9 @@ register_toolchains("//third_party/rust:bindgen_toolchain")
 
 # Use the system `make` for rules_foreign_cc builds on macOS.
 register_toolchains("//third_party/foreign_cc:preinstalled_make_toolchain_macos")
+
+# Use the system `pkg-config` for rules_foreign_cc builds.
+register_toolchains("@rules_foreign_cc//toolchains:preinstalled_pkgconfig_toolchain")
 
 # LLVM toolchain used for host and device software.
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
