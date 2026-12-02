@@ -369,7 +369,8 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt(
     otcrypto_byte_buf_t plaintext, hardened_bool_t *success) {
   // Check for NULL pointers in input pointers and required-nonzero-length data
   // buffers.
-  if (key == NULL || iv.data == NULL || auth_tag.data == NULL) {
+  if (key == NULL || iv.data == NULL || auth_tag.data == NULL ||
+      success == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 

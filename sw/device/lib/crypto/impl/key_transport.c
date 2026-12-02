@@ -68,7 +68,8 @@ otcrypto_status_t otcrypto_symmetric_keygen(
 otcrypto_status_t otcrypto_hw_backed_key(uint32_t version,
                                          otcrypto_const_word32_buf_t salt,
                                          otcrypto_blinded_key_t *key) {
-  if (key == NULL || key->keyblob == NULL) {
+  if (key == NULL || key->keyblob == NULL ||
+      (salt.data == NULL && salt.len != 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -100,6 +101,10 @@ otcrypto_status_t otcrypto_hw_backed_key(uint32_t version,
 
 otcrypto_status_t otcrypto_wrapped_key_len(const otcrypto_key_config_t config,
                                            size_t *wrapped_num_words) {
+  if (wrapped_num_words == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Check that the total wrapped key length will fit in 32 bits.
   size_t config_num_words = sizeof(otcrypto_key_config_t) / sizeof(uint32_t);
   size_t keyblob_words = 0;
@@ -374,8 +379,8 @@ otcrypto_status_t otcrypto_import_blinded_key(
 otcrypto_status_t otcrypto_export_blinded_key(
     const otcrypto_blinded_key_t *blinded_key, otcrypto_word32_buf_t key_share0,
     otcrypto_word32_buf_t key_share1) {
-  if (blinded_key->keyblob == NULL || key_share0.data == NULL ||
-      key_share1.data == NULL) {
+  if (blinded_key == NULL || blinded_key->keyblob == NULL ||
+      key_share0.data == NULL || key_share1.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 

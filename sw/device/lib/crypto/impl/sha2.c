@@ -57,7 +57,7 @@ otcrypto_status_t otcrypto_sha2_256(otcrypto_const_byte_buf_t message,
     return OTCRYPTO_BAD_ARGS;
   }
 
-  if (digest->data == NULL ||
+  if (digest == NULL || digest->data == NULL ||
       launder32(digest->len) != kHmacSha256DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -73,7 +73,7 @@ otcrypto_status_t otcrypto_sha2_384(otcrypto_const_byte_buf_t message,
     return OTCRYPTO_BAD_ARGS;
   }
 
-  if (digest->data == NULL ||
+  if (digest == NULL || digest->data == NULL ||
       launder32(digest->len) != kHmacSha384DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -89,7 +89,7 @@ otcrypto_status_t otcrypto_sha2_512(otcrypto_const_byte_buf_t message,
     return OTCRYPTO_BAD_ARGS;
   }
 
-  if (digest->data == NULL ||
+  if (digest == NULL || digest->data == NULL ||
       launder32(digest->len) != kHmacSha512DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -178,7 +178,7 @@ otcrypto_status_t otcrypto_sha2_update(otcrypto_sha2_context_t *ctx,
 
 otcrypto_status_t otcrypto_sha2_final(otcrypto_sha2_context_t *ctx,
                                       otcrypto_hash_digest_t *digest) {
-  if (ctx == NULL || digest->data == NULL) {
+  if (ctx == NULL || digest == NULL || digest->data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
