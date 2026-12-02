@@ -57,6 +57,13 @@ Callers who do not wish to use `status_t` infrastructure may compare to these va
 
 {{#header-snippet sw/device/lib/crypto/include/datatypes.h otcrypto_status_value }}
 
+### Pointers and buffers
+
+Every function returns `OTCRYPTO_BAD_ARGS` if a pointer argument is NULL.
+This includes the `data` pointer of a buffer, and the `key` or `keyblob` pointer of a key.
+The only exceptions are buffers that a function accepts as empty, such as a message to be hashed.
+For those, the `data` pointer may be NULL if the length is 0.
+
 ### Data buffers
 
 The cryptolib uses byte buffers for data that may not be 32-bit aligned, such as message inputs to hash functions.
