@@ -125,6 +125,7 @@ def _acc_binary(ctx, additional_srcs = []):
             ctx.executable._riscv32_as,
             ctx.executable._riscv32_clang,
             ctx.executable._riscv32_ld,
+            ctx.executable._riscv32_objcopy,
         ]),
         env = {
             "RV32_TOOL_AS": ctx.executable._riscv32_as.path,
