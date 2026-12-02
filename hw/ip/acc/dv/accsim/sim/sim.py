@@ -270,7 +270,7 @@ class ACCSim:
                 else:
                     self.state.set_fsm_state(FsmState.WIPING)
                     if is_locked:
-                        self.state.lock_after_wipe = True
+                        self.state.lock_after_wipe = True  # type: ignore[unreachable]
 
         changes = self.state.changes()
         self.state.commit(sim_stalled=True)

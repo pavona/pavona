@@ -147,7 +147,7 @@ class BadKmacAppReqInsn(KmacAppReqInsn):
 
             else:
                 # If there is no partial words then we will add one to shorten the message
-                self._size_mode == SizeErrorMode.InsertPW
+                self._size_mode == SizeErrorMode.InsertPW  # type: ignore[unreachable]
 
         if self._size_mode == SizeErrorMode.InsertPW:
             inject_idx = random.choice(pw_insn_idx)

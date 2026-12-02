@@ -619,7 +619,7 @@ class KmacDigestWSR(WSR):
     def __init__(self, name: str, kmac: KmacBlock):
         super().__init__(name)
         self._kmac = kmac
-        self._next_value = None
+        self._next_value: Optional[int] = None
         self._has_value = False
         self._value: Optional[int] = None
 

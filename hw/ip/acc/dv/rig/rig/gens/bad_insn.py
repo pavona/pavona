@@ -94,7 +94,7 @@ class BadInsn(SnippetGen):
             prog_insn = ProgInsn(insn, op_vals, None)
 
             if prog_insn is None:
-                weights = self.weights.copy()
+                weights = self.weights.copy()  # type: ignore[unreachable]
                 weights[idx] = 0
                 continue
 
