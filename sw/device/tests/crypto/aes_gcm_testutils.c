@@ -55,7 +55,7 @@ static otcrypto_aes_gcm_tag_len_t get_tag_length(size_t tag_len_bytes) {
   }
   // Should not get here.
   CHECK(false);
-  return 0;
+  return kOtcryptoAesGcmTagLen128;
 }
 
 /**

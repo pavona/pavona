@@ -45,7 +45,7 @@ status_t handle_hash(ujson_t *uj, hash_test_scratch_t *s) {
 
   // Handle to correct oneshot hash API for the provided algorithm
   otcrypto_status_t (*hash_oneshot)(otcrypto_const_byte_buf_t,
-                                    otcrypto_hash_digest_t *);
+                                    otcrypto_hash_digest_t *) = NULL;
 
   // Digest length in 32-bit words
   size_t digest_len;
