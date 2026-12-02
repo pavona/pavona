@@ -88,7 +88,6 @@ static status_t message_encode(const otcrypto_hash_digest_t message_digest,
       // digest_check() ensures message_digest.len <= kHmacMaxDigestWords.
       uint32_t salt[kHmacMaxDigestWords];
       HARDENED_TRY(entropy_complex_check());
-      HARDENED_TRY(entropy_csrng_uninstantiate());
       HARDENED_TRY(entropy_csrng_oneshot(salt, message_digest.len,
                                          /*fips_check=*/kHardenedBoolTrue));
       return rsa_padding_pss_encode(message_digest, salt, message_digest.len,
