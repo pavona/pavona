@@ -424,7 +424,6 @@ acc_library = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_binary = rv_rule(
@@ -481,7 +480,6 @@ acc_binary = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_sim_test = rv_rule(
@@ -555,7 +553,6 @@ acc_sim_test = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_autogen_sim_test = rv_rule(
@@ -632,7 +629,6 @@ acc_autogen_sim_test = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_consttime_test = rule(

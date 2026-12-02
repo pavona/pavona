@@ -92,7 +92,6 @@ ot_static_library = rv_rule(
         "deps": attr.label_list(),
         "_cc_toolchain": attr.label(default = Label("@bazel_tools//tools/cpp:current_cc_toolchain")),
     },
-    #incompatible_use_toolchain_transition = True,
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
 )
