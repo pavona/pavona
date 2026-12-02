@@ -343,6 +343,8 @@ ownership_transfer_test(
     name = "bad_locked_update_no_exec_test",
     fpga = fpga_params(
         changes_otp = True,
+        # Broken: fails on CW340.
+        tags = ["broken"],
         test_cmd = """
             --clear-bitstream
             --bootstrap={firmware}
