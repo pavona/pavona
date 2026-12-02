@@ -4,6 +4,7 @@
 
 package(default_visibility = ["//visibility:public"])
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//rules/pavona:defs.bzl", "PAVONA_CPU")
 
 cc_library(

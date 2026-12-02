@@ -4,6 +4,7 @@
 
 """Build configuration for CoreMark test."""
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load(
     "@bazel_skylib//lib:dicts.bzl",
     "dicts",

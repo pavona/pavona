@@ -3,6 +3,9 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//rules:stamp.bzl", "stamp_attr", "stamping_enabled")
 load("//rules/pavona:util.bzl", "flatten")
 load("//rules:doxygen.bzl", "DoxygenCcInputInfo")
@@ -371,7 +374,7 @@ def pavona_autogen_dif(name, ip, deps = [], target_compatible_with = []):
             output_group = grp,
         )
 
-    native.cc_library(
+    cc_library(
         name = name,
         srcs = [":{}_src".format(name)],
         hdrs = [":{}_hdr".format(name)],
@@ -540,7 +543,7 @@ def pavona_top_dt_api(name, deps = None):
             output_group = grp,
         )
 
-    native.cc_library(
+    cc_library(
         name = name,
         srcs = [":{}_src".format(name)],
         hdrs = [":{}_hdr".format(name)],
@@ -641,7 +644,7 @@ def pavona_autogen_isr_testutils(name, ips = [], deps = [], target_compatible_wi
             srcs = [":{}_gen".format(name)],
             output_group = grp,
         )
-    native.cc_library(
+    cc_library(
         name = name,
         srcs = [":{}_src".format(name)],
         hdrs = [":{}_hdr".format(name)],
@@ -704,7 +707,7 @@ def autogen_chip_info(name):
     # Package up the generated source file with its corresponding header file
     # and dependencies. Any target that wants access to the chip info should
     # depend on this.
-    native.cc_library(
+    cc_library(
         name = name,
         srcs = [chip_info_src_target],
         hdrs = ["//sw/device/silicon_creator/lib:chip_info.h"],

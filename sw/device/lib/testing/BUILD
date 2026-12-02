@@ -2,6 +2,8 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//rules/pavona:defs.bzl", "PAVONA_CPU", "PAVONA_PLATFORM")
 load("//hw/top:defs.bzl", "ALL_IP_NAMES", "pavona_if_ip", "pavona_select_top")
 load("//rules/pavona:util.bzl", "flatten")

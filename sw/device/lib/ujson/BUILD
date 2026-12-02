@@ -4,6 +4,9 @@
 
 package(default_visibility = ["//visibility:public"])
 
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//rules:cross_platform.bzl", "dual_cc_device_library_of")
 
 cc_library(

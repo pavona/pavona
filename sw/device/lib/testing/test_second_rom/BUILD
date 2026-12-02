@@ -11,6 +11,7 @@ load(
 )
 load("//rules:files.bzl", "output_groups")
 load("//rules:linker.bzl", "ld_library")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 
 package(default_visibility = ["//visibility:public"])

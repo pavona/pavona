@@ -2,6 +2,8 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//hw/top:defs.bzl", "ALL_TOP_NAMES")
 
 DoxygenCcInputInfo = provider(
@@ -42,7 +44,7 @@ def doxygen_gather_all_package_cc(name):
     ]
 
     # Create a cc_library which depends on those.
-    native.cc_library(
+    cc_library(
         name = name,
         deps = deps,
     )

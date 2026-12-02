@@ -2,6 +2,8 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@bazel_skylib//lib:paths.bzl", "paths")
 load("//rules/pavona:toolchain.bzl", "LOCALTOOLS_TOOLCHAIN")
 
@@ -127,14 +129,14 @@ def certificate_template(name, template, cert_format = "x509"):
             "@//sw/device/silicon_creator/lib/cert:cbor",
         ]
 
-    native.cc_library(
+    cc_library(
         name = "{}_library".format(name),
         srcs = [":{}_srcs".format(name)],
         hdrs = [":{}_hdrs".format(name)],
         deps = runtime_deps,
     )
 
-    native.cc_test(
+    cc_test(
         name = "{}_unittest".format(name),
         srcs = [":{}_unittest_srcs".format(name)],
         deps = [

@@ -2,6 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@//rules:manuf.bzl", "device_id_header")
 load("@//rules:signing.bzl", "offline_presigning_artifacts", "offline_signature_attach")
 load("//rules:const.bzl", "CONST", "hex")

@@ -7,6 +7,7 @@ package(
     features = ["cryptolib_warnings"],
 )
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//rules/pavona:defs.bzl", "PAVONA_CPU")
 load("//rules:autogen.bzl", "autogen_acc_insn_count_header")
 

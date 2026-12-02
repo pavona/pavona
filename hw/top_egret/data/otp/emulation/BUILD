@@ -5,6 +5,7 @@
 # This file contains the build rules for the OTP data for pre-silicon and
 # post-silicon simulation and emulation targets.
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load(
     "//rules:const.bzl",
     "CONST",

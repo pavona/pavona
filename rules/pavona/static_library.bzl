@@ -7,6 +7,8 @@
 # Inspired by:
 # https://gist.github.com/shareefj/4e314b16148fded3a8ec874e71b07143
 
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("@rules_cc//cc:action_names.bzl", "CPP_LINK_STATIC_LIBRARY_ACTION_NAME")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("@pavona_pavona//rules:rv.bzl", "rv_rule")

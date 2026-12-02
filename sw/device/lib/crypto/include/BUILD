@@ -4,6 +4,7 @@
 
 package(default_visibility = ["//visibility:public"])
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files")
 
 # Export all headers.

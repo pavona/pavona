@@ -4,6 +4,8 @@
 
 """Rules for defining cross-platform libraries."""
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
 def dual_inputs(shared = [], device = [], host = []):
     """Constructs a cross-platform input for use with dual_cc_library."""
     return struct(shared = shared, device = device, host = host)
@@ -69,7 +71,7 @@ def dual_cc_library(
     deps_d, deps_h = _merge_and_split_inputs(deps)
     tgts_d, tgts_h = _merge_and_split_inputs(target_compatible_with)
 
-    native.cc_library(
+    cc_library(
         name = dual_cc_device_library_of(name),
         hdrs = hdrs_d,
         srcs = srcs_d,
@@ -81,7 +83,7 @@ def dual_cc_library(
     )
 
     off_device_name = "{}_on_host_do_not_use_directly".format(name)
-    native.cc_library(
+    cc_library(
         name = off_device_name,
         hdrs = hdrs_h,
         srcs = srcs_h,

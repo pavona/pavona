@@ -2,6 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//rules/pavona:toolchain.bzl", "LOCALTOOLS_TOOLCHAIN")
 
 def _device_id_header_gen_impl(ctx):
@@ -88,7 +89,7 @@ def device_id_header(name, mode, headers, sku_config, template):
         srcs = [":{}".format(name)],
         output_group = "sources",
     )
-    native.cc_library(
+    cc_library(
         name = "{}_library".format(name),
         srcs = [":{}_srcs".format(name)],
         hdrs = headers,

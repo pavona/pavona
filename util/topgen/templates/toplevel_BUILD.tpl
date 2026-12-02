@@ -6,6 +6,7 @@ ${gencmd}
 <%
 top_name = "top_" + top["name"]
 %>\
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//rules:linker.bzl", "ld_library")
 load("//hw/top:defs.bzl", "pavona_require_top")
 
