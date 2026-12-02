@@ -70,8 +70,6 @@ pavona_test(
         EGRET_TEST_ENVS,
         DRAGONFLY_TEST_ENVS,
     ),
-    # Broken: fails repeatedly on CW340.
-    fpga = fpga_params(tags = ["broken"]),
     verilator = verilator_params(
         timeout = "long",
     ),
