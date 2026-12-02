@@ -63,7 +63,6 @@ store_aff_proj:
     bn.sid    x2, 0(x12++)
     addi      x2, x2, 1
   endloop
-  nop
 
   ret
 
@@ -94,7 +93,6 @@ store_proj:
     bn.sid    x2, 0(x12++)
     addi      x2, x2, 1
   endloop
-  nop
   ret
 
 /**
