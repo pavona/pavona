@@ -171,6 +171,9 @@ otcrypto_status_t otcrypto_mlkem512_keygen_derand(
   HARDENED_TRY(mlkem_acc_512_keygen(randomness.data, public_key->key,
                                     secret_key->keyblob));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem512WorkBufferKeypairWords,
                          .offset_words = 0};
@@ -239,6 +242,9 @@ otcrypto_status_t otcrypto_mlkem512_encapsulate_derand(
   HARDENED_TRY(mlkem_acc_512_encap(randomness.data, public_key->key,
                                    ciphertext.data, ss_share0));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem512WorkBufferEncapsWords,
                          .offset_words = 0};
@@ -375,6 +381,9 @@ otcrypto_status_t otcrypto_mlkem512_decapsulate(
   HARDENED_TRY(
       mlkem_acc_512_decap(ciphertext.data, secret_key->keyblob, ss_share0));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem512WorkBufferDecapsWords,
                          .offset_words = 0};
@@ -459,6 +468,9 @@ otcrypto_status_t otcrypto_mlkem768_keygen_derand(
   HARDENED_TRY(mlkem_acc_768_keygen(randomness.data, public_key->key,
                                     secret_key->keyblob));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem768WorkBufferKeypairWords,
                          .offset_words = 0};
@@ -527,6 +539,9 @@ otcrypto_status_t otcrypto_mlkem768_encapsulate_derand(
   HARDENED_TRY(mlkem_acc_768_encap(randomness.data, public_key->key,
                                    ciphertext.data, ss_share0));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem768WorkBufferEncapsWords,
                          .offset_words = 0};
@@ -663,6 +678,9 @@ otcrypto_status_t otcrypto_mlkem768_decapsulate(
   HARDENED_TRY(
       mlkem_acc_768_decap(ciphertext.data, secret_key->keyblob, ss_share0));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem768WorkBufferDecapsWords,
                          .offset_words = 0};
@@ -747,6 +765,9 @@ otcrypto_status_t otcrypto_mlkem1024_keygen_derand(
   HARDENED_TRY(mlkem_acc_1024_keygen(randomness.data, public_key->key,
                                      secret_key->keyblob));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem1024WorkBufferKeypairWords,
                          .offset_words = 0};
@@ -815,6 +836,9 @@ otcrypto_status_t otcrypto_mlkem1024_encapsulate_derand(
   HARDENED_TRY(mlkem_acc_1024_encap(randomness.data, public_key->key,
                                     ciphertext.data, ss_share0));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem1024WorkBufferEncapsWords,
                          .offset_words = 0};
@@ -951,6 +975,9 @@ otcrypto_status_t otcrypto_mlkem1024_decapsulate(
   HARDENED_TRY(
       mlkem_acc_1024_decap(ciphertext.data, secret_key->keyblob, ss_share0));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mlk_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMlkem1024WorkBufferDecapsWords,
                          .offset_words = 0};
