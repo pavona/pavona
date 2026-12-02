@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -39,9 +40,6 @@ static_assert(kDtEdnCount >= 1, "This test requires at least one EDN instance");
 static dt_aes_t kTestAes = (dt_aes_t)0;
 static dt_csrng_t kTestCsrng = (dt_csrng_t)0;
 static dt_edn_t kTestEdn = (dt_edn_t)0;
-
-dif_edn_t edn;
-dif_csrng_t csrng;
 
 OTTF_DEFINE_TEST_CONFIG();
 
@@ -119,7 +117,7 @@ status_t execute_test(const dif_csrng_t *csrng, const dif_edn_t *edn0) {
 
   // Check that the only recoverable alert that fired was for repeated genbits.
   uint32_t alerts;
-  CHECK_DIF_OK(dif_edn_get_recoverable_alerts(&edn, &alerts));
+  CHECK_DIF_OK(dif_edn_get_recoverable_alerts(edn0, &alerts));
   CHECK(alerts == (1 << kDifEdnRecoverableAlertRepeatedGenBits));
 
   CHECK_STATUS_OK(ottf_alerts_expect_alert_finish(
@@ -163,13 +161,15 @@ bool test_main(void) {
   LOG_INFO("Testing CSRNG SW application interface");
 
   // Disable EDN connected to AES as well as CSRNG.
+  dif_csrng_t csrng;
+  dif_edn_t edn0;
   CHECK_DIF_OK(dif_csrng_init_from_dt(kTestCsrng, &csrng));
-  CHECK_DIF_OK(dif_edn_init_from_dt(kTestEdn, &edn));
-  CHECK_DIF_OK(dif_edn_stop(&edn));
+  CHECK_DIF_OK(dif_edn_init_from_dt(kTestEdn, &edn0));
+  CHECK_DIF_OK(dif_edn_stop(&edn0));
   CHECK_DIF_OK(dif_csrng_stop(&csrng));
 
   // Re-enable CSRNG.
   CHECK_DIF_OK(dif_csrng_configure(&csrng));
 
-  return status_ok(execute_test(&csrng, &edn));
+  return status_ok(execute_test(&csrng, &edn0));
 }
