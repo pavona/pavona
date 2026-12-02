@@ -87,7 +87,7 @@ ld_library(
     ]
 ]
 
-# Branchless firmware for the two regression campaigns.
+# Branchless firmware for the two fault injection campaigns.
 alias(
     name = "auth_check_hex",
     actual = ":auth_check_branchless_hex",

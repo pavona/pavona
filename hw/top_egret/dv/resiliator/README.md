@@ -57,9 +57,8 @@ Run both campaigns the way CI does:
 ```
 
 The campaign runner runs with the instruction cache enabled and disabled. Both use
-the same RTL model. The cache-enabled firmware waits for cache initialization
-before the injection window. Both campaigns run even if one fails; any
-undetected fault fails the job.
+the same RTL model. Both campaigns run even if one fails; any undetected fault
+fails the job.
 
 Results are written to `<tmp_dir>/icache/resiliator_out/` and
 `<tmp_dir>/no_icache/resiliator_out/`. To run just one campaign, pass
