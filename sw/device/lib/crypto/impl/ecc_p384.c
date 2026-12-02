@@ -163,6 +163,9 @@ otcrypto_status_t otcrypto_p384_public_key_construct_and_check_async_start(
     otcrypto_const_word32_buf_t x, otcrypto_const_word32_buf_t y,
     otcrypto_unblinded_key_t *public_key, hardened_bool_t *key_valid,
     otcrypto_session_token_t *session_token) {
+  if (key_valid == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   // Defensively mark the private key as invalid to start.
   *key_valid = kHardenedBoolFalse;
 
@@ -176,6 +179,10 @@ otcrypto_status_t otcrypto_p384_public_key_construct_and_check_async_start(
 
 otcrypto_status_t otcrypto_p384_public_key_construct_and_check_async_finalize(
     otcrypto_session_token_t session_token, hardened_bool_t *key_valid) {
+  if (key_valid == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Finalize the public key check.
   return p384_public_key_check_finalize(session_token, key_valid);
 }
@@ -670,7 +677,8 @@ otcrypto_status_t otcrypto_ecdsa_p384_verify_async_finalize(
     otcrypto_const_word32_buf_t signature,
     otcrypto_session_token_t session_token,
     hardened_bool_t *verification_result, otcrypto_word32_buf_t recovered_r) {
-  if (verification_result == NULL) {
+  if (verification_result == NULL || signature.data == NULL ||
+      recovered_r.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
   // Check the recovered R length.
@@ -786,7 +794,8 @@ otcrypto_status_t otcrypto_ecdh_p384_async_finalize(
     const otcrypto_blinded_key_t *private_key,
     otcrypto_session_token_t session_token,
     otcrypto_blinded_key_t *shared_secret) {
-  if (shared_secret == NULL || shared_secret->keyblob == NULL) {
+  if (shared_secret == NULL || shared_secret->keyblob == NULL ||
+      private_key == NULL || private_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
