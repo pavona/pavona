@@ -115,6 +115,11 @@ otcrypto_status_t otcrypto_mlkem512_keygen_derand(
       secret_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
 #if defined(ACC_MLKEM_HARDENED)
   // Randomness is masked, so buffer must be twice as long.
   if (randomness.len != 2 * kOtcryptoMlkem512KeygenSeedWords) {
@@ -199,6 +204,11 @@ otcrypto_status_t otcrypto_mlkem512_encapsulate_derand(
       shared_secret == NULL || shared_secret->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_length != kOtcryptoMlkem512PublicKeyBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -304,6 +314,11 @@ otcrypto_status_t otcrypto_mlkem512_decapsulate(
       shared_secret->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (secret_key->config.key_length != kOtcryptoMlkem512SecretKeyBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -403,6 +418,11 @@ otcrypto_status_t otcrypto_mlkem768_keygen_derand(
       secret_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
 #if defined(ACC_MLKEM_HARDENED)
   // Randomness is masked, so buffer must be twice as long.
   if (randomness.len != 2 * kOtcryptoMlkem768KeygenSeedWords) {
@@ -487,6 +507,11 @@ otcrypto_status_t otcrypto_mlkem768_encapsulate_derand(
       shared_secret == NULL || shared_secret->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_length != kOtcryptoMlkem768PublicKeyBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -592,6 +617,11 @@ otcrypto_status_t otcrypto_mlkem768_decapsulate(
       shared_secret->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (secret_key->config.key_length != kOtcryptoMlkem768SecretKeyBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -691,6 +721,11 @@ otcrypto_status_t otcrypto_mlkem1024_keygen_derand(
       secret_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
 #if defined(ACC_MLKEM_HARDENED)
   // Randomness is masked, so buffer must be twice as long.
   if (randomness.len != 2 * kOtcryptoMlkem1024KeygenSeedWords) {
@@ -775,6 +810,11 @@ otcrypto_status_t otcrypto_mlkem1024_encapsulate_derand(
       shared_secret == NULL || shared_secret->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_length != kOtcryptoMlkem1024PublicKeyBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -880,6 +920,11 @@ otcrypto_status_t otcrypto_mlkem1024_decapsulate(
       shared_secret->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (secret_key->config.key_length != kOtcryptoMlkem1024SecretKeyBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
