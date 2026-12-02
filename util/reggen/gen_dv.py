@@ -116,7 +116,7 @@ def gen_core_file(outdir: str, lblock: str, dv_base_names: List[str],
 
 
 def get_dv_base_names_objects(
-        dv_base_names: List[str]) -> Dict[str, DvBaseNames]:
+        dv_base_names: Optional[List[str]]) -> Optional[Dict[str, DvBaseNames]]:
     '''Returns a dictionary mapping a `DvBaseNames` object to a block.
 
     `dv_base_names` is a list of base class entity names provided on the command-line, in the
@@ -140,7 +140,7 @@ def get_dv_base_names_objects(
     return dv_base_names_dict
 
 
-def get_block_base_name(dv_base_names_map: Dict[str, DvBaseNames],
+def get_block_base_name(dv_base_names_map: Optional[Dict[str, DvBaseNames]],
                         block: str) -> DvBaseNames:
     '''Return the item for `block` from a dictionary of `DvBaseNames`.
 

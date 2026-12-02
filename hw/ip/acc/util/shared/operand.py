@@ -243,7 +243,7 @@ class RegOperandType(OperandType):
         _, pfx = fmt
 
         if pfx is None:
-            pfx = ''
+            pfx = ''  # type: ignore[unreachable]
 
         return '{}{}'.format(pfx, op_val)
 

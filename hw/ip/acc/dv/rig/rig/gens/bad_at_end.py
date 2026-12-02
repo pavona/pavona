@@ -110,7 +110,7 @@ class BadAtEnd(Loop):
                     tail_insn, _, _ = retJ
 
         if tail_insn is None:
-            return
+            return  # type: ignore[unreachable]
 
         # Fix up model.pc. The "head" generators for loop and branch don't
         # update the model for what they've generated, so we'll be 4 bytes too

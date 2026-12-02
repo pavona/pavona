@@ -8,7 +8,7 @@ from typing import Union
 
 
 class VersionInformation():
-    def __init__(self, path: str):
+    def __init__(self, path: Union[str, None]):
         """
         Parse a bazel version file and store a dictionary of the values.
         If `path` is None, an empty dictionary will be created.
