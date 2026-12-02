@@ -141,7 +141,7 @@ otcrypto_status_t otcrypto_ed25519_sign_async_start(
     otcrypto_eddsa_sign_mode_t sign_mode,
     otcrypto_session_token_t *session_token) {
   if (private_key == NULL || private_key->keyblob == NULL ||
-      input_message.data == NULL ||
+      input_message.data == NULL || session_token == NULL ||
       (context.data == NULL && context.len != 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -312,7 +312,7 @@ otcrypto_status_t otcrypto_ed25519_verify_async_start(
     otcrypto_session_token_t *session_token) {
   if (public_key == NULL || signature.data == NULL ||
       input_message.data == NULL || public_key->key == NULL ||
-      (context.data == NULL && context.len != 0)) {
+      session_token == NULL || (context.data == NULL && context.len != 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
 
