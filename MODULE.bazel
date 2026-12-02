@@ -15,9 +15,9 @@ bazel_dep(name = "rules_fuzzing", version = "0.8.0")
 bazel_dep(name = "rules_go", version = "0.65.0")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
 bazel_dep(name = "rules_python", version = "2.2.0")
-bazel_dep(name = "rules_rust_bindgen", version = "0.59.2")
-bazel_dep(name = "rules_rust_mdbook", version = "0.59.2")
-bazel_dep(name = "rules_rust", version = "0.59.2")
+bazel_dep(name = "rules_rust_bindgen", version = "0.75.0")
+bazel_dep(name = "rules_rust_mdbook", version = "0.75.0")
+bazel_dep(name = "rules_rust", version = "0.75.0")
 bazel_dep(name = "rules_shell", version = "0.8.0")
 bazel_dep(name = "toolchains_llvm", version = "1.7.0")
 
@@ -48,21 +48,21 @@ single_version_override(
 )
 
 single_version_override(
-    module_name = "rules_rust",
-    patch_strip = 1,
-    patches = [
-        "@pavona_pavona//third_party/rust/patches:rules_rust.extra_rustc_toolchain_dirs.patch",
-    ],
-    version = "0.59.2",
-)
-
-single_version_override(
     module_name = "rules_rust_bindgen",
     patch_strip = 3,
     patches = [
         "@pavona_pavona//third_party/rust/patches:rules_rust.bindgen_static_lib.patch",
     ],
-    version = "0.59.2",
+    version = "0.75.0",
+)
+
+single_version_override(
+    module_name = "rules_rust",
+    patch_strip = 1,
+    patches = [
+        "@pavona_pavona//third_party/rust/patches:rules_rust.extra_rustc_toolchain_dirs.patch",
+    ],
+    version = "0.75.0",
 )
 
 single_version_override(
@@ -186,7 +186,7 @@ use_repo(rust, "rust_toolchains")
 register_toolchains("@rust_toolchains//:all")
 
 # Rust crates:
-crate = use_extension("@rules_rust//crate_universe:extension.bzl", "crate")
+crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 crate.from_cargo(
     name = "crate_index",
     cargo_lockfile = "//third_party/rust:Cargo.lock",
@@ -356,6 +356,9 @@ crate.from_cargo(
     manifests = ["//third_party/tock:Cargo.toml"],
     supported_platform_triples = [
         "riscv32imc-unknown-none-elf",
+        # Host toolchain (for running build scripts).
+        "aarch64-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
     ],
 )
 use_repo(crate, "tock_index")
