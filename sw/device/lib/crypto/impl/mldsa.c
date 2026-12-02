@@ -252,6 +252,11 @@ otcrypto_status_t otcrypto_mldsa44_keypair_derand(
       secret_key == NULL || secret_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_mode != kOtcryptoKeyModeMldsa44) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -343,6 +348,11 @@ otcrypto_status_t otcrypto_mldsa44_sign_derand(
       (context.data == NULL && context.len > 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (secret_key->config.key_mode != kOtcryptoKeyModeMldsa44) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -493,6 +503,11 @@ otcrypto_status_t otcrypto_mldsa44_verify(
       (context.data == NULL && context.len > 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_mode != kOtcryptoKeyModeMldsa44) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -614,6 +629,11 @@ otcrypto_status_t otcrypto_mldsa65_keypair_derand(
       secret_key == NULL || secret_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_mode != kOtcryptoKeyModeMldsa65) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -705,6 +725,11 @@ otcrypto_status_t otcrypto_mldsa65_sign_derand(
       (context.data == NULL && context.len > 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (secret_key->config.key_mode != kOtcryptoKeyModeMldsa65) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -855,6 +880,11 @@ otcrypto_status_t otcrypto_mldsa65_verify(
       (context.data == NULL && context.len > 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_mode != kOtcryptoKeyModeMldsa65) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -975,6 +1005,11 @@ otcrypto_status_t otcrypto_mldsa87_keypair_derand(
       secret_key == NULL || secret_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_mode != kOtcryptoKeyModeMldsa87) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -1066,6 +1101,11 @@ otcrypto_status_t otcrypto_mldsa87_sign_derand(
       (context.data == NULL && context.len > 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (secret_key->config.key_mode != kOtcryptoKeyModeMldsa87) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -1216,6 +1256,11 @@ otcrypto_status_t otcrypto_mldsa87_verify(
       (context.data == NULL && context.len > 0)) {
     return OTCRYPTO_BAD_ARGS;
   }
+#ifndef ACC_HAS_PQC
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+#endif
   if (public_key->key_mode != kOtcryptoKeyModeMldsa87) {
     return OTCRYPTO_BAD_ARGS;
   }
