@@ -15,7 +15,7 @@
 
 otcrypto_status_t otcrypto_sha3_224(otcrypto_const_byte_buf_t message,
                                     otcrypto_hash_digest_t *digest) {
-  if (launder32(digest->len) != kKmacSha3224DigestWords) {
+  if (digest == NULL || launder32(digest->len) != kKmacSha3224DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(digest->len, kKmacSha3224DigestWords);
@@ -25,7 +25,7 @@ otcrypto_status_t otcrypto_sha3_224(otcrypto_const_byte_buf_t message,
 
 otcrypto_status_t otcrypto_sha3_256(otcrypto_const_byte_buf_t message,
                                     otcrypto_hash_digest_t *digest) {
-  if (launder32(digest->len) != kKmacSha3256DigestWords) {
+  if (digest == NULL || launder32(digest->len) != kKmacSha3256DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(digest->len, kKmacSha3256DigestWords);
@@ -35,7 +35,7 @@ otcrypto_status_t otcrypto_sha3_256(otcrypto_const_byte_buf_t message,
 
 otcrypto_status_t otcrypto_sha3_384(otcrypto_const_byte_buf_t message,
                                     otcrypto_hash_digest_t *digest) {
-  if (launder32(digest->len) != kKmacSha3384DigestWords) {
+  if (digest == NULL || launder32(digest->len) != kKmacSha3384DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(digest->len, kKmacSha3384DigestWords);
@@ -45,7 +45,7 @@ otcrypto_status_t otcrypto_sha3_384(otcrypto_const_byte_buf_t message,
 
 otcrypto_status_t otcrypto_sha3_512(otcrypto_const_byte_buf_t message,
                                     otcrypto_hash_digest_t *digest) {
-  if (launder32(digest->len) != kKmacSha3512DigestWords) {
+  if (digest == NULL || launder32(digest->len) != kKmacSha3512DigestWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(digest->len, kKmacSha3512DigestWords);
@@ -55,12 +55,18 @@ otcrypto_status_t otcrypto_sha3_512(otcrypto_const_byte_buf_t message,
 
 otcrypto_status_t otcrypto_shake128(otcrypto_const_byte_buf_t message,
                                     otcrypto_hash_digest_t *digest) {
+  if (digest == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   digest->mode = kOtcryptoHashXofModeShake128;
   return kmac_shake_128(message.data, message.len, digest->data, digest->len);
 }
 
 otcrypto_status_t otcrypto_shake256(otcrypto_const_byte_buf_t message,
                                     otcrypto_hash_digest_t *digest) {
+  if (digest == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   digest->mode = kOtcryptoHashXofModeShake256;
   return kmac_shake_256(message.data, message.len, digest->data, digest->len);
 }
@@ -74,6 +80,9 @@ otcrypto_status_t otcrypto_cshake128(
     return OTCRYPTO_BAD_ARGS;
   }
   if (customization_string.data == NULL && customization_string.len != 0) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  if (digest == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
   digest->mode = kOtcryptoHashXofModeCshake128;
@@ -91,6 +100,9 @@ otcrypto_status_t otcrypto_cshake256(
     return OTCRYPTO_BAD_ARGS;
   }
   if (customization_string.data == NULL && customization_string.len != 0) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  if (digest == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
   digest->mode = kOtcryptoHashXofModeCshake256;

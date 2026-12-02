@@ -232,6 +232,10 @@ static otcrypto_status_t generate(hardened_bool_t fips_check,
 otcrypto_status_t otcrypto_drbg_generate(
     otcrypto_const_byte_buf_t additional_input,
     otcrypto_word32_buf_t drbg_output) {
+  if (drbg_output.data == NULL && drbg_output.len != 0) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Ensure the entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 

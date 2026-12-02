@@ -59,7 +59,7 @@ otcrypto_status_t otcrypto_kdf_ctr_hmac(
     otcrypto_blinded_key_t *output_key_material) {
   // Check NULL pointers.
   if (output_key_material == NULL || output_key_material->keyblob == NULL ||
-      key_derivation_key->keyblob == NULL) {
+      key_derivation_key == NULL || key_derivation_key->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 

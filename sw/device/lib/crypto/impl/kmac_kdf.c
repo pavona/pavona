@@ -21,8 +21,8 @@ otcrypto_status_t otcrypto_kmac_kdf(
     const otcrypto_const_byte_buf_t context,
     otcrypto_blinded_key_t *output_key_material) {
   // Check NULL pointers.
-  if (key_derivation_key->keyblob == NULL || output_key_material == NULL ||
-      output_key_material->keyblob == NULL) {
+  if (key_derivation_key == NULL || key_derivation_key->keyblob == NULL ||
+      output_key_material == NULL || output_key_material->keyblob == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
