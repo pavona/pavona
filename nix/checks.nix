@@ -1,22 +1,14 @@
-{pkgs, ...}
-: let
-  # Only the Nix sources, so these checks do not get invalidated by unrelated
-  # changes elsewhere in the repository. Paths are relative to this file, so
-  # the repository root is one level up.
-  nixSources = pkgs.lib.fileset.toSource {
-    root = ../.;
-    fileset = pkgs.lib.fileset.unions [
-      ../flake.nix
-      ./.
-    ];
-  };
-in {
+{
+  flakeInputs,
+  pkgs,
+}: {
   # Formatting, matching `nix fmt`.
   nix-format =
     pkgs.runCommand "check-nix-format" {
+      src = flakeInputs.self;
       nativeBuildInputs = [pkgs.alejandra];
     } ''
-      alejandra --check ${nixSources}
+      alejandra --check "$src"
       touch $out
     '';
 
@@ -25,10 +17,11 @@ in {
   # underscore to exempt it from the dead code check.
   nix-lint =
     pkgs.runCommand "check-nix-lint" {
+      src = flakeInputs.self;
       nativeBuildInputs = [pkgs.statix pkgs.deadnix];
     } ''
-      statix check ${nixSources}
-      deadnix --fail ${nixSources}
+      statix check "$src"
+      deadnix --fail "$src"
       touch $out
     '';
 }

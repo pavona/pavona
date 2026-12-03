@@ -68,5 +68,7 @@
     lib = forAllSystems (system: trees.${system}.nix.lib);
     legacyPackages = forAllSystems (system: trees.${system}.nix.packages);
     devShells = forAllSystems (system: trees.${system}.nix.devShells);
+    checks = forAllSystems (system: trees.${system}.nix.checks);
+    formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
   };
 }
