@@ -111,6 +111,7 @@ impl Xmodem {
     fn send_data(&self, console: &dyn ConsoleDevice, mut data: impl Read) -> Result<()> {
         let mut block = 0usize;
         let mut errors = 0usize;
+        let mut crcs = 0usize;
         loop {
             block += 1;
             let mut buf = vec![self.pad_byte; self.block_len as usize + 3];
@@ -147,6 +148,10 @@ impl Xmodem {
                             return Err(XmodemError::Cancelled.into());
                         }
                     }
+                    Self::CRC => {
+                        log::info!("XMODEM send got CRC. Still waiting for ACK.");
+                        crcs += 1;
+                    }
                     _ => {
                         log::info!("Expected ACK. Got {ch:#x}.");
                         errors += 1;
@@ -154,6 +159,15 @@ impl Xmodem {
                 }
                 if errors >= self.max_errors {
                     return Err(XmodemError::ExhaustedRetries(errors).into());
+                }
+                if crcs >= self.max_errors {
+                    log::info!(
+                        "XMODEM send repeatedly receiving CRC. Try sending the block again."
+                    );
+                    crcs = 0;
+                    block -= 1;
+                    errors += 1;
+                    break;
                 }
             }
         }
