@@ -131,12 +131,25 @@ impl Xmodem {
             log::info!("Sending block {block}");
 
             let mut cancels = 0usize;
+            let mut send_block = true;
+            let mut expected_acks = 1u32;
             loop {
-                console.write(&buf)?;
+                // If we received a CRC on our last attempt to send the (non-first) block, do not
+                // resend it (see comment below).
+                if send_block {
+                    console.write(&buf)?;
+                } else {
+                    send_block = true;
+                }
                 let mut ch = 0u8;
                 console.read(std::slice::from_mut(&mut ch))?;
                 match ch {
-                    Self::ACK => break,
+                    Self::ACK => {
+                        expected_acks = expected_acks.saturating_sub(1);
+                        if expected_acks == 0 {
+                            break;
+                        }
+                    }
                     Self::NAK => {
                         log::info!("XMODEM send got NAK.  Retrying.");
                         errors += 1;
@@ -144,7 +157,35 @@ impl Xmodem {
                     Self::CAN => {
                         cancels += 1;
                         if cancels >= 2 {
+                            log::info!("XMODEM got second CAN. Aborting.");
                             return Err(XmodemError::Cancelled.into());
+                        } else {
+                            log::info!("XMODEM got CAN. Retrying.");
+                        }
+                    }
+                    Self::CRC => {
+                        // For Block 1 only, the sender should resend the block (behaving as if it
+                        // received a NAK) upon receiving extra `C` bytes, which can occur when
+                        // there is latency/contention between the sender and receiver.
+                        //
+                        // For later blocks, `C` bytes should be ignored.
+                        //
+                        // See Section 7.3.2 in
+                        // https://pauillac.inria.fr/~doligez/zmodem/ymodem.txt
+                        if block > 1 {
+                            log::info!(
+                                "XMODEM send got CRC on Block > 1. Ignoring and waiting for ACK."
+                            );
+                            send_block = false;
+                        } else {
+                            log::info!(
+                                "XMODEM send got CRC on Block 1. Resending and waiting for ACK."
+                            );
+                            // We have to count how many ACKs we are expecting for Block 1,
+                            // otherwise, we might misinterpret an ACK sent by the device for the
+                            // extra copies as an ACK for a later block, and end up de-synced.
+                            expected_acks += 1;
+                            errors += 1;
                         }
                     }
                     _ => {
