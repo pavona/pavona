@@ -175,11 +175,12 @@ class pwrmgr_env_cov extends cip_base_env_cov #(
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
-    foreach (wakeup_ctrl_cg_wrap[i]) begin
-      pwrmgr_env_pkg::wakeup_e wakeup = pwrmgr_env_pkg::wakeup_e'(i);
-      wakeup_ctrl_cg_wrap[i] = new({wakeup.name, "_ctrl_cg"});
-      wakeup_intr_cg_wrap[i] = new({wakeup.name, "_intr_cg"});
-    end
+    wakeup_ctrl_cg_wrap[0] = new("pinmux_aon_pin_wkup_req_ctrl_cg");
+    wakeup_intr_cg_wrap[0] = new("pinmux_aon_pin_wkup_req_intr_cg");
+    wakeup_ctrl_cg_wrap[1] = new("pinmux_aon_usb_wkup_req_ctrl_cg");
+    wakeup_intr_cg_wrap[1] = new("pinmux_aon_usb_wkup_req_intr_cg");
+    wakeup_ctrl_cg_wrap[2] = new("aon_timer_aon_wkup_req_ctrl_cg");
+    wakeup_intr_cg_wrap[2] = new("aon_timer_aon_wkup_req_intr_cg");
     control_cg = new();
     hw_reset_0_cg = new();
     hw_reset_1_cg = new();
