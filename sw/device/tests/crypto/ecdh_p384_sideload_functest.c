@@ -115,7 +115,7 @@ status_t key_exchange_test(void) {
 
   // Allocate space for two shared keys.
   size_t shared_keyblob_words = 0;
-  keyblob_num_words(kEcdhSharedKeyConfig, &shared_keyblob_words);
+  TRY(keyblob_num_words(kEcdhSharedKeyConfig, &shared_keyblob_words));
   uint32_t shared_keyblobA[shared_keyblob_words];
   otcrypto_blinded_key_t shared_keyA = {
       .config = kEcdhSharedKeyConfig,

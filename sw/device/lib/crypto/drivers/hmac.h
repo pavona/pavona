@@ -267,6 +267,7 @@ uint32_t hmac_key_integrity_checksum(const hmac_key_t *key);
  * @param key HMAC key.
  * @returns Whether the integrity check passed.
  */
+OT_WARN_UNUSED_RESULT
 hardened_bool_t hmac_key_integrity_checksum_check(const hmac_key_t *key);
 
 /**
