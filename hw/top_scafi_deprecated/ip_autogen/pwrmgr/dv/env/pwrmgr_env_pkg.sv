@@ -39,12 +39,6 @@ package pwrmgr_env_pkg;
 
   // types
   typedef enum int {
-    WakeupPinmuxAonPinWkupReq,
-    WakeupPinmuxAonUsbWkupReq,
-    WakeupAonTimerAonWkupReq
-  } wakeup_e;
-
-  typedef enum int {
     PwrmgrMubiNone = 0,
     PwrmgrMubiLcCtrl = 1,
     PwrmgrMubiRomCtrl = 2

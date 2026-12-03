@@ -8,6 +8,7 @@
  * Covergroups may also be wrapped inside helper classes if needed.
  */
 
+<% from basegen.lib import Name %>\
 `include "cip_macros.svh"
 
 // Wrapper class for wakeup control covergroup.
@@ -189,11 +190,11 @@ class pwrmgr_env_cov extends cip_base_env_cov #(
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
-    foreach (wakeup_ctrl_cg_wrap[i]) begin
-      pwrmgr_env_pkg::wakeup_e wakeup = pwrmgr_env_pkg::wakeup_e'(i);
-      wakeup_ctrl_cg_wrap[i] = new({wakeup.name, "_ctrl_cg"});
-      wakeup_intr_cg_wrap[i] = new({wakeup.name, "_intr_cg"});
-    end
+% for i, wkup in enumerate(Wkups):
+<% wakeup_name = Name.from_snake_case(f"{wkup['module']}_{wkup['name']}").as_snake_case() %>\
+    wakeup_ctrl_cg_wrap[${i}] = new("${wakeup_name}_ctrl_cg");
+    wakeup_intr_cg_wrap[${i}] = new("${wakeup_name}_intr_cg");
+% endfor
     control_cg = new();
     hw_reset_0_cg = new();
     hw_reset_1_cg = new();

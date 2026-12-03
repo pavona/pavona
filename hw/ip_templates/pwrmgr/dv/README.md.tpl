@@ -41,15 +41,6 @@ All common types and methods defined at the package level can be found in
 [`pwrmgr_env_pkg`](./env/pwrmgr_env_pkg.sv).
 Some of them in use are:
 ```systemverilog
-  typedef enum int {
-% for wkup in Wkups:
-<%
-  wakeup_name = "".join(w.capitalize() for w in (wkup["module"] + "_" + wkup["name"]).split("_"))
-%>\
-    Wakeup${wakeup_name}${"" if loop.last else ","}
-% endfor
-  } wakeup_e;
-
   typedef struct packed {
     logic main_pd_n;
 % for clk in reversed(src_clks):
