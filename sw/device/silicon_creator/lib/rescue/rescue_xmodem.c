@@ -111,6 +111,13 @@ static rom_error_t protocol(rescue_state_t *state) {
         HARDENED_RETURN_IF_ERROR(handle_recv_modes(state));
         xmodem_ack(iohandle, true);
         break;
+      case kErrorXModemDuplicate:
+        // Duplicate packet received. Cancel the inactivity deadline, but do
+        // not increment the frame counter.
+        state->inactivity_deadline = 0;
+        HARDENED_RETURN_IF_ERROR(handle_recv_modes(state));
+        xmodem_ack(iohandle, true);
+        continue;
       case kErrorXModemEndOfFile:
         if (state->offset % 2048 != 0) {
           // If there is unhandled residue, extend out to a full block and
