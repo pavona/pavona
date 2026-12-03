@@ -38,8 +38,10 @@ extern "C" {
  * `status_t` in order to simplify testing. However, informally the library
  * guarantees that the concrete value contained in the status will be one of
  * the members of the `otcrypto_status_value` enum below.
+ *
+ * Callers must always check the returned status.
  */
-typedef status_t otcrypto_status_t;
+typedef status_t OT_WARN_UNUSED_RESULT otcrypto_status_t;
 
 /**
  * Possible status values for the cryptolib.
