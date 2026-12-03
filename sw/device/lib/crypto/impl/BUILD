@@ -38,6 +38,7 @@ cc_library(
     name = "aes_gcm",
     srcs = ["aes_gcm.c"],
     hdrs = ["//sw/device/lib/crypto/include:aes_gcm.h"],
+    target_compatible_with = [PAVONA_CPU],
     deps = [
         ":integrity",
         ":keyblob",
