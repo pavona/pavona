@@ -308,11 +308,11 @@ class spi_host_scoreboard extends cip_base_scoreboard #(
   // If the written segment's direction is RxOnly or Bidir, this then also populate the `rx_data_q`
   // for further RX comparison in compare_rx_trans
   virtual task compare_tx_trans();
-    spi_segment_item   exp_segment = spi_segment_item::type_id::create("exp_segment");
+    spi_segment_item    exp_segment = spi_segment_item::type_id::create("exp_segment");
 
     // indication that this is a new transaction
-    string             txt = "";
-    bit [7:0]          host_data, device_data, extracted_data;
+    string              txt = "";
+    bit [7:0]           host_data, device_data, extracted_data;
     bit [CSB_WIDTH-1:0] active_csb;
 
     forever begin
