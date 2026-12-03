@@ -104,9 +104,14 @@ rom_error_t xmodem_recv_frame(void *iohandle, uint32_t frame, uint8_t *data,
       return kErrorXModemTimeoutPacket;
     }
 
-    // If the frame or its inverse are incorrect, cancel.
-    bool cancel = pkt[0] != (uint8_t)frame || pkt[0] != 255 - pkt[1];
+    // If the frame is a repeat of the previous one (and the inverse is
+    // correct), resend the ACK.
+    bool incorrect_inverse = pkt[0] != 255 - pkt[1];
+    bool duplicate =
+        frame > 0 && (uint8_t)(frame - 1) == pkt[0] && !incorrect_inverse;
 
+    // If the frame or its inverse are otherwise incorrect, cancel.
+    bool cancel = !duplicate && (pkt[0] != (uint8_t)frame || incorrect_inverse);
     // Receive the data.  At 115200 bps, 1K should take about 89ms to
     // receive a 1K frame.  A short timeout should be enough, but we'll
     // be generous and give more time.
@@ -130,6 +135,11 @@ rom_error_t xmodem_recv_frame(void *iohandle, uint32_t frame, uint8_t *data,
     uint16_t val = crc16(0, data, len);
     if (crc != val) {
       return kErrorXModemCrc;
+    }
+    if (duplicate) {
+      // If the received block is a duplicate, resend the ACK, but do not
+      // report to the caller that we received a new block.
+      return kErrorOk;
     }
     if (rxlen)
       *rxlen = len;
