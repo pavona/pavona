@@ -71,7 +71,7 @@ status_t public_key_roundtrip_test(void) {
       .key_length = sizeof(public_key_data),
       .key = public_key_data,
   };
-  otcrypto_p256_public_key_construct(x, y, &public_key);
+  TRY(otcrypto_p256_public_key_construct(x, y, &public_key));
 
   // Deconstruct the public key.
   uint32_t roundtrip_x_data[kP256CoordWords] = {0};
@@ -84,7 +84,8 @@ status_t public_key_roundtrip_test(void) {
       .data = roundtrip_y_data,
       .len = ARRAYSIZE(roundtrip_y_data),
   };
-  otcrypto_p256_public_key_deconstruct(&public_key, roundtrip_x, roundtrip_y);
+  TRY(otcrypto_p256_public_key_deconstruct(&public_key, roundtrip_x,
+                                           roundtrip_y));
 
   // Check that the round trip had the expected results.
   TRY_CHECK(roundtrip_x.len == ARRAYSIZE(kTestCoordinateX));
@@ -113,7 +114,8 @@ status_t public_key_check_valid_roundtrip_test(void) {
       .key = public_key_data,
   };
   hardened_bool_t key_valid = kHardenedBoolFalse;
-  otcrypto_p256_public_key_construct_and_check(x, y, &public_key, &key_valid);
+  TRY(otcrypto_p256_public_key_construct_and_check(x, y, &public_key,
+                                                   &key_valid));
 
   // Ensure the constructed key is valid.
   TRY_CHECK(key_valid == kHardenedBoolTrue);
@@ -129,7 +131,8 @@ status_t public_key_check_valid_roundtrip_test(void) {
       .data = roundtrip_y_data,
       .len = ARRAYSIZE(roundtrip_y_data),
   };
-  otcrypto_p256_public_key_deconstruct(&public_key, roundtrip_x, roundtrip_y);
+  TRY(otcrypto_p256_public_key_deconstruct(&public_key, roundtrip_x,
+                                           roundtrip_y));
 
   // Check that the round trip had the expected results.
   TRY_CHECK(roundtrip_x.len == ARRAYSIZE(kTestCoordinateX));
@@ -158,7 +161,8 @@ status_t public_key_check_invalid(void) {
       .key = public_key_data,
   };
   hardened_bool_t key_valid = kHardenedBoolFalse;
-  otcrypto_p256_public_key_construct_and_check(x, y, &public_key, &key_valid);
+  TRY(otcrypto_p256_public_key_construct_and_check(x, y, &public_key,
+                                                   &key_valid));
 
   // Ensure the constructed key is invalid.
   TRY_CHECK(key_valid == kHardenedBoolFalse);
@@ -176,7 +180,7 @@ status_t private_key_roundtrip_test(void) {
       .len = ARRAYSIZE(kTestScalarShare1),
   };
   size_t keyblob_words = 0;
-  keyblob_num_words(kTestKeyConfig, &keyblob_words);
+  TRY(keyblob_num_words(kTestKeyConfig, &keyblob_words));
   uint32_t private_key_data[keyblob_words];
   otcrypto_blinded_key_t private_key = {
       .config = kTestKeyConfig,

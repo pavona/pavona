@@ -311,6 +311,7 @@ status_t acc_dmem_read(size_t num_words, acc_addr_t src, uint32_t *dest);
  *
  * @return Result of the operation.
  */
+OT_WARN_UNUSED_RESULT
 status_t acc_assert_idle(void);
 
 /**

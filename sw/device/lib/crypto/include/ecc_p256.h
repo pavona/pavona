@@ -30,6 +30,7 @@ extern "C" {
  * @param[out] public_key Destination public key struct.
  * @return Result of the P-256 key construction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_public_key_construct(
     otcrypto_const_word32_buf_t x, otcrypto_const_word32_buf_t y,
     otcrypto_unblinded_key_t *public_key);
@@ -47,6 +48,7 @@ otcrypto_status_t otcrypto_p256_public_key_construct(
  * @param[out] key_valid Whether the constructed key is valid.
  * @return Result of the P-256 key construction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_public_key_construct_and_check(
     otcrypto_const_word32_buf_t x, otcrypto_const_word32_buf_t y,
     otcrypto_unblinded_key_t *public_key, hardened_bool_t *key_valid);
@@ -64,6 +66,7 @@ otcrypto_status_t otcrypto_p256_public_key_construct_and_check(
  * @param[out] session_token Session token for this operation.
  * @return Result of the P-256 key construction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_public_key_construct_and_check_async_start(
     otcrypto_const_word32_buf_t x, otcrypto_const_word32_buf_t y,
     otcrypto_unblinded_key_t *public_key, hardened_bool_t *key_valid,
@@ -79,6 +82,7 @@ otcrypto_status_t otcrypto_p256_public_key_construct_and_check_async_start(
  * @param[out] key_valid Whether the constructed key is valid.
  * @return Result of the P-256 key construction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_public_key_construct_and_check_async_finalize(
     otcrypto_session_token_t session_token, hardened_bool_t *key_valid);
 
@@ -92,6 +96,7 @@ otcrypto_status_t otcrypto_p256_public_key_construct_and_check_async_finalize(
  * @param[out] y Second affine coordinate of public key (y).
  * @return Result of the P-256 key deconstruction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_public_key_deconstruct(
     const otcrypto_unblinded_key_t *public_key, otcrypto_word32_buf_t x,
     otcrypto_word32_buf_t y);
@@ -107,6 +112,7 @@ otcrypto_status_t otcrypto_p256_public_key_deconstruct(
  * @param[out] private_key Destination private key struct.
  * @return Result of the P-256 private key construction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_private_key_construct(
     otcrypto_const_word32_buf_t scalar_share0,
     otcrypto_const_word32_buf_t scalar_share1,
@@ -122,6 +128,7 @@ otcrypto_status_t otcrypto_p256_private_key_construct(
  * @param[out] scalar_share1 Second share of scalar (d).
  * @return Result of the P-256 private key deconstruction.
  */
+OT_WARN_UNUSED_RESULT
 otcrypto_status_t otcrypto_p256_private_key_deconstruct(
     const otcrypto_blinded_key_t *private_key,
     otcrypto_word32_buf_t scalar_share0, otcrypto_word32_buf_t scalar_share1);

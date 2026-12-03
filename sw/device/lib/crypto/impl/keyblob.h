@@ -38,6 +38,7 @@ enum {
  * @param[out] num_words Word-length of the blinded keyblob.
  * @return Result of the operation.
  */
+OT_WARN_UNUSED_RESULT
 status_t keyblob_num_words(const otcrypto_key_config_t config,
                            size_t *num_words);
 
@@ -95,6 +96,7 @@ status_t keyblob_to_shares(const otcrypto_blinded_key_t *key, uint32_t **share0,
  * @param[out] keyblob Destination buffer.
  * @return Result of the operation.
  */
+OT_WARN_UNUSED_RESULT
 status_t keyblob_from_shares(const uint32_t *share0, const uint32_t *share1,
                              const otcrypto_key_config_t config,
                              uint32_t *keyblob);
