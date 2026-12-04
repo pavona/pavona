@@ -5,7 +5,7 @@
 
 package(
     default_visibility = ["//visibility:public"],
-    features = ["cryptolib_base_warnings"],
+    features = ["cryptolib_warnings"],
 )
 
 cc_library(
