@@ -37,6 +37,8 @@ VECTOR_SETS = {
     ("ACVP-AES-KWP", ""): ("aes_kwp", "kwp"),
     ("ACVP-AES-OFB", ""): ("aes_ofb", "ofb"),
     ("ctrDRBG", ""): ("drbg", "ctr_drbg"),
+    ("ECDSA", "sigGen"): ("ecdsa", "siggen"),
+    ("ECDSA", "sigVer"): ("ecdsa", "sigver"),
     ("HMAC-SHA2-256", ""): ("hmac_sha256", "hmac"),
     ("KDA", "HKDF"): ("hkdf", "hkdf"),
     ("HMAC-SHA2-384", ""): ("hmac_sha384", "hmac"),
