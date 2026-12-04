@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Copyright lowRISC contributors (OpenTitan project).
+# Copyright zeroRISC Inc.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
@@ -98,6 +99,10 @@ section_end
 
 section "Slang RTL dragonfly"
 ci/scripts/slang-lint.sh dragonfly
+section_end
+
+section "clang-tidy"
+ci/scripts/clang-tidy-check.sh egret dragonfly
 section_end
 
 section "Validate alert classification for Egret"
