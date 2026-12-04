@@ -127,11 +127,10 @@ class spi_host_status_stall_vseq extends spi_host_tx_rx_vseq;
               begin
                 while (!ready) begin
                   csr_rd(.ptr(ral.status), .value(status), .backdoor(0));
-                  if (status.rxfull || status.rxstall)
-                    read_rx_fifo();
-
-                  if (status.ready)
-                    ready = 1;
+                  // A full RXFIFO is the state this test fills towards. Draining it here would
+                  // restart the fill, so report it to the caller instead.
+                  if (status.rxfull || status.rxstall) rxqd = SPI_HOST_RX_DEPTH;
+                  if (status.ready || rxqd == SPI_HOST_RX_DEPTH) ready = 1;
                 end
               end
               begin
@@ -168,6 +167,7 @@ class spi_host_status_stall_vseq extends spi_host_tx_rx_vseq;
         join
 
       end
+      if (rxqd == SPI_HOST_RX_DEPTH) break;
       // Lock fifo to this task, write any data to TXFIFO if required, write COMMAND csr starts txn.
       spi_host_atomic.get(1); begin : locked_fifo_access
         segment = trans.segments.pop_back();
