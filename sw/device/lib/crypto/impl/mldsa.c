@@ -296,6 +296,9 @@ otcrypto_status_t otcrypto_mldsa44_keypair_derand(
   HARDENED_TRY(
       mldsa_acc_44_keygen(seed.data, public_key->key, secret_key->keyblob));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa44WorkBufferKeypairWords,
                          .offset_words = 0};
@@ -435,6 +438,9 @@ otcrypto_status_t otcrypto_mldsa44_sign_derand(
         sign_mode, rnd.data, signature.data));
   }
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa44WorkBufferSignWords,
                          .offset_words = 0};
@@ -541,6 +547,9 @@ otcrypto_status_t otcrypto_mldsa44_verify(
         sign_mode, signature.data, verification_result));
   }
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa44WorkBufferVerifyWords,
                          .offset_words = 0};
@@ -658,6 +667,9 @@ otcrypto_status_t otcrypto_mldsa65_keypair_derand(
   HARDENED_TRY(
       mldsa_acc_65_keygen(seed.data, public_key->key, secret_key->keyblob));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa65WorkBufferKeypairWords,
                          .offset_words = 0};
@@ -797,6 +809,9 @@ otcrypto_status_t otcrypto_mldsa65_sign_derand(
         sign_mode, rnd.data, signature.data));
   }
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa65WorkBufferSignWords,
                          .offset_words = 0};
@@ -903,6 +918,9 @@ otcrypto_status_t otcrypto_mldsa65_verify(
         sign_mode, signature.data, verification_result));
   }
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa65WorkBufferVerifyWords,
                          .offset_words = 0};
@@ -1019,6 +1037,9 @@ otcrypto_status_t otcrypto_mldsa87_keypair_derand(
   HARDENED_TRY(
       mldsa_acc_87_keygen(seed.data, public_key->key, secret_key->keyblob));
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa87WorkBufferKeypairWords,
                          .offset_words = 0};
@@ -1158,6 +1179,9 @@ otcrypto_status_t otcrypto_mldsa87_sign_derand(
         sign_mode, rnd.data, signature.data));
   }
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa87WorkBufferSignWords,
                          .offset_words = 0};
@@ -1264,6 +1288,9 @@ otcrypto_status_t otcrypto_mldsa87_verify(
         sign_mode, signature.data, verification_result));
   }
 #else
+  if (work == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   mld_alloc_ctx_t ctx = {.base = work,
                          .size_words = kOtcryptoMldsa87WorkBufferVerifyWords,
                          .offset_words = 0};
