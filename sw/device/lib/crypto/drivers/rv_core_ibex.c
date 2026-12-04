@@ -9,6 +9,8 @@
 #include "sw/device/lib/base/bitfield.h"
 #include "sw/device/lib/base/csr.h"
 #include "sw/device/lib/base/hardened.h"
+#include "sw/device/lib/base/hardened_memory.h"
+#include "sw/device/lib/base/random_order.h"
 #include "sw/device/lib/crypto/impl/status.h"
 
 #include "hw/top/rv_core_ibex_regs.h"
