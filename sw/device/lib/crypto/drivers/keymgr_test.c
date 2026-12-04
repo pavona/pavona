@@ -36,7 +36,7 @@ static const keymgr_diversification_t kTestDiversification = {
  *
  * Run this test before any others.
  */
-status_t test_setup(void) {
+static status_t test_setup(void) {
   // Initialize the key manager and advance to OwnerRootKey state.
   dif_keymgr_t keymgr;
   dif_kmac_t kmac;
@@ -57,7 +57,7 @@ status_t test_setup(void) {
  * This test just checks that the key generation process finished without
  * errors, without performing any validation on the key.
  */
-status_t sw_single_key_sealing_test(void) {
+static status_t sw_single_key_sealing_test(void) {
   keymgr_output_t key;
   return keymgr_generate_key_sw(kTestDiversification, kKeymgrCdiSealing, &key);
 }
@@ -68,7 +68,7 @@ status_t sw_single_key_sealing_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without performing any validation on the key.
  */
-status_t sw_single_key_attestation_test(void) {
+static status_t sw_single_key_attestation_test(void) {
   keymgr_output_t key;
   return keymgr_generate_key_sw(kTestDiversification, kKeymgrCdiAttestation,
                                 &key);
@@ -80,7 +80,7 @@ status_t sw_single_key_attestation_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without actually attempting to use the key.
  */
-status_t aes_basic_sealing_test(void) {
+static status_t aes_basic_sealing_test(void) {
   return keymgr_generate_key_aes(kTestDiversification, kKeymgrCdiSealing);
 }
 
@@ -90,7 +90,7 @@ status_t aes_basic_sealing_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without actually attempting to use the key.
  */
-status_t aes_basic_attestation_test(void) {
+static status_t aes_basic_attestation_test(void) {
   return keymgr_generate_key_aes(kTestDiversification, kKeymgrCdiAttestation);
 }
 
@@ -100,7 +100,7 @@ status_t aes_basic_attestation_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without actually attempting to use the key.
  */
-status_t kmac_basic_sealing_test(void) {
+static status_t kmac_basic_sealing_test(void) {
   return keymgr_generate_key_kmac(kTestDiversification, kKeymgrCdiSealing);
 }
 
@@ -110,7 +110,7 @@ status_t kmac_basic_sealing_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without actually attempting to use the key.
  */
-status_t kmac_basic_attestation_test(void) {
+static status_t kmac_basic_attestation_test(void) {
   return keymgr_generate_key_kmac(kTestDiversification, kKeymgrCdiAttestation);
 }
 
@@ -120,7 +120,7 @@ status_t kmac_basic_attestation_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without actually attempting to use the key.
  */
-status_t acc_basic_sealing_test(void) {
+static status_t acc_basic_sealing_test(void) {
   return keymgr_generate_key_acc(kTestDiversification, kKeymgrCdiSealing);
 }
 
@@ -130,7 +130,7 @@ status_t acc_basic_sealing_test(void) {
  * This test just checks that the key generation process finished without
  * errors, without actually attempting to use the key.
  */
-status_t acc_basic_attestation_test(void) {
+static status_t acc_basic_attestation_test(void) {
   return keymgr_generate_key_acc(kTestDiversification, kKeymgrCdiAttestation);
 }
 
@@ -161,7 +161,7 @@ static bool output_equiv(keymgr_output_t key1, keymgr_output_t key2) {
  * Different salts should produce different keys; the same salt should produce
  * the same key but with different masking.
  */
-status_t sw_keys_change_salt_sealing_test(void) {
+static status_t sw_keys_change_salt_sealing_test(void) {
   // Copy the test data into a mutable structure.
   keymgr_diversification_t div;
   memcpy(div.salt, kTestDiversification.salt, sizeof(div.salt));
@@ -199,7 +199,7 @@ status_t sw_keys_change_salt_sealing_test(void) {
  * Different salts should produce different keys; the same salt should produce
  * the same key but with different masking.
  */
-status_t sw_keys_change_salt_attestation_test(void) {
+static status_t sw_keys_change_salt_attestation_test(void) {
   // Copy the test data into a mutable structure.
   keymgr_diversification_t div;
   memcpy(div.salt, kTestDiversification.salt, sizeof(div.salt));
@@ -237,7 +237,7 @@ status_t sw_keys_change_salt_attestation_test(void) {
  * Different versions should produce different keys; the same version should
  * produce the same key but with different masking.
  */
-status_t sw_keys_change_version_sealing_test(void) {
+static status_t sw_keys_change_version_sealing_test(void) {
   // Copy the test data into a mutable structure.
   keymgr_diversification_t div;
   memcpy(div.salt, kTestDiversification.salt, sizeof(div.salt));
@@ -275,7 +275,7 @@ status_t sw_keys_change_version_sealing_test(void) {
  * Different versions should produce different keys; the same version should
  * produce the same key but with different masking.
  */
-status_t sw_keys_change_version_attestation_test(void) {
+static status_t sw_keys_change_version_attestation_test(void) {
   // Copy the test data into a mutable structure.
   keymgr_diversification_t div;
   memcpy(div.salt, kTestDiversification.salt, sizeof(div.salt));

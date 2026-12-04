@@ -120,7 +120,7 @@ static inline void gcm_context_restore(otcrypto_aes_gcm_context_t *api_ctx,
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-status_t gcm_remask_key(aes_gcm_context_t *internal_ctx) {
+static status_t gcm_remask_key(aes_gcm_context_t *internal_ctx) {
   if (launder32(internal_ctx->key.sideload) == kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(internal_ctx->key.sideload, kHardenedBoolFalse);
 
@@ -234,8 +234,8 @@ static status_t aes_gcm_key_construct(otcrypto_blinded_key_t *blinded_key,
  * @return OK if the tag length is acceptable, BAD_ARGS otherwise.
  */
 OT_WARN_UNUSED_RESULT
-status_t aes_gcm_check_tag_length(size_t word_len,
-                                  otcrypto_aes_gcm_tag_len_t tag_len) {
+static status_t aes_gcm_check_tag_length(size_t word_len,
+                                         otcrypto_aes_gcm_tag_len_t tag_len) {
   size_t bit_len = 0;
   switch (launder32(tag_len)) {
     case kOtcryptoAesGcmTagLen128:
