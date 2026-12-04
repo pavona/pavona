@@ -13,6 +13,7 @@ cc_library(
     srcs = [
         "mldsa_native_alloc.c",
         "mldsa_native_monobuild.c",
+        "mldsa_native_monobuild_asm.S",
     ],
     hdrs = [
         "fips202_glue.h",
@@ -21,7 +22,6 @@ cc_library(
         "mldsa_native_monobuild.h",
     ],
     copts = ["-Wno-switch-default"],
-    includes = ["."],
     deps = [
         "//sw/device/lib/base:hardened",
         "//sw/device/lib/crypto/impl:sha3",

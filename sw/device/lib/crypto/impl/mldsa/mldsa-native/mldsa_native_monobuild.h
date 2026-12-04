@@ -6,6 +6,10 @@
 #ifndef OPENTITAN_SW_DEVICE_LIB_CRYPTO_IMPL_MLDSA_MLDSA_NATIVE_MLDSA_NATIVE_MONOBUILD_H_
 #define OPENTITAN_SW_DEVICE_LIB_CRYPTO_IMPL_MLDSA_MLDSA_NATIVE_MLDSA_NATIVE_MONOBUILD_H_
 
+/** Configuration file for mldsa-native. */
+#define MLD_CONFIG_FILE \
+  "sw/device/lib/crypto/impl/mldsa/mldsa-native/mldsa_native_config.h"
+
 /** API for MLDSA-44 */
 #define MLD_CONFIG_PARAMETER_SET 44
 #include "mldsa/mldsa_native.h"

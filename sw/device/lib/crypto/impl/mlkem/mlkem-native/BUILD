@@ -20,7 +20,6 @@ cc_library(
         "mlkem_native_config.h",
         "mlkem_native_monobuild.h",
     ],
-    includes = ["."],
     deps = [
         "//sw/device/lib/base:hardened",
         "//sw/device/lib/crypto/impl:sha3",
