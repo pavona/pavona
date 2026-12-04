@@ -41,14 +41,6 @@ All common types and methods defined at the package level can be found in
 [`pwrmgr_env_pkg`](./env/pwrmgr_env_pkg.sv).
 Some of them in use are:
 ```systemverilog
-  typedef enum int {
-    WakeupSysrst,
-    WakeupDbgCable,
-    WakeupPin,
-    WakeupAonTimer,
-    WakeupSensorCtrl
-  } wakeup_e;
-
   typedef struct packed {
     logic main_pd_n;
     logic io_clk_en;
