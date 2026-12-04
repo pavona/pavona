@@ -1080,7 +1080,6 @@ module chip_egret_cw310 #(
     .SecKmacIdleAcceptSwMsg(1'b0),
     .RvCoreIbexSecureIbex(0),
     .RomCtrlBootRomInitFile(BootRomInitFile),
-    .RvCoreIbexRegFile(ibex_pkg::RegFileFPGA),
     .SramCtrlMainInstrExec(1),
     .PinmuxAonTargetCfg(PinmuxTargetCfg)
   ) top_egret (
