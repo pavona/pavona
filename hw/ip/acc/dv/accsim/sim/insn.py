@@ -804,6 +804,7 @@ class BNADDV(ACCInsn):
     def execute(self, state: ACCState) -> None:
         if not state.EN_PQC:
             state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         a = state.wdrs.get_reg(self.wrs1).read_unsigned()
         b = state.wdrs.get_reg(self.wrs2).read_unsigned()
@@ -841,6 +842,7 @@ class BNMULV(ACCInsn):
     def execute(self, state: ACCState) -> None:
         if not state.EN_PQC:
             state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         wrs1 = state.wdrs.get_reg(self.wrs1).read_unsigned()
         wrs2 = state.wdrs.get_reg(self.wrs2).read_unsigned()
@@ -854,6 +856,13 @@ class BNMULV(ACCInsn):
         sel = (self.type & 0b10) >> 1
         acc_mode = (self.type & 0b1100) >> 2
         exec_mode = (self.type & 0b110000) >> 4
+
+        # Per the bignum-insns.yml BN.MULV type encodings with the "" string
+        # representation are illegal encodings.
+        type_op = self.insn.name_to_operand['type'].op_type
+        if type_op.op_val_to_str(self.type, None) == '""':
+            state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         if data_type:
             size = 32
@@ -952,6 +961,7 @@ class BNMULVL(ACCInsn):
     def execute(self, state: ACCState) -> None:
         if not state.EN_PQC:
             state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         # Extract fields in the encoding:
         #    data_type:    0 = .16H, 1 = .8S
@@ -963,6 +973,13 @@ class BNMULVL(ACCInsn):
         acc_mode = (self.type & 0b1100) >> 2
         exec_mode = (self.type & 0b110000) >> 4
 
+        # Per the bignum-insns.yml BN.MULV.L type encodings with the "" string
+        # representation are illegal encodings.
+        type_op = self.insn.name_to_operand['type'].op_type
+        if type_op.op_val_to_str(self.type, None) == '""':
+            state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
+
         wrs1 = state.wdrs.get_reg(self.wrs1).read_unsigned()
         if self.lane_reg:
             wrs2 = state.wdrs.get_reg(17).read_unsigned()
@@ -971,6 +988,10 @@ class BNMULVL(ACCInsn):
 
         if data_type:
             size = 32
+            # Check for an out of range lane index for .8s data type
+            if self.lane_index >= 8:
+                state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+                return
         else:
             size = 16
         num_lanes = 256 // size
@@ -1309,6 +1330,7 @@ class BNSUBV(ACCInsn):
     def execute(self, state: ACCState) -> None:
         if not state.EN_PQC:
             state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         a = state.wdrs.get_reg(self.wrs1).read_unsigned()
         b = state.wdrs.get_reg(self.wrs2).read_unsigned()
@@ -1466,6 +1488,7 @@ class BNSHV(ACCInsn):
     def execute(self, state: ACCState) -> None:
         if not state.EN_PQC:
             state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         a = state.wdrs.get_reg(self.wrs1).read_unsigned()
 
@@ -1987,6 +2010,7 @@ class BNTRN(ACCInsn):
     def execute(self, state: ACCState) -> None:
         if not state.EN_PQC:
             state.stop_at_end_of_cycle(ErrBits.ILLEGAL_INSN)
+            return
 
         a = state.wdrs.get_reg(self.wrs1).read_unsigned()
         b = state.wdrs.get_reg(self.wrs2).read_unsigned()
