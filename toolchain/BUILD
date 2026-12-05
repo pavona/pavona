@@ -532,6 +532,7 @@ cc_args(
         "-Wassign-enum",
         "-Wconditional-uninitialized",
         "-Wflexible-array-extensions",
+        "-Wmissing-prototypes",
         "-Wnested-anon-types",
         "-Wnull-dereference",
         "-Wpointer-arith",
