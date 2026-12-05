@@ -1,0 +1,74 @@
+From 3665f13c6341632253ba1f8bceeae3e116734198 Mon Sep 17 00:00:00 2001
+From: Pascal Nasahl <nasahlpa@lowrisc.org>
+Date: Wed, 11 Feb 2026 17:08:05 +0100
+Subject: [PATCH 3/3] [icache/rtl] Tweak infection
+
+Before writing data and tag into the data and tag banks, XOR a tweak on
+top. When reading back the data and tag from the banks, un-XOR them using
+the tweak.
+
+Signed-off-by: Pascal Nasahl <nasahlpa@lowrisc.org>
+(cherry picked from commit 556dff115b19be2a22e125a6215186c113d5eaba)
+---
+ 02_user/integration.rst | 45 +++++++++++++++++++++--------------------
+ 1 file changed, 23 insertions(+), 22 deletions(-)
+
+diff --git a/02_user/integration.rst b/02_user/integration.rst
+index 7b2fa830d2..9c62f3b432 100644
+--- a/02_user/integration.rst
++++ b/02_user/integration.rst
+@@ -89,28 +89,29 @@ Instantiation Template
+ .. code-block:: verilog
+ 
+   ibex_top #(
+-      .PMPEnable        ( 0                                ),
+-      .PMPGranularity   ( 0                                ),
+-      .PMPNumRegions    ( 4                                ),
+-      .MHPMCounterNum   ( 0                                ),
+-      .MHPMCounterWidth ( 40                               ),
+-      .RV32E            ( 0                                ),
+-      .RV32M            ( ibex_pkg::RV32MFast              ),
+-      .RV32B            ( ibex_pkg::RV32BNone              ),
+-      .RV32ZC           ( ibex_pkg::RV32ZcaZcbZcmp         ),
+-      .RegFile          ( ibex_pkg::RegFileFF              ),
+-      .ICache           ( 0                                ),
+-      .ICacheECC        ( 0                                ),
+-      .ICacheScramble   ( 0                                ),
+-      .BranchPrediction ( 0                                ),
+-      .SecureIbex       ( 0                                ),
+-      .RndCnstLfsrSeed  ( ibex_pkg::RndCnstLfsrSeedDefault ),
+-      .RndCnstLfsrPerm  ( ibex_pkg::RndCnstLfsrPermDefault ),
+-      .DbgTriggerEn     ( 0                                ),
+-      .DmBaseAddr       ( 32'h1A110000                     ),
+-      .DmAddrMask       ( 32'h00000FFF                     ),
+-      .DmHaltAddr       ( 32'h1A110800                     ),
+-      .DmExceptionAddr  ( 32'h1A110808                     )
++      .PMPEnable            ( 0                                ),
++      .PMPGranularity       ( 0                                ),
++      .PMPNumRegions        ( 4                                ),
++      .MHPMCounterNum       ( 0                                ),
++      .MHPMCounterWidth     ( 40                               ),
++      .RV32E                ( 0                                ),
++      .RV32M                ( ibex_pkg::RV32MFast              ),
++      .RV32B                ( ibex_pkg::RV32BNone              ),
++      .RV32ZC               ( ibex_pkg::RV32ZcaZcbZcmp         ),
++      .RegFile              ( ibex_pkg::RegFileFF              ),
++      .ICache               ( 0                                ),
++      .ICacheECC            ( 0                                ),
++      .ICacheTweakInfection ( 0                                ),
++      .ICacheScramble       ( 0                                ),
++      .BranchPrediction     ( 0                                ),
++      .SecureIbex           ( 0                                ),
++      .RndCnstLfsrSeed      ( ibex_pkg::RndCnstLfsrSeedDefault ),
++      .RndCnstLfsrPerm      ( ibex_pkg::RndCnstLfsrPermDefault ),
++      .DbgTriggerEn         ( 0                                ),
++      .DmBaseAddr           ( 32'h1A110000                     ),
++      .DmAddrMask           ( 32'h00000FFF                     ),
++      .DmHaltAddr           ( 32'h1A110800                     ),
++      .DmExceptionAddr      ( 32'h1A110808                     )
+   ) u_top (
+       // Clock and reset
+       .clk_i                    (),
+-- 
+2.56.0
+
