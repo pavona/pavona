@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -284,6 +285,8 @@ status_t run_test_hashstartwhendisabled(
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
   uint32_t cfg_reg = abs_mmio_read32(hmac_base_addr() + HMAC_CFG_REG_OFFSET);
+  cfg_reg = bitfield_field32_write(cfg_reg, HMAC_CFG_DIGEST_SIZE_FIELD,
+                                   HMAC_CFG_DIGEST_SIZE_VALUE_SHA2_256);
   // Disable SHA_EN
   cfg_reg = bitfield_bit32_write(cfg_reg, HMAC_CFG_SHA_EN_BIT, false);
   mmio_region_write32(hmac->base_addr, HMAC_CFG_REG_OFFSET, cfg_reg);
@@ -328,39 +331,42 @@ bool test_main(void) {
   CHECK_DIF_OK(dif_hmac_init_from_dt(kDtHmac, &hmac));
 
   LOG_INFO("Running test push message when sha disabled...");
-  run_test_pushmsg_when_shadisabled(&hmac, kData, sizeof(kData), NULL,
-                                    &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_pushmsg_when_shadisabled(
+      &hmac, kData, sizeof(kData), NULL, &kExpectedHmacDigest));
 
   LOG_INFO("Running Hash start test  when sha is disabled...");
-  run_test_hashstartwhendisabled(&hmac, kData, sizeof(kData), NULL,
-                                 &kExpectedShaDigest);
+  CHECK_STATUS_OK(run_test_hashstartwhendisabled(&hmac, kData, sizeof(kData),
+                                                 NULL, &kExpectedShaDigest));
 
   LOG_INFO("Running test with key when disallowed..,");
-  run_test_updatekey(&hmac, kData, sizeof(kData), (uint8_t *)(&kHmacKey[0]),
-                     &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_updatekey(&hmac, kData, sizeof(kData),
+                                     (uint8_t *)(&kHmacKey[0]),
+                                     &kExpectedHmacDigest));
 
   LOG_INFO("Running test HMAC hash start when active...");
-  run_test_hashstartwhenactive(&hmac, kData, sizeof(kData),
-                               (uint8_t *)(&kHmacKey[0]), &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_hashstartwhenactive(&hmac, kData, sizeof(kData),
+                                               (uint8_t *)(&kHmacKey[0]),
+                                               &kExpectedHmacDigest));
 
   LOG_INFO("Running test push message when  disallowed...");
-  run_test_pushmsg_when_disallowed(&hmac, kData, sizeof(kData),
-                                   (uint8_t *)(&kHmacKey[0]),
-                                   &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_pushmsg_when_disallowed(&hmac, kData, sizeof(kData),
+                                                   (uint8_t *)(&kHmacKey[0]),
+                                                   &kExpectedHmacDigest));
 
   LOG_INFO("Running test HMAC invalid config keylength...");
-  run_test_invalidconfig_keylength(&hmac, kData, sizeof(kData),
-                                   (uint8_t *)(&kHmacKey[0]),
-                                   &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_invalidconfig_keylength(&hmac, kData, sizeof(kData),
+                                                   (uint8_t *)(&kHmacKey[0]),
+                                                   &kExpectedHmacDigest));
 
   LOG_INFO("Running test HMAC hash start when active...");
-  run_test_hashstartwhenactive(&hmac, kData, sizeof(kData),
-                               (uint8_t *)(&kHmacKey[0]), &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_hashstartwhenactive(&hmac, kData, sizeof(kData),
+                                               (uint8_t *)(&kHmacKey[0]),
+                                               &kExpectedHmacDigest));
 
   LOG_INFO("Running test HMAC invalid config digest size...");
-  run_test_invalidconfig_digest(&hmac, kData, sizeof(kData),
-                                (uint8_t *)(&kHmacKey[0]),
-                                &kExpectedHmacDigest);
+  CHECK_STATUS_OK(run_test_invalidconfig_digest(&hmac, kData, sizeof(kData),
+                                                (uint8_t *)(&kHmacKey[0]),
+                                                &kExpectedHmacDigest));
 
   return true;
 }
