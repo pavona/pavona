@@ -832,45 +832,54 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
           modulus.len != kRsa2048NumWords) {
         return OTCRYPTO_BAD_ARGS;
       }
-      rsa_2048_short_t *cf = (rsa_2048_short_t *)cofactor_share0.data;
+      rsa_2048_short_t cf;
       // TODO: RSA keys are currently unblinded, so combine the shares.
       for (size_t i = 0; i < cofactor_share1.len; i++) {
-        cf->data[i] ^= cofactor_share1.data[i];
+        cf.data[i] = cofactor_share0.data[i] ^ cofactor_share1.data[i];
       }
       rsa_2048_public_key_t pk;
       hardened_memcpy(pk.n.data, modulus.data, modulus.len);
       pk.e = e;
-      return rsa_keygen_from_cofactor_2048_start(&pk, cf, session_token);
+      status_t err =
+          rsa_keygen_from_cofactor_2048_start(&pk, &cf, session_token);
+      hardened_memshred(cf.data, cofactor_share0.len);
+      return err;
     }
     case kOtcryptoRsaSize3072: {
       if (cofactor_share0.len != sizeof(rsa_3072_short_t) / sizeof(uint32_t) ||
           modulus.len != kRsa3072NumWords) {
         return OTCRYPTO_BAD_ARGS;
       }
-      rsa_3072_short_t *cf = (rsa_3072_short_t *)cofactor_share0.data;
+      rsa_3072_short_t cf;
       // TODO: RSA keys are currently unblinded, so combine the shares.
       for (size_t i = 0; i < cofactor_share1.len; i++) {
-        cf->data[i] ^= cofactor_share1.data[i];
+        cf.data[i] = cofactor_share0.data[i] ^ cofactor_share1.data[i];
       }
       rsa_3072_public_key_t pk;
       hardened_memcpy(pk.n.data, modulus.data, modulus.len);
       pk.e = e;
-      return rsa_keygen_from_cofactor_3072_start(&pk, cf, session_token);
+      status_t err =
+          rsa_keygen_from_cofactor_3072_start(&pk, &cf, session_token);
+      hardened_memshred(cf.data, cofactor_share0.len);
+      return err;
     }
     case kOtcryptoRsaSize4096: {
       if (cofactor_share0.len != sizeof(rsa_4096_short_t) / sizeof(uint32_t) ||
           modulus.len != kRsa4096NumWords) {
         return OTCRYPTO_BAD_ARGS;
       }
-      rsa_4096_short_t *cf = (rsa_4096_short_t *)cofactor_share0.data;
+      rsa_4096_short_t cf;
       // TODO: RSA keys are currently unblinded, so combine the shares.
       for (size_t i = 0; i < cofactor_share1.len; i++) {
-        cf->data[i] ^= cofactor_share1.data[i];
+        cf.data[i] = cofactor_share0.data[i] ^ cofactor_share1.data[i];
       }
       rsa_4096_public_key_t pk;
       hardened_memcpy(pk.n.data, modulus.data, modulus.len);
       pk.e = e;
-      return rsa_keygen_from_cofactor_4096_start(&pk, cf, session_token);
+      status_t err =
+          rsa_keygen_from_cofactor_4096_start(&pk, &cf, session_token);
+      hardened_memshred(cf.data, cofactor_share0.len);
+      return err;
     }
     default:
       return OTCRYPTO_BAD_ARGS;
