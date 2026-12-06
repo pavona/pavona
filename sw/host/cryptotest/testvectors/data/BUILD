@@ -595,6 +595,29 @@ run_binary(
 ]
 
 run_binary(
+    name = "acvp_aes_gcm_json",
+    srcs = [
+        "//sw/host/cryptotest/testvectors/data/schemas:aes_gcm_schema.json",
+        "@acvp_vectors//:aes-gcm/expectedResults.json",
+        "@acvp_vectors//:aes-gcm/prompt.json",
+    ],
+    outs = [":acvp_aes_gcm.json"],
+    args = [
+        "--src",
+        "$(location @acvp_vectors//:aes-gcm/prompt.json)",
+        "--dst",
+        "$(location :acvp_aes_gcm.json)",
+        "--schema",
+        "$(location //sw/host/cryptotest/testvectors/data/schemas:aes_gcm_schema.json)",
+        "--expected",
+        "$(location @acvp_vectors//:aes-gcm/expectedResults.json)",
+        "--test-type",
+        "gcm",
+    ],
+    tool = "//sw/host/cryptotest/testvectors/parsers:nist_acvp_aes_gcm_parser",
+)
+
+run_binary(
     name = "acvp_aes_kwp_json",
     srcs = [
         "//sw/host/cryptotest/testvectors/data/schemas:aes_kwp_schema.json",
@@ -766,48 +789,6 @@ run_binary(
         ("87", "verify", "mldsa_87_verify_test.json"),
         ("87", "sign_seed", "mldsa_87_sign_seed_test.json"),
         ("87", "sign_noseed", "mldsa_87_sign_noseed_test.json"),
-    ]
-]
-
-[
-    run_binary(
-        name = "nist_cavp_aes_gcm_{}_{}_json".format(
-            ext_operation.lower(),
-            key_len,
-        ),
-        srcs = [
-            "@nist_cavp_aes_gcm//:gcm{}{}.rsp".format(ext_operation, key_len),
-            "//sw/host/cryptotest/testvectors/data/schemas:aes_gcm_schema.json",
-        ],
-        outs = [":nist_gcm_{}_{}.json".format(
-            operation.lower(),
-            key_len,
-        )],
-        args = [
-            "--src",
-            "$(location @nist_cavp_aes_gcm//:gcm{}{}.rsp)".format(ext_operation, key_len),
-            "--dst",
-            "$(location :nist_gcm_{}_{}.json)".format(
-                operation.lower(),
-                key_len,
-            ),
-            "--operation",
-            "{}".format(operation),
-            "--key_len",
-            "{}".format(key_len),
-            "--schema",
-            "$(location //sw/host/cryptotest/testvectors/data/schemas:aes_gcm_schema.json)",
-        ],
-        tool = "//sw/host/cryptotest/testvectors/parsers:nist_cavp_aes_gcm_parser",
-    )
-    for operation, ext_operation in [
-        ("Decrypt", "Decrypt"),
-        ("Encrypt", "EncryptExtIV"),
-    ]
-    for key_len in [
-        "128",
-        "192",
-        "256",
     ]
 ]
 
