@@ -1,7 +1,9 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/lib/crypto/drivers/entropy.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
 #include "sw/device/lib/crypto/include/datatypes.h"
 #include "sw/device/lib/crypto/include/hmac.h"
@@ -368,7 +370,7 @@ static status_t process_segment(hmac_extended_test_vector_t *test_ext_vec) {
       test_ext_vec->progress == kHmacTestNotStarted) {
     LOG_INFO("Invoking oneshot HMAC for vector #%d",
              test_ext_vec->original_idx);
-    hmac_oneshot(test_ext_vec->hmac_test_vector);
+    TRY(hmac_oneshot(test_ext_vec->hmac_test_vector));
     // Mark this test as complete
     test_ext_vec->progress = kHmacTestDone;
     return OK_STATUS();
@@ -384,7 +386,7 @@ static status_t process_segment(hmac_extended_test_vector_t *test_ext_vec) {
   if (test_ext_vec->progress == kHmacTestNotStarted) {
     LOG_INFO("Initializing HMAC stream for vector #%d",
              test_ext_vec->original_idx);
-    ctx_init(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector);
+    TRY(ctx_init(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector));
     test_ext_vec->progress = kHmacTestFeedSegment1;
     return OK_STATUS();
   }
@@ -392,7 +394,7 @@ static status_t process_segment(hmac_extended_test_vector_t *test_ext_vec) {
   if (test_ext_vec->progress == kHmacTestFinalize) {
     LOG_INFO("Finalizing HMAC stream for vector #%d",
              test_ext_vec->original_idx);
-    hmac_finalize(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector);
+    TRY(hmac_finalize(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector));
     test_ext_vec->progress = kHmacTestDone;
     return OK_STATUS();
   }
@@ -409,8 +411,8 @@ static status_t process_segment(hmac_extended_test_vector_t *test_ext_vec) {
     }
     LOG_INFO("Streaming the last segment #%d of vector #%d.",
              test_ext_vec->progress, test_ext_vec->original_idx);
-    feed_msg(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector,
-             segment_start, segment_len);
+    TRY(feed_msg(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector,
+                 segment_start, segment_len));
     test_ext_vec->progress = kHmacTestFinalize;
     return OK_STATUS();
   }
@@ -422,8 +424,8 @@ static status_t process_segment(hmac_extended_test_vector_t *test_ext_vec) {
         test_ext_vec->segment_idx[test_ext_vec->progress] - segment_start;
     LOG_INFO("Streaming segment #%d of vector #%d.", test_ext_vec->progress,
              test_ext_vec->original_idx);
-    feed_msg(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector,
-             segment_start, segment_len);
+    TRY(feed_msg(&test_ext_vec->hash_ctx, test_ext_vec->hmac_test_vector,
+                 segment_start, segment_len));
     test_ext_vec->progress++;
     return OK_STATUS();
   }
@@ -448,6 +450,7 @@ static status_t run_test(void) {
 OTTF_DEFINE_TEST_CONFIG();
 bool test_main(void) {
   LOG_INFO("Testing cryptolib SHA-2/HMAC with parallel multiple streams.");
+  CHECK_STATUS_OK(entropy_complex_init());
   status_t test_result = OK_STATUS();
   EXECUTE_TEST(test_result, run_test);
   return status_ok(test_result);
