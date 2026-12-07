@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -23,6 +24,7 @@ constexpr otcrypto_key_config_t kConfigHwBackedAesCtr128 = {
     .key_length = 128 / 8,
     .hw_backed = kHardenedBoolTrue,
     .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -33,6 +35,7 @@ constexpr otcrypto_key_config_t kConfigRsaInvalid = {
     .key_length = 2048 / 8,
     .hw_backed = kHardenedBoolTrue,
     .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -43,6 +46,7 @@ constexpr otcrypto_key_config_t kConfigExportableAesCtr128 = {
     .key_length = 128 / 8,
     .hw_backed = kHardenedBoolFalse,
     .exportable = kHardenedBoolTrue,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -53,6 +57,7 @@ constexpr otcrypto_key_config_t kConfigNonExportableAesCtr128 = {
     .key_length = 128 / 8,
     .hw_backed = kHardenedBoolFalse,
     .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -72,6 +77,7 @@ TEST(KeyTransport, HwBackedKeyToDiversificationData) {
       .config = kConfigHwBackedAesCtr128,
       .keyblob_length = 32,
       .keyblob = keyblob,
+      .checksum = 0,
   };
   EXPECT_EQ(
       status_ok(otcrypto_hw_backed_key(test_version, test_salt_buf, &key)),
@@ -107,6 +113,7 @@ TEST(KeyTransport, HwBackedRsaKeyFails) {
       .config = kConfigRsaInvalid,
       .keyblob_length = 32,
       .keyblob = keyblob,
+      .checksum = 0,
   };
 
   // Expect the hardware-backed RSA key to be rejected.
@@ -132,6 +139,7 @@ TEST(KeyTransport, BlindedKeyImportExport) {
       .config = kConfigExportableAesCtr128,
       .keyblob_length = sizeof(keyblob),
       .keyblob = keyblob,
+      .checksum = 0,
   };
 
   // Import the key into the blinded key struct.
@@ -182,6 +190,7 @@ TEST(KeyTransport, BlindedKeyImportBadLengths) {
       .config = kConfigExportableAesCtr128,
       .keyblob_length = sizeof(keyblob),
       .keyblob = keyblob,
+      .checksum = 0,
   };
 
   // Set a bad length for share 0 and expect the import to fail.
@@ -215,6 +224,7 @@ TEST(KeyTransport, BlindedKeyImportBadLengths) {
       .config = kConfigExportableAesCtr128,
       .keyblob_length = sizeof(keyblob) - 1,
       .keyblob = keyblob,
+      .checksum = 0,
   };
   EXPECT_EQ(status_ok(otcrypto_import_blinded_key(
                 (otcrypto_const_word32_buf_t){
@@ -241,6 +251,7 @@ TEST(KeyTransport, BlindedKeyExportBadLengths) {
       .config = kConfigExportableAesCtr128,
       .keyblob_length = sizeof(keyblob),
       .keyblob = keyblob,
+      .checksum = 0,
   };
 
   // Import the key.
@@ -280,6 +291,7 @@ TEST(KeyTransport, BlindedKeyExportBadLengths) {
       .config = kConfigExportableAesCtr128,
       .keyblob_length = sizeof(keyblob) - 1,
       .keyblob = keyblob,
+      .checksum = 0,
   };
   EXPECT_EQ(
       status_ok(otcrypto_export_blinded_key(
@@ -299,6 +311,7 @@ TEST(KeyTransport, BlindedKeyExportNotExportable) {
       .config = kConfigNonExportableAesCtr128,
       .keyblob_length = sizeof(keyblob),
       .keyblob = keyblob,
+      .checksum = 0,
   };
 
   // Import the key.
