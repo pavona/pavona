@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -26,6 +27,8 @@ constexpr otcrypto_key_config_t kConfigCtr128 = {
     .key_mode = kOtcryptoKeyModeAesCtr,
     .key_length = 16,
     .hw_backed = kHardenedBoolFalse,
+    .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -36,6 +39,8 @@ constexpr otcrypto_key_config_t kConfigOddBytes = {
     .key_mode = kOtcryptoKeyModeAesCtr,
     .key_length = 31,
     .hw_backed = kHardenedBoolFalse,
+    .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -46,6 +51,8 @@ constexpr otcrypto_key_config_t kConfigHuge = {
     .key_mode = kOtcryptoKeyModeAesCtr,
     .key_length = UINT32_MAX,
     .hw_backed = kHardenedBoolFalse,
+    .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -55,6 +62,8 @@ constexpr otcrypto_key_config_t kConfigCtrSideloaded = {
     .key_mode = kOtcryptoKeyModeAesCtr,
     .key_length = 16,
     .hw_backed = kHardenedBoolTrue,
+    .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
@@ -64,6 +73,8 @@ constexpr otcrypto_key_config_t kConfigOfbSideloaded = {
     .key_mode = kOtcryptoKeyModeAesOfb,
     .key_length = 16,
     .hw_backed = kHardenedBoolTrue,
+    .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
