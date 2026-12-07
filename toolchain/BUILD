@@ -516,9 +516,14 @@ cc_feature(
 )
 
 # Base cryptolib warnings, for code that does not build with all yet.
+# This is the same as feat_cryptolib_warnings but with additional exclusions.
 cc_feature(
     name = "feat_cryptolib_base_warnings",
-    args = [":cryptolib_base_warnings_args"],
+    args = [
+        ":cryptolib_base_warnings_args",
+        ":cryptolib_warnings_args",
+        ":cryptolib_warning_exclusions_args",
+    ],
     feature_name = "cryptolib_base_warnings",
 )
 
@@ -558,5 +563,14 @@ cc_args(
         "-Wwrite-strings",
         "-Wvla",
         "-Wzero-as-null-pointer-constant",
+    ],
+)
+
+cc_args(
+    name = "cryptolib_warning_exclusions_args",
+    actions = ["@rules_cc//cc/toolchains/actions:compile_actions"],
+    args = [
+        "-Wno-missing-prototypes",
+        "-Wno-vla",
     ],
 )
