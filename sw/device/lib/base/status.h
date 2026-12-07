@@ -54,7 +54,7 @@ extern "C" {
  */
 typedef struct status {
   int32_t value;
-} status_t;
+} OT_WARN_UNUSED_RESULT status_t;
 
 /**
  * Record the creation of a status_t in a special section of the executable.

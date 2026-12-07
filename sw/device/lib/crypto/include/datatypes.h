@@ -41,7 +41,7 @@ extern "C" {
  *
  * Callers must always check the returned status.
  */
-typedef status_t OT_WARN_UNUSED_RESULT otcrypto_status_t;
+typedef status_t otcrypto_status_t;
 
 /**
  * Possible status values for the cryptolib.
