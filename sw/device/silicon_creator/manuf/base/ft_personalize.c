@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -349,11 +350,11 @@ static status_t measure_otp_partition(otp_partition_t partition,
     // Sets the expected values for fields in the OTP that are not provisioned
     // until the final stages of personalization.
     if (partition == kOtpPartitionOwnerSwCfg) {
-      manuf_individualize_device_partition_expected_read(
-          &otp_ctrl, kOtpPartitionOwnerSwCfg, (uint8_t *)otp_state);
+      TRY(manuf_individualize_device_partition_expected_read(
+          &otp_ctrl, kOtpPartitionOwnerSwCfg, (uint8_t *)otp_state));
     } else if (partition == kOtpPartitionCreatorSwCfg) {
-      manuf_individualize_device_partition_expected_read(
-          &otp_ctrl, kOtpPartitionCreatorSwCfg, (uint8_t *)otp_state);
+      TRY(manuf_individualize_device_partition_expected_read(
+          &otp_ctrl, kOtpPartitionCreatorSwCfg, (uint8_t *)otp_state));
     }
   }
 

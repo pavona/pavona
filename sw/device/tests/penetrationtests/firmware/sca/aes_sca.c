@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -986,7 +987,7 @@ status_t handle_aes_pentest_init(ujson_t *uj) {
   }
 
   // Configure the device.
-  pentest_setup_device(uj, false, false);
+  TRY(pentest_setup_device(uj, false, false));
 
   pentest_init(kPentestTriggerSourceAes,
                kPentestPeripheralIoDiv4 | kPentestPeripheralAes);

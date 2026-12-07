@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -4849,7 +4850,7 @@ status_t handle_ibex_fi_init(ujson_t *uj) {
   otp_ref_init = false;
 
   // Configure the device.
-  pentest_setup_device(uj, true, false);
+  TRY(pentest_setup_device(uj, true, false));
 
   pentest_select_trigger_type(kPentestTriggerTypeSw);
   // As we are using the software defined trigger, the first argument of

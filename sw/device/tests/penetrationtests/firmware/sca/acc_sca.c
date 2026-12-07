@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -268,8 +269,8 @@ status_t handle_acc_sca_ecdsa_p256_sign(ujson_t *uj) {
   uint32_t ecc256_signature_s[kEcc256NumWords];
 
   // Start the operation.
-  p256_ecdsa_sign(uj_data.msg, ecc256_private_key_d, ecc256_signature_r,
-                  ecc256_signature_s, ecc256_secret_k);
+  TRY(p256_ecdsa_sign(uj_data.msg, ecc256_private_key_d, ecc256_signature_r,
+                      ecc256_signature_s, ecc256_secret_k));
 
   // Send back signature to host.
   penetrationtest_acc_sca_ecdsa_p256_signature_t uj_output;
@@ -351,9 +352,9 @@ status_t handle_acc_sca_ecdsa_p256_sign_batch(ujson_t *uj) {
     TRY(acc_load_app(kAccAppP256Ecdsa));
 
     // Start the operation.
-    p256_ecdsa_sign(ecc256_message_batch[i], ecc256_private_key_d_batch[i],
-                    ecc256_signature_r, ecc256_signature_s,
-                    ecc256_secret_key_k_batch[i]);
+    TRY(p256_ecdsa_sign(ecc256_message_batch[i], ecc256_private_key_d_batch[i],
+                        ecc256_signature_r, ecc256_signature_s,
+                        ecc256_secret_key_k_batch[i]));
   }
 
   // Send back the last signature to host.
@@ -451,9 +452,9 @@ status_t handle_acc_sca_ecdsa_p256_sign_fvsr_batch(ujson_t *uj) {
     TRY(acc_load_app(kAccAppP256Ecdsa));
 
     // Start the operation.
-    p256_ecdsa_sign(uj_data.msg, ecc256_private_key_d_batch[i],
-                    ecc256_signature_r, ecc256_signature_s,
-                    ecc256_secret_key_k_batch[i]);
+    TRY(p256_ecdsa_sign(uj_data.msg, ecc256_private_key_d_batch[i],
+                        ecc256_signature_r, ecc256_signature_s,
+                        ecc256_secret_key_k_batch[i]));
   }
 
   // Send back the last signature to host.
@@ -471,7 +472,7 @@ status_t handle_acc_sca_ecdsa_p256_sign_fvsr_batch(ujson_t *uj) {
 
 status_t handle_acc_pentest_init(ujson_t *uj) {
   // Configure the device.
-  pentest_setup_device(uj, false, true);
+  TRY(pentest_setup_device(uj, false, true));
 
   // Init the ACC core.
   TRY(dif_acc_init(mmio_region_from_addr(TOP_EGRET_ACC_BASE_ADDR), &acc));

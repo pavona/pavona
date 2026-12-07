@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -220,7 +221,7 @@ status_t handle_crypto_fi_aes(ujson_t *uj) {
 
 status_t handle_crypto_fi_init(ujson_t *uj) {
   // Configure the device.
-  pentest_setup_device(uj, true, false);
+  TRY(pentest_setup_device(uj, true, false));
 
   pentest_select_trigger_type(kPentestTriggerTypeSw);
   pentest_init(kPentestTriggerSourceAes,
@@ -638,7 +639,7 @@ status_t handle_crypto_fi_hmac(ujson_t *uj) {
   }
   // We again adapt the dif to allow for SHA384 and SHA512 outputs
   uint32_t usec;
-  compute_hmac_testutils_finish_timeout_usec(&usec);
+  TRY(compute_hmac_testutils_finish_timeout_usec(&usec));
   mmio_region_nonatomic_set_bit32(hmac.base_addr, HMAC_INTR_STATE_REG_OFFSET,
                                   HMAC_INTR_STATE_HMAC_DONE_BIT);
 

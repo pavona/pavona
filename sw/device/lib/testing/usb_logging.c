@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -7,6 +8,7 @@
 #include "sw/device/lib/runtime/ibex.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/pinmux_testutils.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/usb_testutils.h"
 #include "sw/device/lib/testing/usb_testutils_controlep.h"
 
@@ -240,7 +242,7 @@ static status_t buffer_completed(usb_logging_ctx_t *ctx,
 static inline bool stream_close(usb_logging_ctx_t *ctx,
                                 usb_logging_stream_t *s) {
   if (s->wr_buf) {
-    buffer_completed(ctx, s);
+    CHECK_STATUS_OK(buffer_completed(ctx, s));
   }
   return !s->send_buf;
 }
@@ -278,7 +280,7 @@ static status_t tx_flush(void *s_v) {
   if (buf && ibex_timeout_check(&s->flush_time)) {
     if (buf->bytes_used > 0u) {
       // Send everything that we have thus far collected in this buffer,
-      buffer_completed(ctx, s);
+      TRY(buffer_completed(ctx, s));
     }
     // Earliest time at which we shall again attempt flushing of log data on
     // this stream.
@@ -332,7 +334,7 @@ static status_t usb_logging_send(usb_logging_ctx_t *ctx,
       // Is this packet buffer now ready to be sent?
       buf->bytes_used += chunk;
       if (buf->bytes_used >= kUSBLogBufferSize) {
-        buffer_completed(ctx, s);
+        TRY(buffer_completed(ctx, s));
       }
     } else if (!s->reliable) {
       // Blocked awaiting another buffer; drop logging data.

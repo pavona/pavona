@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -408,7 +409,7 @@ status_t handle_rng_fi_edn_resp_ack(ujson_t *uj) {
 
 status_t handle_rng_fi_edn_init(ujson_t *uj) {
   // Configure the device.
-  pentest_setup_device(uj, true, false);
+  TRY(pentest_setup_device(uj, true, false));
 
   pentest_select_trigger_type(kPentestTriggerTypeSw);
   // As we are using the software defined trigger, the first argument of
@@ -616,7 +617,7 @@ status_t handle_rng_fi_csrng_bias_fw_override(ujson_t *uj, bool static_seed) {
 
 status_t handle_rng_fi_csrng_init(ujson_t *uj) {
   // Configure the device.
-  pentest_setup_device(uj, true, false);
+  TRY(pentest_setup_device(uj, true, false));
 
   pentest_select_trigger_type(kPentestTriggerTypeSw);
   // As we are using the software defined trigger, the first argument of

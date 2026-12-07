@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -61,7 +62,7 @@ static status_t setup_uart(bool enable) {
 }
 
 status_t ast_program_init(bool verbose) {
-  setup_uart(verbose);
+  TRY(setup_uart(verbose));
   LOG_INFO("Starting AST config");
   // Initialize the flash_ctrl DIF.
   TRY(dif_flash_ctrl_init_state(

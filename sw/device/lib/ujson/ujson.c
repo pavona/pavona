@@ -115,7 +115,7 @@ status_t ujson_consume(ujson_t *uj, char ch) {
 status_t ujson_consume_maybe(ujson_t *uj, char ch) {
   char got = (char)TRY(consume_whitespace(uj));
   if (ch != got) {
-    ujson_ungetc(uj, got);
+    TRY(ujson_ungetc(uj, got));
     return OK_STATUS(0);
   }
   return OK_STATUS(1);
@@ -267,7 +267,7 @@ status_t ujson_deserialize_bool(ujson_t *uj, bool *value) {
     TRY(ujson_consume(uj, 'e'));
     *value = false;
   } else {
-    ujson_ungetc(uj, got);
+    TRY(ujson_ungetc(uj, got));
     return NOT_FOUND();
   }
   return OK_STATUS();

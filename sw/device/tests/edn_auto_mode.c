@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -143,7 +144,7 @@ bool test_main(void) {
     // Trigger the execution of the ACC, AES and IBEX, consuming entropy
     // to stress test the EDNs.
     LOG_INFO("stress_test_edns start");
-    stress_test_edns();
+    CHECK_STATUS_OK(stress_test_edns());
     repetitions--;
   }
 

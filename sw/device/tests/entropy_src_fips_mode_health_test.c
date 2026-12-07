@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -318,7 +319,7 @@ status_t set_threshold_and_enable_stringent_entropy_src_fips_mode(void) {
       .alert_threshold = 1,
   };
 
-  print_entropy_src_state(&entropy_src);
+  TRY(print_entropy_src_state(&entropy_src));
   LOG_INFO("ENTROPY_SRC Configuration:");
   LOG_INFO("fips_enable: %d", config.fips_enable);
   LOG_INFO("route_to_firmware: %d", config.route_to_firmware);
@@ -422,21 +423,21 @@ status_t my_entropy_testutils_auto_mode_init(void) {
   TRY(entropy_testutils_stop_all());
   busy_spin_micros(kEntropySrcStartupWaitMicros);
 
-  print_entropy_src_state(&entropy_src);
+  TRY(print_entropy_src_state(&entropy_src));
   // re-enable entropy src and csrng
   CHECK_STATUS_OK(entropy_testutils_entropy_src_init());
-  print_entropy_src_state(&entropy_src);
+  TRY(print_entropy_src_state(&entropy_src));
   busy_spin_micros(kEntropySrcStartupWaitMicros);
   LOG_INFO("Configuring csrng:");
   TRY(dif_csrng_configure(&csrng));
-  print_entropy_src_state(&entropy_src);
+  TRY(print_entropy_src_state(&entropy_src));
 
   LOG_INFO("Configuring csrng done:");
   LOG_INFO("Setting EDN in auto mode...");
   CHECK_STATUS_OK(print_entropy_src_state(&entropy_src));
   const int my_reseed_interval = 4;
   LOG_INFO("Setting EDN0 reseed_interval to %d", my_reseed_interval);
-  print_entropy_src_state(&entropy_src);
+  TRY(print_entropy_src_state(&entropy_src));
   // Re-enable EDN0 in auto mode.
   TRY(dif_edn_set_auto_mode(
       &edn0,
@@ -481,7 +482,7 @@ status_t my_entropy_testutils_auto_mode_init(void) {
       }));
 
   LOG_INFO("Setting edn0 done:");
-  print_entropy_src_state(&entropy_src);
+  TRY(print_entropy_src_state(&entropy_src));
   // Re-enable EDN1 in auto mode.
   TRY(dif_edn_set_auto_mode(
       &edn1,
@@ -807,8 +808,8 @@ status_t wait_for_recoverable_alert(void) {
       // if found a recoverable alert => log & break
       LOG_INFO("Recoverable alert detected. Alerts: 0x%x", alerts);
 
-      print_entropy_src_state(&entropy_src);
-      log_entropy_src_failures_and_alerts(&entropy_src);
+      TRY(print_entropy_src_state(&entropy_src));
+      TRY(log_entropy_src_failures_and_alerts(&entropy_src));
 
       const uint32_t kEsMainSmAlertBit =
           ENTROPY_SRC_RECOV_ALERT_STS_ES_MAIN_SM_ALERT_BIT;

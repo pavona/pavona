@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -108,7 +109,8 @@ void ottf_console_uart_flow_control_enable(ottf_console_t *console) {
   irq_global_ctrl(true);
   irq_external_ctrl(true);
   // Make sure we're in the Resume state and we emit a Resume to the UART.
-  ottf_console_flow_control(console, kOttfConsoleFlowControlResume);
+  CHECK_STATUS_OK(
+      ottf_console_flow_control(console, kOttfConsoleFlowControlResume));
 }
 
 // This version of the function is safe to call from within the ISR.
@@ -155,7 +157,7 @@ bool ottf_console_uart_flow_control_isr(uint32_t *exc_info,
   bool rx;
   CHECK_DIF_OK(dif_uart_irq_is_pending(uart, kDifUartIrqRxWatermark, &rx));
   if (rx) {
-    manage_flow_control(console, kOttfConsoleFlowControlAuto);
+    CHECK_STATUS_OK(manage_flow_control(console, kOttfConsoleFlowControlAuto));
     CHECK_DIF_OK(dif_uart_irq_acknowledge(uart, kDifUartIrqRxWatermark));
     return true;
   }

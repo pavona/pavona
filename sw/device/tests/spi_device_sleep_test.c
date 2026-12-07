@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -172,7 +173,7 @@ bool test_main(void) {
   CHECK_DIF_OK(dif_pinmux_pad_sleep_enable(&pinmux, kTopEgretMuxedPadsIoa7,
                                            kDifPinmuxPadKindMio,
                                            kDifPinmuxSleepModeLow));
-  enter_low_power();
+  CHECK_STATUS_OK(enter_low_power());
   CHECK_DIF_OK(dif_pinmux_pad_sleep_clear_state(&pinmux, kTopEgretMuxedPadsIoa7,
                                                 kDifPinmuxPadKindMio));
 
@@ -193,7 +194,7 @@ bool test_main(void) {
   CHECK_DIF_OK(dif_pinmux_pad_sleep_enable(&pinmux, kTopEgretMuxedPadsIoa7,
                                            kDifPinmuxPadKindMio,
                                            kDifPinmuxSleepModeLow));
-  enter_low_power();
+  CHECK_STATUS_OK(enter_low_power());
   CHECK_DIF_OK(dif_pinmux_pad_sleep_clear_state(&pinmux, kTopEgretMuxedPadsIoa7,
                                                 kDifPinmuxPadKindMio));
 
@@ -224,8 +225,8 @@ bool test_main(void) {
   };
   CHECK_DIF_OK(
       dif_pinmux_wakeup_detector_enable(&pinmux, detector, wakeup_cfg));
-  configure_spi_flash_mode();
-  enter_low_power();
+  CHECK_STATUS_OK(configure_spi_flash_mode());
+  CHECK_STATUS_OK(enter_low_power());
   CHECK_DIF_OK(dif_pinmux_wakeup_detector_disable(&pinmux, detector));
 
   return true;

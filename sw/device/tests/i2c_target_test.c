@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 #include "sw/device/lib/testing/json/i2c_target.h"
@@ -248,7 +249,7 @@ static status_t enter_sleep(ujson_t *uj, dif_i2c_t *i2c, bool normal) {
 
   if (normal) {
     LOG_INFO("Woke from sleep.");
-    reset_fifos(i2c);
+    TRY(reset_fifos(i2c));
     return RESP_OK_STATUS(uj);
   } else {
     // Deep sleep wakes up with a reset; we should never get here.

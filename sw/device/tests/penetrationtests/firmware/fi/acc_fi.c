@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -184,7 +185,7 @@ status_t handle_acc_fi_char_beq(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -255,7 +256,7 @@ status_t handle_acc_fi_char_bn_rshi(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -326,7 +327,7 @@ status_t handle_acc_fi_char_bn_sel(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -380,7 +381,7 @@ status_t handle_acc_fi_char_bn_wsrr(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -449,7 +450,7 @@ status_t handle_acc_fi_char_bne(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -502,7 +503,7 @@ status_t handle_acc_fi_char_dmem_access(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -696,7 +697,7 @@ status_t handle_acc_fi_char_dmem_write(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -767,7 +768,7 @@ status_t handle_acc_fi_char_hardware_dmem_op_loop(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -826,7 +827,7 @@ status_t handle_acc_fi_char_hardware_reg_op_loop(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -887,7 +888,7 @@ status_t handle_acc_fi_char_jal(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -956,7 +957,7 @@ status_t handle_acc_fi_char_lw(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1034,7 +1035,7 @@ status_t handle_acc_fi_char_mem(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1140,7 +1141,7 @@ status_t handle_acc_fi_char_register_file(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1231,7 +1232,7 @@ status_t handle_acc_fi_char_unrolled_dmem_op_loop(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1290,7 +1291,7 @@ status_t handle_acc_fi_char_unrolled_reg_op_loop(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1314,7 +1315,7 @@ status_t handle_acc_fi_char_unrolled_reg_op_loop(ujson_t *uj) {
 
 status_t handle_acc_fi_init(ujson_t *uj) {
   // Configure the device.
-  pentest_setup_device(uj, true, true);
+  TRY(pentest_setup_device(uj, true, true));
 
   pentest_select_trigger_type(kPentestTriggerTypeSw);
   pentest_init(kPentestTriggerSourceAcc,
@@ -1402,7 +1403,7 @@ status_t handle_acc_fi_key_sideload(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1445,10 +1446,10 @@ status_t handle_acc_fi_load_integrity(ujson_t *uj) {
   if (!load_integrity_init) {
     // Load the ACC app and read the load checksum without FI to retrieve
     // reference value.
-    clear_acc_load_checksum();
+    TRY(clear_acc_load_checksum());
     TRY(acc_load_app(kAccAppLoadIntegrity));
-    read_acc_load_checksum(&load_checksum_ref);
-    clear_acc_load_checksum();
+    TRY(read_acc_load_checksum(&load_checksum_ref));
+    TRY(clear_acc_load_checksum());
 
     load_integrity_init = true;
   }
@@ -1466,8 +1467,8 @@ status_t handle_acc_fi_load_integrity(ujson_t *uj) {
 
   // Read back checksum.
   uint32_t load_checksum;
-  read_acc_load_checksum(&load_checksum);
-  clear_acc_load_checksum();
+  TRY(read_acc_load_checksum(&load_checksum));
+  TRY(clear_acc_load_checksum());
 
   // Read loop counter from ACC data memory.
   uint32_t ref_val1, ref_val2, ref_val3;
@@ -1491,7 +1492,7 @@ status_t handle_acc_fi_load_integrity(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;
@@ -1571,7 +1572,7 @@ status_t handle_acc_fi_pc(ujson_t *uj) {
 
   // Read ERR_STATUS register from ACC.
   dif_acc_err_bits_t err_acc;
-  read_acc_err_bits(&err_acc);
+  TRY(read_acc_err_bits(&err_acc));
 
   // Read ERR_STATUS register from Ibex.
   dif_rv_core_ibex_error_status_t err_ibx;

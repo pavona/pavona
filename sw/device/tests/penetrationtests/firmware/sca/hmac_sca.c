@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -101,7 +102,7 @@ static status_t trigger_hmac(uint8_t key_buf[], uint8_t msg_buf[],
 
 status_t handle_hmac_pentest_init(ujson_t *uj) {
   // Configure the device.
-  pentest_setup_device(uj, false, false);
+  TRY(pentest_setup_device(uj, false, false));
 
   // Setup trigger and enable peripherals needed for the test.
   pentest_select_trigger_type(kPentestTriggerTypeSw);

@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -563,7 +564,7 @@ status_t test_err_sw_cmd_sequence(void) {
     mmio_region_write32(kmac.base_addr, KMAC_CMD_REG_OFFSET, cmd_reg);
 
     // Check whether we got the expected error.
-    check_and_clear_error(&kmac, kDifErrorSoftwareCommandSequence, true);
+    TRY(check_and_clear_error(&kmac, kDifErrorSoftwareCommandSequence, true));
   }
 
   return OK_STATUS();
@@ -607,7 +608,7 @@ status_t test_err_unexpected_mode_strength(void) {
     mmio_region_write32(kmac.base_addr, KMAC_CMD_REG_OFFSET, cmd_reg);
 
     // Check whether we got the expected error.
-    check_and_clear_error(&kmac, kDifErrorUnexpectedModeStrength, false);
+    TRY(check_and_clear_error(&kmac, kDifErrorUnexpectedModeStrength, false));
   }
 
   return OK_STATUS();
