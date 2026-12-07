@@ -108,6 +108,26 @@ jobs:
           name: verible-linter
           path: 'verible-verilog-lint.log'
 
+  test_filter:
+    name: Condition testing on diff
+    runs-on:
+      group: pavona-basic
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # needs PR diff
+      - name: Prepare environment
+        uses: ./.github/actions/prepare-env
+      - id: file_diff
+        name: File diff conditioning
+        run: |
+          # set defaults to running all tests if not running on PR
+          if [ "$GITHUB_EVENT_NAME" != 'pull_request' ]; then
+            files_altered="$(git ls-files)"
+          else
+            files_altered="$(git diff origin/${GITHUB_BASE_REF:-main} --name-only)"
+          fi
+
   acc_standalone_tests:
     name: Run ACC smoke Test
     needs: quick_lint
