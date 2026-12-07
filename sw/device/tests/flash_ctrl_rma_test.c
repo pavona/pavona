@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -85,8 +86,8 @@ static status_t read_info_page(dif_flash_ctrl_state_t *flash, uint32_t page_id,
 
 static status_t read_and_check_info(bool match) {
   uint32_t readback_data[2];
-  read_info_page(&flash, kFlashInfoPageIdOwnerSecret, readback_data, true);
-  read_info_page(&flash, kFlashInfoPageIdIsoPart, readback_data + 1, true);
+  TRY(read_info_page(&flash, kFlashInfoPageIdOwnerSecret, readback_data, true));
+  TRY(read_info_page(&flash, kFlashInfoPageIdIsoPart, readback_data + 1, true));
   LOG_INFO("readdata0: %x", *readback_data);
   LOG_INFO("readdata1: %x", *(readback_data + 1));
   if (match) {
@@ -121,9 +122,11 @@ bool test_main(void) {
   switch (kTestPhase) {
     case kTestPhase0:
       LOG_INFO("testphase0");
-      write_info_page(&flash, kFlashInfoPageIdOwnerSecret, kRandomData, true);
-      write_info_page(&flash, kFlashInfoPageIdIsoPart, kRandomData + 1, true);
-      read_and_check_info(true);
+      CHECK_STATUS_OK(write_info_page(&flash, kFlashInfoPageIdOwnerSecret,
+                                      kRandomData, true));
+      CHECK_STATUS_OK(write_info_page(&flash, kFlashInfoPageIdIsoPart,
+                                      kRandomData + 1, true));
+      CHECK_STATUS_OK(read_and_check_info(true));
 
       // After update info partition in flash,
       // lock secret2 partition in otp.
@@ -134,7 +137,7 @@ bool test_main(void) {
       LOG_INFO("testphase1");
       // After RMA, all contents in flash info partition are scrapped.
       // So expecting read data mismatch.
-      read_and_check_info(false);
+      CHECK_STATUS_OK(read_and_check_info(false));
       break;
     default:
       LOG_ERROR("unexpected test phase : %d", kTestPhase);

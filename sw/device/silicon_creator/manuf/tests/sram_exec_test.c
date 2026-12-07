@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -101,7 +102,7 @@ static status_t check_device_id_is_provisioned(void) {
  */
 static status_t provisioning_device_id_start(void) {
   LOG_INFO("Provisioning Device ID in OTP.");
-  check_device_id_is_unprovisioned();
+  TRY(check_device_id_is_unprovisioned());
   TRY(otp_ctrl_testutils_dai_write32(&otp, kOtpPartitionHwCfg0, kDeviceIdOffset,
                                      kTestDeviceId, kDeviceIdSizeIn32BitWords));
   return OK_STATUS();
@@ -112,7 +113,7 @@ static status_t provisioning_device_id_start(void) {
  */
 static status_t provisioning_device_id_end(void) {
   LOG_INFO("Provisioning complete.");
-  check_device_id_is_provisioned();
+  TRY(check_device_id_is_provisioned());
   return OK_STATUS();
 }
 

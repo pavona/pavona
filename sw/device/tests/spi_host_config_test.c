@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 #include <assert.h>
@@ -55,7 +56,7 @@ bool test_main(void) {
   base_addr = mmio_region_from_addr(TOP_EGRET_SPI_HOST1_BASE_ADDR);
   CHECK_DIF_OK(dif_spi_host_init(base_addr, &spi_host));
 
-  configure_pinmux(&pinmux);
+  CHECK_STATUS_OK(configure_pinmux(&pinmux));
   for (size_t i = 0; i < 4; ++i) {
     CHECK_STATUS_OK(spi_config_test(&spi_host));
   }

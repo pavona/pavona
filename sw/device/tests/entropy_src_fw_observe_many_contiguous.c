@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -151,7 +152,7 @@ status_t firmware_override_observe(
   uint32_t nr_sample_words =
       ceil_div(nr_samples * kBitsPerSample, sizeof(uint32_t));
   // Configure the entropy complex.
-  entropy_config(single_bit_mode);
+  TRY(entropy_config(single_bit_mode));
 
   LOG_INFO("==================");
   LOG_INFO("Running test in mode %u, will run test %u times", single_bit_mode,

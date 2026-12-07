@@ -121,7 +121,7 @@ TEST(Derive, MatrixDeserialize) {
   ujson_t uj = ss.UJson();
   EXPECT_TRUE(status_ok(ujson_deserialize_matrix(&uj, &m)));
   EXPECT_EQ(ujson_crc32_finish(&uj), 0xca69b105);
-  ujson_serialize_matrix(&uj, &m);
+  EXPECT_TRUE(status_ok(ujson_serialize_matrix(&uj, &m)));
   std::cout << ss.Sink() << "\n\n";
   EXPECT_EQ(memcmp(&m, &expected, sizeof(m)), 0);
 }

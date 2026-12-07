@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -158,6 +159,6 @@ status_t test_endianess(void) {
 }
 
 bool test_main(void) {
-  test_endianess();
+  CHECK_STATUS_OK(test_endianess());
   return true;
 }

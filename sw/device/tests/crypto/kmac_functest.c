@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -200,15 +201,15 @@ static status_t run_test_vector(void) {
 
   switch (current_test_vector->test_operation) {
     case kKmacTestOperationShake: {
-      run_shake(&digest);
+      TRY(run_shake(&digest));
       break;
     }
     case kKmacTestOperationCshake: {
-      run_cshake(&digest);
+      TRY(run_cshake(&digest));
       break;
     }
     case kKmacTestOperationSha3: {
-      run_sha3(&digest);
+      TRY(run_sha3(&digest));
       break;
     }
     case kKmacTestOperationKmac: {
@@ -216,7 +217,7 @@ static status_t run_test_vector(void) {
           .data = digest.data,
           .len = digest.len,
       };
-      run_kmac(tag_buf);
+      TRY(run_kmac(tag_buf));
       break;
     }
     default: {

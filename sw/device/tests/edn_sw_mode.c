@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -106,7 +107,7 @@ static void execute_test(void) {
   // to start generating and delivering entropy to AES.
   LOG_INFO("edn_generate_sw_bits start");
   edn_generate_sw_bits();
-  aes_wait_for_status(kDifAesStatusOutputValid, true, TIMEOUT);
+  CHECK_STATUS_OK(aes_wait_for_status(kDifAesStatusOutputValid, true, TIMEOUT));
 
   CHECK_STATUS_OK(aes_testutils_decrypt_ciphertext(transaction, &aes));
 }

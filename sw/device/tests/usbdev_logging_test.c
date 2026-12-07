@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -59,7 +60,8 @@ bool test_main(void) {
       usb_logging_init(NULL, 0u, kNumStreams, (1u << kNumStreams) - 1u, true));
 
   for (uint8_t s = 0u; s < kNumStreams; ++s) {
-    usb_logging_text(s, "USB - Logging via direct interface\n");
+    CHECK_STATUS_OK(
+        usb_logging_text(s, "USB - Logging via direct interface\n"));
   }
 
   for (unsigned iter = 0u; iter < kNumIters; ++iter) {

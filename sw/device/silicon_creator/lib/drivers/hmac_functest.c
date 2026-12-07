@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -14,6 +15,7 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/hexstr.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 #include "sw/device/silicon_creator/lib/drivers/hmac.h"
 #include "sw/device/silicon_creator/lib/error.h"
@@ -188,7 +190,8 @@ rom_error_t hmac_truncated_test(void) {
 
 rom_error_t hmac_bigendian_test(void) {
   uint32_t result[8];
-  hexstr_decode(&result, sizeof(result), kGettysburgDigestBigEndian);
+  CHECK_STATUS_OK(
+      hexstr_decode(&result, sizeof(result), kGettysburgDigestBigEndian));
 
   hmac_digest_t digest;
   hmac_sha256_configure(true);
@@ -209,7 +212,8 @@ rom_error_t hmac_bigendian_test(void) {
 
 rom_error_t hmac_bigendian_truncated_test(void) {
   uint32_t result[8];
-  hexstr_decode(&result, sizeof(result), kGettysburgDigestBigEndian);
+  CHECK_STATUS_OK(
+      hexstr_decode(&result, sizeof(result), kGettysburgDigestBigEndian));
 
   hmac_sha256_configure(true);
   hmac_sha256_start();
@@ -262,8 +266,8 @@ rom_error_t hmac_save_restore_test(void) {
 
   // Check that the big-endian result was correct.
   uint32_t expected_digest_be[8];
-  hexstr_decode(&expected_digest_be, sizeof(expected_digest_be),
-                kGettysburgDigestBigEndian);
+  CHECK_STATUS_OK(hexstr_decode(&expected_digest_be, sizeof(expected_digest_be),
+                                kGettysburgDigestBigEndian));
   for (int i = 0; i < ARRAYSIZE(digest_be.digest); ++i) {
     LOG_INFO("word %d = 0x%08x", i, digest_be.digest[i]);
     if (digest_be.digest[i] != expected_digest_be[i]) {

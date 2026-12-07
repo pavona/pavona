@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -398,7 +399,7 @@ status_t firmware_override_extract_insert(
   LOG_INFO("Configuring single_bit_mode=%u, bypass_conditioner=%d",
            single_bit_mode, bypass_conditioner);
 
-  entropy_config(single_bit_mode, bypass_conditioner);
+  TRY(entropy_config(single_bit_mode, bypass_conditioner));
 
   // Generate some random numbers.
   LOG_INFO("Generating random numbers...");
@@ -419,7 +420,7 @@ status_t firmware_override_extract_insert(
   if (reenable_es) {
     // Now that we know that a seed was produced we reenable the entropy_src
     // and see whether the entropy complex still works as expected.
-    reenable_entropy_src(single_bit_mode, bypass_conditioner);
+    TRY(reenable_entropy_src(single_bit_mode, bypass_conditioner));
   }
 
   // Run an AES encryption and decryption process.
@@ -494,7 +495,7 @@ bool test_main(void) {
   CHECK_DIF_OK(dif_rv_plic_init_from_dt(kDtRvPlic, &rv_plic));
 
   LOG_INFO("Configuring interrupts...");
-  configure_interrupts();
+  CHECK_STATUS_OK(configure_interrupts());
   irq_global_ctrl(true);
   irq_external_ctrl(false);
 

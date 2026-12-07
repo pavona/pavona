@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -250,7 +251,7 @@ status_t test_kmac_entropy_stress(void) {
 
   for (size_t i = 0; i < kTestConfigCount; i++) {
     LOG_INFO("Running test case %d", i);
-    test_kmac_config(&kKmacTestCases[i]);
+    TRY(test_kmac_config(&kKmacTestCases[i]));
   }
 
   LOG_INFO("DONE");
