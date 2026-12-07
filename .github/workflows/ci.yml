@@ -105,7 +105,6 @@ jobs:
 
   test_filter:
     name: Condition testing on diff
-    if: ${{ github.event_name == 'pull_request' }}
     runs-on:
       group: pavona-basic
     steps:
@@ -115,14 +114,28 @@ jobs:
       - id: file_diff
         name: File diff conditioning
         run: |
+          # set defaults to running all tests if not running on PR
+          if [ "$GITHUB_EVENT_NAME" != 'pull_request' ]; then
+            echo "files_altered=$(echo $(git ls-files))" >> "$GITHUB_OUTPUT"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           files_altered="$(git diff origin/${GITHUB_BASE_REF:-main} --name-only)"
           echo "files_altered=$(echo $files_altered)" >> "$GITHUB_OUTPUT"
+
+          non_doc_files="$(echo $files_altered | sed 's/ /\n/g' | grep -Ev '\.md')" || true
+          docs_only="${non_doc_files:-true}"
+          docs_only="${non_doc_files:+false}"
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
     outputs:
       files_altered: ${{ steps.file_diff.outputs.files_altered }}
+      docs_only: ${{ steps.file_diff.outputs.docs_only }}
 
   acc_standalone_tests:
     name: Run ACC smoke Test
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     runs-on:
       group: pavona-basic
     timeout-minutes: 60
@@ -147,7 +160,8 @@ jobs:
 
   acc_crypto_tests:
     name: Run ACC crypto tests
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     runs-on:
       group: pavona-large
     timeout-minutes: 60
@@ -168,7 +182,8 @@ jobs:
     name: Egret Verilator Tests
     runs-on:
       group: pavona-large
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
@@ -186,8 +201,8 @@ jobs:
     name: Dragonfly Verilator tests
     runs-on:
       group: pavona-large
-    needs: quick_lint
-    if: ${{ github.event_name != 'merge_group' }}
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
@@ -203,7 +218,8 @@ jobs:
 
   chip_egret_cw310:
     name: Egret for CW310
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     uses: ./.github/workflows/bitstream.yml
     secrets: inherit
     with:
@@ -224,7 +240,8 @@ jobs:
     runs-on:
       group: pavona-large
     timeout-minutes: 120
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -249,7 +266,8 @@ jobs:
     runs-on:
       group: pavona-large
     timeout-minutes: 120
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -273,7 +291,8 @@ jobs:
     name: QEMU smoketest
     runs-on:
       group: pavona-basic
-    needs: quick_lint
+    needs: [quick_lint, test_filter]
+    if: ${{ needs.test_filter.outputs.docs_only == 'false' }}
     steps:
       - uses: actions/checkout@v7
         with:
