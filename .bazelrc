@@ -167,7 +167,7 @@ common:macos --repo_env=LIBRARY_PATH=/opt/homebrew/lib
 build --incompatible_default_to_explicit_init_py
 
 # Bazel remote cache configuration.
-common --remote_cache=https://storage.googleapis.com/pavona-bazel-cache"
+common --remote_cache=https://storage.googleapis.com/pavona-bazel-cache
 build --remote_upload_local_results=false
 
 # Disable telemetry in `aspect_rules_lint`.
