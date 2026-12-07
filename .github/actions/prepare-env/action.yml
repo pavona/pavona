@@ -192,6 +192,8 @@ runs:
 
     - name: Configure ~/.bazelrc
       if: inputs.configure-bazel == 'true'
+      # Write to the `.bazelrc` in the runner's home directory, which Bazel
+      # gives priority over the repository's `.bazelrc`.
       run: |
         echo "common --remote_cache=https://storage.googleapis.com/pavona-bazel-cache" >> ~/.bazelrc
         # Keep retrying external downloads through a few minutes of HTTP 5xx errors.
@@ -206,6 +208,11 @@ runs:
 
         if ${{ github.event_name != 'pull_request' }}; then
           echo "Will upload to the cache." >&2
+          # Use the GCP credentials installed above to upload to the cache.
+          echo "common --google_default_credentials=true" >> ~/.bazelrc
+          # Override the flag in the repository's `.bazelrc` that instructs
+          # Bazel to only download from the cache.
+          echo "build --remote_upload_local_results=true" >> ~/.bazelrc
         else
           echo "Download from cache only." >&2
           echo "build --remote_upload_local_results=false" >> ~/.bazelrc
