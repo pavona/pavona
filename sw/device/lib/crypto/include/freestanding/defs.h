@@ -10,6 +10,11 @@ extern "C" {
 #endif  // __cplusplus
 
 /**
+ * Attribute for functions which return errors that must be acknowledged.
+ */
+#define OT_WARN_UNUSED_RESULT __attribute__((warn_unused_result))
+
+/**
  * OpenTitan's status_t is a single 32-bit word conveying either a result code
  * or an error code.
  * - The otcrypto has only one result code: The `Ok` value which is
@@ -25,12 +30,7 @@ typedef struct status {
    * Status value.
    */
   int32_t value;
-} status_t;
-
-/**
- * Attribute for functions which return errors that must be acknowledged.
- */
-#define OT_WARN_UNUSED_RESULT __attribute__((warn_unused_result))
+} OT_WARN_UNUSED_RESULT status_t;
 
 #ifdef __cplusplus
 }  // extern "C"
