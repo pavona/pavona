@@ -201,7 +201,7 @@ runs:
         echo "common --http_connector_retry_max_timeout=30s" >> ~/.bazelrc
         # Inject the OS version into a parameter used in the action key computation to
         # avoid collisions between different operating systems in the caches.
-        # See #14695 for more information.
+        # See lowRISC/opentitan#14695 for more information.
         OS_NAME=$(grep -Po '^NAME=\K.*' /etc/os-release | tr -d '"')
         OS_VERSION=$(grep -Po '^VERSION_ID=\K.*' /etc/os-release | tr -d '"')
         echo "build --remote_default_exec_properties=OSVersion=\"${OS_NAME}_${OS_VERSION}\"" >> ~/.bazelrc
