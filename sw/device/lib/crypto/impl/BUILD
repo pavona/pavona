@@ -329,9 +329,8 @@ cc_test(
 cc_library(
     name = "hmac",
     srcs = ["hmac.c"],
-    hdrs = [
-        "//sw/device/lib/crypto/include:hmac.h",
-    ],
+    hdrs = ["//sw/device/lib/crypto/include:hmac.h"],
+    target_compatible_with = [PAVONA_CPU],
     deps = [
         ":integrity",
         ":keyblob",
