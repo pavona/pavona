@@ -260,5 +260,6 @@ status_t i2c_testutils_wait_host_idle(const dif_i2c_t *i2c);
  * @return Return an error code if something went wrong, otherwise `kOk(halted)`
  * where `halted` is 1 if the controller was halted and 0 if fmt_fifo was empty.
  */
+OT_WARN_UNUSED_RESULT
 status_t i2c_testutils_wait_transaction_finish(const dif_i2c_t *i2c);
 #endif  // OPENTITAN_SW_DEVICE_LIB_TESTING_I2C_TESTUTILS_H_

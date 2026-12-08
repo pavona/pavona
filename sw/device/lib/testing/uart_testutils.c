@@ -46,6 +46,7 @@ static dt_uart_t get_uart_instance(uint8_t uart_idx) {
  * @param tx_pad Output parameter for TX pad.
  * @return OK_STATUS if successful, error status otherwise.
  */
+OT_WARN_UNUSED_RESULT
 static status_t get_uart_pads_for_channel(dt_uart_t uart_dt,
                                           uart_pinmux_channel_t channel,
                                           dt_pad_t *rx_pad, dt_pad_t *tx_pad) {

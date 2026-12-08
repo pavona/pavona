@@ -35,6 +35,7 @@ static ecdsa_p256_public_key_t curr_pubkey = {.x = {0}, .y = {0}};
 /**
  * Initializes all DIF handles used in this program.
  */
+OT_WARN_UNUSED_RESULT
 static status_t peripheral_handles_init(void) {
   TRY(dif_flash_ctrl_init_state(
       &flash_ctrl_state,
@@ -45,6 +46,7 @@ static status_t peripheral_handles_init(void) {
 /**
  * Configures flash info pages to store device certificates.
  */
+OT_WARN_UNUSED_RESULT
 static status_t config_and_erase_tpm_certificate_flash_pages(void) {
   flash_ctrl_cert_info_page_creator_cfg(&kFlashCtrlInfoPageOwnerReserved6);
   TRY(flash_ctrl_info_erase(&kFlashCtrlInfoPageOwnerReserved6,
@@ -55,6 +57,7 @@ static status_t config_and_erase_tpm_certificate_flash_pages(void) {
 // Temp buffer for storing generated EK certificate.
 static uint8_t cert_buffer[kTpmEkMaxTbsSizeBytes];
 
+OT_WARN_UNUSED_RESULT
 static status_t personalize_gen_tpm_ek_certificate(
     manuf_certgen_inputs_t *certgen_inputs, perso_blob_t *perso_blob,
     cert_flash_info_layout_t *cert_flash_layout) {

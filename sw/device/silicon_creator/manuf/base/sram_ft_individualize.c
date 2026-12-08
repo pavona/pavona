@@ -63,6 +63,7 @@ OTTF_DEFINE_TEST_CONFIG();
 /**
  * Initializes all DIF handles used in this SRAM program.
  */
+OT_WARN_UNUSED_RESULT
 static status_t peripheral_handles_init(void) {
   TRY(dif_flash_ctrl_init_state(
       &flash_ctrl_state,
@@ -77,6 +78,7 @@ static status_t peripheral_handles_init(void) {
 /**
  * Configure the ATE GPIO indicator pins.
  */
+OT_WARN_UNUSED_RESULT
 static status_t configure_ate_gpio_indicators(void) {
   // IOA6 / GPIO4 is for SPI console RX ready signal.
   TRY(dif_pinmux_output_select(
@@ -107,6 +109,7 @@ static status_t configure_ate_gpio_indicators(void) {
 /**
  * Patch AST config if patch exists in flash info page 0.
  */
+OT_WARN_UNUSED_RESULT
 static status_t patch_ast_config_value(void) {
   uint32_t byte_address = 0;
   TRY(flash_ctrl_testutils_info_region_setup_properties(
@@ -148,6 +151,7 @@ static status_t patch_ast_config_value(void) {
  * Note: CreatorSwCfg and OwnerSwCfg partitions are not locked yet, as not
  * all fields can be programmed until the personalization stage.
  */
+OT_WARN_UNUSED_RESULT
 static status_t provision(ujson_t *uj) {
   // Patch AST config if requested.
   TRY(patch_ast_config_value());

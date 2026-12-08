@@ -44,9 +44,13 @@ UJSON_SERDE_STRUCT(MemWriteReq, mem_write_req_t, STRUCT_MEM_WRITE_REQ);
 
 #ifndef RUST_PREPROCESSOR_EMIT
 
+OT_WARN_UNUSED_RESULT
 status_t ujcmd_mem_read32(ujson_t *uj);
+OT_WARN_UNUSED_RESULT
 status_t ujcmd_mem_read(ujson_t *uj);
+OT_WARN_UNUSED_RESULT
 status_t ujcmd_mem_write32(ujson_t *uj);
+OT_WARN_UNUSED_RESULT
 status_t ujcmd_mem_write(ujson_t *uj);
 
 #endif

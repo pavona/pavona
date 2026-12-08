@@ -21,6 +21,7 @@ status_t hexstr_encode(char *dst, size_t dst_size, const void *src,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t decode_nibble(char ch) {
   if (ch == 0) {
     // Unexpected end of string.

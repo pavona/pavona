@@ -49,6 +49,7 @@ const static char *kKeymgrStageNames[] = {
     [kDifKeymgrStateInvalid] = "Invalid",
 };
 
+OT_WARN_UNUSED_RESULT
 static status_t write_info_page(dif_flash_ctrl_state_t *flash, uint32_t page_id,
                                 const keymgr_testutils_secret_t *data,
                                 bool scramble) {
@@ -87,6 +88,7 @@ status_t keymgr_testutils_flash_init(
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t check_lock_otp_partition(void) {
   dif_otp_ctrl_t otp;
   TRY(dif_otp_ctrl_init_from_dt(kDtOtpCtrl, &otp));
@@ -106,6 +108,7 @@ static status_t check_lock_otp_partition(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t dif_init(dif_keymgr_t *keymgr, dif_kmac_t *kmac) {
   // Initialize KMAC in preparation for keymgr use.
   TRY(dif_kmac_init(mmio_region_from_addr(TOP_EGRET_KMAC_BASE_ADDR), kmac));

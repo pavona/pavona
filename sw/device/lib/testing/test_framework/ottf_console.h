@@ -83,6 +83,7 @@ void ottf_console_set_buffering(ottf_console_t *console, bool enabled,
  * @param ctrl Set the next desired flow-control state.
  * @return The new state.
  */
+OT_WARN_UNUSED_RESULT
 status_t ottf_console_flow_control(ottf_console_t *console,
                                    ottf_console_flow_control_t ctrl);
 
@@ -111,6 +112,7 @@ uint32_t ottf_console_get_flow_control_irqs(void);
  * @param len The length of the buffer.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ottf_console_putbuf(void *io, const char *buf, size_t len);
 
 /**
@@ -122,6 +124,7 @@ status_t ottf_console_putbuf(void *io, const char *buf, size_t len);
  * @param io An IO context: pointer to an `ottf_console_t`.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ottf_console_flushbuf(void *io);
 
 /**
@@ -130,6 +133,7 @@ status_t ottf_console_flushbuf(void *io);
  * @param io An IO context: pointer to an `ottf_console_t`.
  * @return The next character or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ottf_console_getc(void *io);
 
 /**

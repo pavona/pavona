@@ -40,6 +40,7 @@
  *                     portion before writing it into OTP.
  * @return OK_STATUS on success.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_hw_cfg(
     dif_flash_ctrl_state_t *flash_state, const dif_otp_ctrl_t *otp_ctrl,
     dif_flash_ctrl_region_properties_t flash_info_page_0_permissions,
@@ -51,6 +52,7 @@ status_t manuf_individualize_device_hw_cfg(
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the HW_CFG0/1 partitions are locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_hw_cfg_check(
     const dif_otp_ctrl_t *otp_ctrl);
 
@@ -74,6 +76,7 @@ status_t manuf_individualize_device_hw_cfg_check(
  * @param provisioning_data Struct with test unlock/exit tokens to provision.
  * @return OK_STATUS if the SECRET0 partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_secret0(
     const dif_lc_ctrl_t *lc_ctrl, const dif_otp_ctrl_t *otp_ctrl,
     const manuf_cp_provisioning_data_t *provisioning_data);
@@ -84,6 +87,7 @@ status_t manuf_individualize_device_secret0(
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the SECRET0 partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_secret0_check(
     const dif_otp_ctrl_t *otp_ctrl);
 

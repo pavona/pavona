@@ -166,6 +166,7 @@ enum {
  * Sets the mode, executes the ACC, waits for completion, and checks the
  * instruction count against the expected range for the phase.
  */
+OT_WARN_UNUSED_RESULT
 static status_t ed25519_sign_pure_run_phase(uint32_t mode, uint32_t min_insn,
                                             uint32_t max_insn) {
   HARDENED_TRY(acc_dmem_write(kAccEd25519ModeWords, &mode, kAccVarEd25519Mode));
@@ -178,6 +179,7 @@ static status_t ed25519_sign_pure_run_phase(uint32_t mode, uint32_t min_insn,
 /**
  * Write a message chunk to DMEM, padded to a 32-byte boundary.
  */
+OT_WARN_UNUSED_RESULT
 static status_t ed25519_sign_pure_write_chunk(const uint8_t *chunk,
                                               size_t chunk_len) {
   size_t padded_words =
@@ -296,6 +298,7 @@ status_t ed25519_sign_pure_start(const uint8_t *message, size_t message_len,
 /**
  * Common finalize logic for Ed25519 signing (both modes).
  */
+OT_WARN_UNUSED_RESULT
 static status_t ed25519_sign_finalize_inner(uint32_t session_token,
                                             uint32_t min_insn_count,
                                             uint32_t max_insn_count,

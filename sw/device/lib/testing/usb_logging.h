@@ -56,6 +56,7 @@ status_t usb_logging_init(usb_testutils_ctx_t *usbutils, uint8_t ep_first,
  * @return The result of the operation.
  */
 // Use of result not required for unreliable logging traffic.
+OT_WARN_UNUSED_RESULT
 status_t usb_logging_text(uint8_t stream, const char *text);
 
 /**
@@ -67,6 +68,7 @@ status_t usb_logging_text(uint8_t stream, const char *text);
  * @return The result of the operation.
  */
 // Use of result not required for unreliable logging traffic.
+OT_WARN_UNUSED_RESULT
 status_t usb_logging_data(uint8_t stream, const uint8_t *data, unsigned len);
 
 /**
@@ -76,6 +78,7 @@ status_t usb_logging_data(uint8_t stream, const uint8_t *data, unsigned len);
  *
  * In normal usage, log data will be periodically flushed
  */
+OT_WARN_UNUSED_RESULT
 status_t usb_logging_flush(uint8_t stream);
 
 /**

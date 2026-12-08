@@ -99,6 +99,7 @@ typedef struct personalize_extension_post_endorse {
  * endorsed. Implementing this extension enables SKU owners to add more TBS
  * certificates to the list of certificates to be endorsed by the host.
  */
+OT_WARN_UNUSED_RESULT
 status_t personalize_extension_pre_cert_endorse(
     personalize_extension_pre_endorse_t *pre_params);
 
@@ -110,6 +111,7 @@ status_t personalize_extension_pre_cert_endorse(
  * provision additional data into flash, in addition to the endorsed
  * certificates in the `perso_blob_from_host` struct.
  */
+OT_WARN_UNUSED_RESULT
 status_t personalize_extension_post_cert_endorse(
     personalize_extension_post_endorse_t *post_params);
 

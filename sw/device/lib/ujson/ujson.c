@@ -76,6 +76,7 @@ bool ujson_streq(const char *a, const char *b) {
 }
 
 // Consumes whitespace returning first non-whitepsace character found.
+OT_WARN_UNUSED_RESULT
 static status_t consume_whitespace(ujson_t *uj) {
   int ch;
   do {
@@ -84,6 +85,7 @@ static status_t consume_whitespace(ujson_t *uj) {
   return OK_STATUS(ch);
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t consume_hexdigit(ujson_t *uj) {
   int ch = TRY(ujson_getc(uj));
   if (ch >= '0' && ch <= '9') {
@@ -97,6 +99,7 @@ static status_t consume_hexdigit(ujson_t *uj) {
   }
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t consume_hex(ujson_t *uj) {
   int a = TRY(consume_hexdigit(uj));
   int b = TRY(consume_hexdigit(uj));
@@ -363,6 +366,7 @@ status_t ujson_serialize_hex(ujson_t *uj, const uint8_t *buf, size_t len) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ujson_serialize_integer64(ujson_t *uj, uint64_t value,
                                           bool neg) {
   char buf[24];
@@ -388,6 +392,7 @@ static status_t ujson_serialize_integer64(ujson_t *uj, uint64_t value,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ujson_serialize_integer32(ujson_t *uj, uint32_t value,
                                           bool neg) {
   char buf[24];

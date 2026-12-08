@@ -34,6 +34,7 @@
  * @param otp_ctrl OTP controller instance.
  * @return OK_STATUS on success.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_personalize_device_secret1(const dif_lc_ctrl_t *lc_ctrl,
                                           const dif_otp_ctrl_t *otp_ctrl);
 
@@ -43,6 +44,7 @@ status_t manuf_personalize_device_secret1(const dif_lc_ctrl_t *lc_ctrl,
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the SECRET1 partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_personalize_device_secret1_check(const dif_otp_ctrl_t *otp_ctrl);
 
 /**
@@ -71,6 +73,7 @@ status_t manuf_personalize_device_secret1_check(const dif_otp_ctrl_t *otp_ctrl);
  * @param rma_unlock_token_hash Pointer to the hashed RMA unlock token.
  * @return OK_STATUS on success.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_personalize_device_secrets(
     dif_flash_ctrl_state_t *flash_state, const dif_lc_ctrl_t *lc_ctrl,
     const dif_otp_ctrl_t *otp_ctrl,
@@ -93,6 +96,7 @@ status_t manuf_personalize_device_secrets(
  *            of the target flash info field.
  * @return OK_STATUS on success.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_personalize_flash_asymm_key_seed(
     dif_flash_ctrl_state_t *flash_state, flash_info_field_t field, size_t len);
 
@@ -104,6 +108,7 @@ status_t manuf_personalize_flash_asymm_key_seed(
  * @param otp_ctrl OTP controller instance.
  * @return OK_STATUS if the SECRET2 OTP partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_personalize_device_secrets_check(const dif_otp_ctrl_t *otp_ctrl);
 
 #endif  // OPENTITAN_SW_DEVICE_SILICON_CREATOR_MANUF_LIB_PERSONALIZE_H_

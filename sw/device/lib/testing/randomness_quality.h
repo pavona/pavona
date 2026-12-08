@@ -43,6 +43,7 @@ typedef enum randomness_quality_significance {
  * @param significance Test statistical significance setting.
  * @return OK if the test passes, a failure code otherwise.
  */
+OT_WARN_UNUSED_RESULT
 status_t randomness_quality_monobit_test(
     uint8_t *data, size_t len, randomness_quality_significance_t significance);
 

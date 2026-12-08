@@ -175,6 +175,7 @@ uint32_t alert_handler_testutils_cycle_rescaling_factor(void) {
   return kDeviceType == kDeviceSimDV ? 1 : 10;
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t alert_handler_class_info_log(
     const dif_alert_handler_t *alert_handler,
     dif_alert_handler_class_t alert_class) {
@@ -211,6 +212,7 @@ static status_t alert_handler_class_info_log(
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t alert_handler_class_log(
     const dif_alert_handler_t *alert_handler,
     dif_alert_handler_class_t alert_class) {

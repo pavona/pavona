@@ -20,6 +20,7 @@
  *
  * @param acc The ACC context object.
  */
+OT_WARN_UNUSED_RESULT
 status_t acc_testutils_rsa_load(dif_acc_t *acc);
 
 /**
@@ -40,6 +41,7 @@ status_t acc_testutils_rsa_load(dif_acc_t *acc);
  *                   length (i.e. 128 for RSA 1024). Valid range: 32..512 in
  *                   32 byte-steps (i.e. RSA 256 to RSA 4096).
  */
+OT_WARN_UNUSED_RESULT
 status_t acc_testutils_rsa_modexp_f4_start(dif_acc_t *acc,
                                            const uint8_t *modulus,
                                            const uint8_t *in,
@@ -57,6 +59,7 @@ status_t acc_testutils_rsa_modexp_f4_start(dif_acc_t *acc,
  *                   length (i.e. 128 for RSA 1024). Valid range: 32..512 in
  *                   32 byte-steps (i.e. RSA 256 to RSA 4096).
  */
+OT_WARN_UNUSED_RESULT
 status_t acc_testutils_rsa_modexp_f4_finalize(dif_acc_t *acc, uint8_t *out,
                                               size_t size_bytes);
 
@@ -78,6 +81,7 @@ status_t acc_testutils_rsa_modexp_f4_finalize(dif_acc_t *acc, uint8_t *out,
  *                   length (i.e. 128 for RSA 1024). Valid range: 32..512 in
  *                   32 byte-steps (i.e. RSA 256 to RSA 4096).
  */
+OT_WARN_UNUSED_RESULT
 status_t acc_testutils_rsa_modexp_consttime_start(
     dif_acc_t *acc, const uint8_t *modulus, const uint8_t *private_exponent,
     const uint8_t *in, size_t size_bytes);
@@ -93,6 +97,7 @@ status_t acc_testutils_rsa_modexp_consttime_start(
  *                   length (i.e. 128 for RSA 1024). Valid range: 32..512 in
  *                   32 byte-steps (i.e. RSA 256 to RSA 4096).
  */
+OT_WARN_UNUSED_RESULT
 status_t acc_testutils_rsa_modexp_consttime_finalize(dif_acc_t *acc,
                                                      uint8_t *out,
                                                      size_t size_bytes);

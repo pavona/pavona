@@ -122,6 +122,7 @@ status_t manuf_individualize_device_creator_sw_cfg_lock(
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the CREATOR_SW_CFG partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_creator_sw_cfg_check(
     const dif_otp_ctrl_t *otp_ctrl);
 
@@ -167,6 +168,7 @@ status_t manuf_individualize_device_owner_sw_cfg_lock(
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the OWNER_SW_CFG partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_owner_sw_cfg_check(
     const dif_otp_ctrl_t *otp_ctrl);
 
@@ -179,6 +181,7 @@ status_t manuf_individualize_device_owner_sw_cfg_check(
  * @return OK_STATUS if the expected partition values are successfully written
  * to the `buffer`.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_partition_expected_read(
     const dif_otp_ctrl_t *otp_ctrl, otp_partition_t partition, uint8_t *buffer);
 
@@ -201,6 +204,7 @@ status_t manuf_individualize_device_rot_creator_auth_codesign(
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the ROT_CREATOR_AUTH_CODESIGN partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_rot_creator_auth_codesign_check(
     const dif_otp_ctrl_t *otp_ctrl);
 
@@ -223,6 +227,7 @@ status_t manuf_individualize_device_rot_creator_auth_state(
  * @param otp_ctrl OTP controller interface.
  * @return OK_STATUS if the ROT_CREATOR_AUTH_STATE partition is locked.
  */
+OT_WARN_UNUSED_RESULT
 status_t manuf_individualize_device_rot_creator_auth_state_check(
     const dif_otp_ctrl_t *otp_ctrl);
 
