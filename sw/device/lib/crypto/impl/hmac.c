@@ -20,7 +20,7 @@
  * Ensure that the HMAC context is large enough for HMAC driver struct.
  */
 static_assert(
-    sizeof(otcrypto_hmac_context_t) >= sizeof(hmac_ctx_t),
+    sizeof(((otcrypto_hmac_context_t *)0)->data) >= sizeof(hmac_ctx_t),
     "`otcrypto_hmac_context_t` must be big enough to hold `hmac_ctx_t`.");
 
 /**
