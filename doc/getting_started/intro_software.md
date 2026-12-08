@@ -136,6 +136,20 @@ Commands:
   console
 ```
 
+## Remote caching
+
+Pavona hosts a public remote cache of pre-built Bazel targets for supported platforms, which is updated on each Nightly CI run.
+If you are doing a lot of development on the Pavona repository, you can speed up your local builds by fetching intermediate build results from the cache instead of building everything locally.
+
+To enable the cache, run the following command from the `pavona` repository root:
+
+```
+./util/sh/scripts/enable-remote-cache.sh
+```
+
+This will create a file in your local checkout called `.remote-cache.bazelrc`, which instructs Bazel how to access the remote cache.
+Do not modify this file.
+
 ## Execution environments
 
 The highest-level abstraction in the Pavona build system is the execution environment.
