@@ -62,6 +62,7 @@ ujson_t ujson_init(void *context, status_t (*getc)(void *),
  * @param uj A ujson IO context.
  * @return The next character or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_getc(ujson_t *uj);
 
 /**
@@ -71,6 +72,7 @@ status_t ujson_getc(ujson_t *uj);
  * @param ch The character to put back to the input buffer.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_ungetc(ujson_t *uj, char ch);
 
 /**
@@ -81,6 +83,7 @@ status_t ujson_ungetc(ujson_t *uj, char ch);
  * @param len The length of the buffer.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_putbuf(ujson_t *uj, const char *buf, size_t len);
 
 /**
@@ -94,6 +97,7 @@ status_t ujson_putbuf(ujson_t *uj, const char *buf, size_t len);
  * @param uj A ujson IO context.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_flushbuf(ujson_t *uj);
 
 /**
@@ -133,6 +137,7 @@ bool ujson_streq(const char *a, const char *b);
  * @param ch The character to consume.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_consume(ujson_t *uj, char ch);
 
 /**
@@ -146,6 +151,7 @@ status_t ujson_consume(ujson_t *uj, char ch);
  * @param ch The character to consume.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_consume_maybe(ujson_t *uj, char ch);
 
 /**
@@ -162,6 +168,7 @@ status_t ujson_consume_maybe(ujson_t *uj, char ch);
  * @param len The length of the target buffer.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_parse_qs(ujson_t *uj, char *str, size_t len);
 
 /**
@@ -173,6 +180,7 @@ status_t ujson_parse_qs(ujson_t *uj, char *str, size_t len);
  * @param[out] len Receives the number of bytes written.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_hex(ujson_t *uj, uint8_t *buf, size_t max_len,
                                size_t *len);
 
@@ -184,19 +192,29 @@ status_t ujson_deserialize_hex(ujson_t *uj, uint8_t *buf, size_t max_len,
  * @param rsz: The size of the integer (in bytes).
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_parse_integer(ujson_t *uj, void *result, size_t rsz);
 
 /**
  * The following functions parse integers of specific sizes.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_uint64_t(ujson_t *uj, uint64_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_uint32_t(ujson_t *uj, uint32_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_uint16_t(ujson_t *uj, uint16_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_uint8_t(ujson_t *uj, uint8_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_size_t(ujson_t *uj, size_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_int64_t(ujson_t *uj, int64_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_int32_t(ujson_t *uj, int32_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_int16_t(ujson_t *uj, int16_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_int8_t(ujson_t *uj, int8_t *value);
 
 /**
@@ -206,6 +224,7 @@ status_t ujson_deserialize_int8_t(ujson_t *uj, int8_t *value);
  * @param value Pointer to the value to deserialize into.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_bool(ujson_t *uj, bool *value);
 
 /**
@@ -215,6 +234,7 @@ status_t ujson_deserialize_bool(ujson_t *uj, bool *value);
  * @param value Pointer to the value to deserialize into.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_deserialize_status_t(ujson_t *uj, status_t *value);
 
 /**
@@ -224,6 +244,7 @@ status_t ujson_deserialize_status_t(ujson_t *uj, status_t *value);
  * @param buf The string to serialize.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_string(ujson_t *uj, const char *buf);
 
 /**
@@ -234,6 +255,7 @@ status_t ujson_serialize_string(ujson_t *uj, const char *buf);
  * @param len The number of bytes to serialize.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_hex(ujson_t *uj, const uint8_t *buf, size_t len);
 
 /**
@@ -243,14 +265,23 @@ status_t ujson_serialize_hex(ujson_t *uj, const uint8_t *buf, size_t len);
  * @param value A pointer to the integer to serialize.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_uint64_t(ujson_t *uj, const uint64_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_uint32_t(ujson_t *uj, const uint32_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_uint16_t(ujson_t *uj, const uint16_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_uint8_t(ujson_t *uj, const uint8_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_size_t(ujson_t *uj, const size_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_int64_t(ujson_t *uj, const int64_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_int32_t(ujson_t *uj, const int32_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_int16_t(ujson_t *uj, const int16_t *value);
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_int8_t(ujson_t *uj, const int8_t *value);
 
 /**
@@ -260,6 +291,7 @@ status_t ujson_serialize_int8_t(ujson_t *uj, const int8_t *value);
  * @param value Pointer to the value to serialize.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_bool(ujson_t *uj, const bool *value);
 
 /**
@@ -269,6 +301,7 @@ status_t ujson_serialize_bool(ujson_t *uj, const bool *value);
  * @param value Pointer to the value to serialize.
  * @return OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_serialize_status_t(ujson_t *uj, const status_t *value);
 
 #ifdef __cplusplus

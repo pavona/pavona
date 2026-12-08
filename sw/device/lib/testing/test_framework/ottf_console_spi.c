@@ -50,6 +50,7 @@ enum {
   kOttfSpiNoTxGpio = UINT32_MAX,
 };
 
+OT_WARN_UNUSED_RESULT
 static status_t spi_device_send_data(dif_spi_device_handle_t *spi_device,
                                      const uint8_t *buf, size_t len,
                                      size_t address) {
@@ -328,6 +329,7 @@ static size_t ottf_console_spi_sink(void *io, const char *buf, size_t len) {
  * 2. Characters should be retrieved from the console as soon as they become
  * available. Failure to do so may result in an SPI transaction timeout.
  */
+OT_WARN_UNUSED_RESULT
 static status_t ottf_console_spi_getc(void *io) {
   ottf_console_t *console = io;
   dif_spi_device_handle_t *spi_device = &console->data.spi.dif;

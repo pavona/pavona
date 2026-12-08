@@ -43,6 +43,7 @@ typedef struct sfdp {
 // TODO: Restructure this into something more general for dealing
 // with backend-eeprom properties that the emulator loop might
 // care about.
+OT_WARN_UNUSED_RESULT
 static status_t read_and_prepare_sfdp(dif_spi_host_t *spih,
                                       dif_spi_device_handle_t *spid) {
   alignas(uint32_t) uint8_t data[256];
@@ -104,6 +105,7 @@ static status_t read_and_prepare_sfdp(dif_spi_host_t *spih,
   return OK_STATUS((int32_t)quad_enable);
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t prepare_jedec_id(dif_spi_device_handle_t *spid) {
   dif_spi_device_flash_id_t id = {
       // TODO: configure a density that reflects the backend eeprom.

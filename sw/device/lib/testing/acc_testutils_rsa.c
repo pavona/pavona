@@ -86,6 +86,7 @@ status_t acc_testutils_rsa_modexp_consttime_start(
   return acc_testutils_execute(acc);
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t modexp_finalize(dif_acc_t *acc, uint8_t *out,
                                 size_t size_bytes) {
   if (acc == NULL || size_bytes % kAccWideWordBytes != 0) {

@@ -24,6 +24,7 @@
  * @param mode Mode to check.
  * @return OK if the mode is for ECC P-256 use, OTCRYPTO_BAD_ARGS otherwise.
  */
+OT_WARN_UNUSED_RESULT
 static status_t p256_mode_check(const otcrypto_key_mode_t mode) {
   switch (launder32(mode)) {
     case kOtcryptoKeyModeEcdsaP256:

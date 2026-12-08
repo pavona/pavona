@@ -34,6 +34,7 @@ enum {
   kPlicTarget = 0,
 };
 
+OT_WARN_UNUSED_RESULT
 static status_t ottf_console_uart_getc(void *io) {
   ottf_console_t *console = io;
   uint8_t byte;
@@ -114,6 +115,7 @@ void ottf_console_uart_flow_control_enable(ottf_console_t *console) {
 }
 
 // This version of the function is safe to call from within the ISR.
+OT_WARN_UNUSED_RESULT
 static status_t manage_flow_control(ottf_console_t *console,
                                     ottf_console_flow_control_t ctrl) {
   CHECK(console->type == kOttfConsoleUart);

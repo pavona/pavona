@@ -119,6 +119,7 @@ static status_t otp_img_write(const dif_otp_ctrl_t *otp,
  * @return OK_STATUS if the expected OTP values are successfully written to the
  * `buffer`.
  */
+OT_WARN_UNUSED_RESULT
 static status_t otp_img_expected_value_read(const dif_otp_ctrl_t *otp,
                                             otp_partition_t partition,
                                             uint32_t field_offset,
@@ -185,6 +186,7 @@ static status_t lock_otp_partition(const dif_otp_ctrl_t *otp_ctrl,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t manuf_individualize_device_ast_cfg(
     const dif_otp_ctrl_t *otp_ctrl, dif_flash_ctrl_state_t *flash_state) {
   // Clear flash info page buffer.

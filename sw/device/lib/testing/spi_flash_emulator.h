@@ -19,6 +19,7 @@
  * @param spid A SPI device handle.
  * @return A status.
  */
+OT_WARN_UNUSED_RESULT
 status_t spi_flash_emulator(dif_spi_host_t *spih,
                             dif_spi_device_handle_t *spid);
 

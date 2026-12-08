@@ -89,6 +89,7 @@ _Static_assert(kMldsaMuBytes == MLDSA_CRHBYTES,
 // `ph` is word-typed (rather than `uint8_t`) because the hash drivers write
 // the digest via word-sized MMIO reads and require a word-aligned output
 // buffer.
+OT_WARN_UNUSED_RESULT
 static otcrypto_status_t mldsa_prehash_digest(
     otcrypto_mldsa_sign_mode_t sign_mode, otcrypto_const_byte_buf_t message,
     uint32_t ph[kMldsaPreHashMaxWords], size_t *ph_len) {

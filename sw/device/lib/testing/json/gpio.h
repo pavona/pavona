@@ -43,7 +43,9 @@ UJSON_SERDE_STRUCT(GpioGet, gpio_get_t, STRUCT_GPIO_GET);
 #ifndef RUST_PREPROCESSOR_EMIT
 #include "sw/device/lib/dif/dif_gpio.h"
 
+OT_WARN_UNUSED_RESULT
 status_t gpio_set(ujson_t *uj, const dif_gpio_t *gpio);
+OT_WARN_UNUSED_RESULT
 status_t gpio_get(ujson_t *uj, const dif_gpio_t *gpio);
 #endif
 

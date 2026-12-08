@@ -23,6 +23,7 @@ extern "C" {
  * @param src_size The size of the source data.
  * @return status_t Success or error code.
  */
+OT_WARN_UNUSED_RESULT
 status_t hexstr_encode(char *dst, size_t dst_size, const void *src,
                        size_t src_size);
 
@@ -34,6 +35,7 @@ status_t hexstr_encode(char *dst, size_t dst_size, const void *src,
  * @param src The source string to decode.
  * @return status_t Success or error code.
  */
+OT_WARN_UNUSED_RESULT
 status_t hexstr_decode(void *dst, size_t dst_size, const char *src);
 
 #ifdef __cplusplus

@@ -36,6 +36,7 @@
  *
  * single HMAC block compression takes 80 cycles.
  */
+OT_WARN_UNUSED_RESULT
 static inline status_t compute_hmac_testutils_fifo_empty_usec(
     uint32_t *out_usec) {
   uint64_t result = udiv64_slow((80 + 10) * 1000000, kClockFreqCpuHz, NULL) + 1;
@@ -50,6 +51,7 @@ static inline status_t compute_hmac_testutils_fifo_empty_usec(
  * Final hash calculation takes 360 cycles, which consists of one block
  * compression and extra HMAC computation.
  */
+OT_WARN_UNUSED_RESULT
 static inline status_t compute_hmac_testutils_finish_timeout_usec(
     uint32_t *out_usec) {
   uint64_t result =

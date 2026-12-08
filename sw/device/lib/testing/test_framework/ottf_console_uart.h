@@ -63,6 +63,7 @@ bool ottf_console_uart_flow_control_isr(uint32_t *exc_info,
  *
  * See `ottf_console_flow_control`
  */
+OT_WARN_UNUSED_RESULT
 status_t ottf_console_uart_flow_control(ottf_console_t *console,
                                         ottf_console_flow_control_t ctrl);
 

@@ -213,6 +213,7 @@ OT_WEAK rom_error_t sku_creator_owner_init(boot_data_t *bootdata) {
 /**
  * Pushes the hash of the personalization firmware to the perso blob.
  */
+OT_WARN_UNUSED_RESULT
 static status_t log_self_hash(perso_blob_t *perso_blob_to_host) {
   perso_tlv_object_header_t tlv_header = 0;
   PERSO_TLV_SET_FIELD(Objh, Type, tlv_header, kPersoObjectTypePersoSha256Hash);
@@ -248,6 +249,7 @@ extern const uint32_t kCreatorSwCfgManufStateValue;
 /*
  * Check if the `identifier` field in slot_b is a ROM_EXT.
  */
+OT_WARN_UNUSED_RESULT
 static status_t check_next_slot_bootable(void) {
   TRY_CHECK(rom_ext_manifest_b_get()->identifier == CHIP_ROM_EXT_IDENTIFIER);
   return OK_STATUS();
@@ -256,6 +258,7 @@ static status_t check_next_slot_bootable(void) {
 /**
  * Initializes all DIF handles used in this program.
  */
+OT_WARN_UNUSED_RESULT
 static status_t peripheral_handles_init(void) {
   TRY(dif_flash_ctrl_init_state(
       &flash_ctrl_state,
@@ -283,6 +286,7 @@ static void sw_reset(void) {
 /**
  * Configures flash info pages to store device certificates.
  */
+OT_WARN_UNUSED_RESULT
 static status_t config_and_erase_certificate_flash_pages(void) {
   flash_ctrl_cert_info_page_creator_cfg(&kFlashCtrlInfoPageAttestationKeySeeds);
   flash_ctrl_cert_info_page_creator_cfg(&kFlashCtrlInfoPageFactoryCerts);
@@ -299,6 +303,7 @@ static status_t config_and_erase_certificate_flash_pages(void) {
 /**
  * Erase all of the owner's INFO pages so that they're in a known state.
  */
+OT_WARN_UNUSED_RESULT
 static status_t erase_owner_info_pages(owner_config_t *config) {
   const flash_ctrl_info_page_t *pages[] = {
       &kFlashCtrlInfoPageOwnerReserved0, &kFlashCtrlInfoPageOwnerReserved1,
@@ -339,6 +344,7 @@ static status_t erase_owner_info_pages(owner_config_t *config) {
  * Helper function to compute measurements of various OTP partitions that are to
  * be included in attestation certificates.
  */
+OT_WARN_UNUSED_RESULT
 static status_t measure_otp_partition(otp_partition_t partition,
                                       hmac_digest_t *measurement,
                                       bool use_expected_values) {
@@ -377,6 +383,7 @@ static status_t measure_otp_partition(otp_partition_t partition,
  * Provision OTP SECRET{1,2} partitions, keymgr flash info pages, enable flash
  * scrambling, and reboot.
  */
+OT_WARN_UNUSED_RESULT
 static status_t personalize_otp_and_flash_secrets(ujson_t *uj) {
   // Provision OTP Secret1 partition, and complete provisioning of OTP
   // CreatorSwCfg partition.
@@ -461,6 +468,7 @@ static void compute_keymgr_owner_binding(void) {
  *
  * If the caller passed a pointer, save there the certificate size.
  */
+OT_WARN_UNUSED_RESULT
 static status_t hash_certificate(const flash_ctrl_info_page_t *page,
                                  size_t offset, size_t *size) {
   memset(cert_buffer, 0, sizeof(cert_buffer));
@@ -506,6 +514,7 @@ static status_t hash_certificate(const flash_ctrl_info_page_t *page,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t hash_all_certs(void) {
   uint32_t cert_obj_size;
   hmac_sha256_init();
@@ -531,6 +540,7 @@ static status_t hash_all_certs(void) {
 /**
  * Crank the keymgr to produce the DICE attestation keys and certificates.
  */
+OT_WARN_UNUSED_RESULT
 static status_t personalize_gen_dice_certificates(ujson_t *uj) {
   /*****************************************************************************
    * Initialization.
@@ -654,6 +664,7 @@ static status_t personalize_gen_dice_certificates(ujson_t *uj) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t compute_tbs_was_hmac(perso_blob_t *perso_blob_to_host) {
   // Read out the WAS from flash.
   hmac_key_t was;
@@ -725,6 +736,7 @@ static status_t compute_tbs_was_hmac(perso_blob_t *perso_blob_to_host) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t boot_data_cfg_initialize(void) {
   // Configure the boot data OTP word.
   if (!status_ok(manuf_individualize_device_flash_info_boot_data_cfg_check(
@@ -759,6 +771,7 @@ static status_t boot_data_cfg_initialize(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t install_owner(owner_config_t *config,
                               owner_application_keyring_t *keyring) {
   // Get the boot_data; installing the owner will write it back with the
@@ -816,6 +829,7 @@ static size_t max_available(void) {
  *                  reduces the size of the buffer by the size of the copied
  *                  certificate perso LTV object.
  */
+OT_WARN_UNUSED_RESULT
 static status_t extract_next_cert(uint8_t **dest, size_t *free_room) {
   // A just in case sanity check that the next free location in the perso blob
   // data buffer is at the end of the buffer.
@@ -866,6 +880,7 @@ static status_t extract_next_cert(uint8_t **dest, size_t *free_room) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t write_cert_to_dice_page(const cert_flash_info_layout_t *layout,
                                         perso_tlv_cert_obj_t *block,
                                         uint8_t *cert_data,
@@ -887,6 +902,7 @@ static status_t write_cert_to_dice_page(const cert_flash_info_layout_t *layout,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t write_digest_to_dice_page(
     const cert_flash_info_layout_t *layout, uint32_t page_offset) {
   base_printf("Digesting %s page ...\n", layout->group_name);
@@ -897,6 +913,7 @@ static status_t write_digest_to_dice_page(
 }
 
 size_t orig_num_objects_from_host;
+OT_WARN_UNUSED_RESULT
 static status_t personalize_endorse_certificates(ujson_t *uj) {
   /*****************************************************************************
    * Certificate Export and Endorsement.
@@ -1025,6 +1042,7 @@ static status_t personalize_endorse_certificates(ujson_t *uj) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t send_final_hash(ujson_t *uj, serdes_sha256_hash_t *hash) {
   TRY(dif_gpio_write(&gpio, kGpioPinSpiConsoleTxReady, true));
   TRY(RESP_OK_PADDED_NO_CRC(ujson_serialize_with_padding_serdes_sha256_hash_t,
@@ -1038,6 +1056,7 @@ static status_t send_final_hash(ujson_t *uj, serdes_sha256_hash_t *hash) {
  * measurment calculated from the final OTP values. Ensure that the UDS
  * certificate was generated using the correct OTP values.
  */
+OT_WARN_UNUSED_RESULT
 static status_t check_otp_measurement_pre_lock(hmac_digest_t *measurement,
                                                otp_partition_t partition) {
   hmac_digest_t final_measurement;
@@ -1054,6 +1073,7 @@ static status_t check_otp_measurement_pre_lock(hmac_digest_t *measurement,
  * digest stored in the OTP. Ensure that the UDS certificate was generated using
  * the correct OTP values.
  */
+OT_WARN_UNUSED_RESULT
 static status_t check_otp_measurement_post_lock(hmac_digest_t *measurement,
                                                 uint32_t offset) {
   uint64_t expected_digest = otp_read64(offset);
@@ -1064,6 +1084,7 @@ static status_t check_otp_measurement_post_lock(hmac_digest_t *measurement,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t finalize_otp_partitions(void) {
   TRY(check_next_slot_bootable());
 
@@ -1096,6 +1117,7 @@ static status_t finalize_otp_partitions(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t configure_ate_gpio_indicators(void) {
   // IOA6 / GPIO4 is for SPI console RX ready signal.
   TRY(dif_pinmux_output_select(
@@ -1122,6 +1144,7 @@ static status_t configure_ate_gpio_indicators(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t provision(ujson_t *uj) {
   // Provision OTP, flash secrets, certs, and install the first owner.
   TRY(lc_ctrl_testutils_operational_state_check(&lc_ctrl));

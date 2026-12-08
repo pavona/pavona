@@ -207,6 +207,7 @@ status_t spi_flash_testutils_erase_sector(dif_spi_host_t *spih,
  * @param addr_is_4b True if `address` is 4 bytes long, else 3 bytes.
  * @return status_t containing either OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t spi_flash_testutils_erase_block32k(dif_spi_host_t *spih,
                                             uint32_t address, bool addr_is_4b);
 
@@ -222,6 +223,7 @@ status_t spi_flash_testutils_erase_block32k(dif_spi_host_t *spih,
  * @param addr_is_4b True if `address` is 4 bytes long, else 3 bytes.
  * @return status_t containing either OK or an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t spi_flash_testutils_erase_block64k(dif_spi_host_t *spih,
                                             uint32_t address, bool addr_is_4b);
 /**

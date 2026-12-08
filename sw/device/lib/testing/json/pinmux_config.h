@@ -60,6 +60,7 @@ UJSON_SERDE_STRUCT(PinmuxConfig, pinmux_config_t,
  *
  * This function is specific to top_egret and top_scafi_deprecated.
  */
+OT_WARN_UNUSED_RESULT
 status_t pinmux_config(ujson_t *uj, dif_pinmux_t *pinmux);
 #endif  // RUST_PREPROCESSOR_EMIT
 #ifdef __cplusplus

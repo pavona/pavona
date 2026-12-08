@@ -291,6 +291,7 @@ static usb_testutils_ctstate_t setup_req(usb_testutils_controlep_ctx_t *ctctx,
   return kUsbTestutilsCtError;
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ctrl_tx_done(void *ctctx_v, usb_testutils_xfr_result_t result) {
   usb_testutils_controlep_ctx_t *ctctx =
       (usb_testutils_controlep_ctx_t *)ctctx_v;
@@ -333,6 +334,7 @@ static status_t ctrl_tx_done(void *ctctx_v, usb_testutils_xfr_result_t result) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ctrl_rx(void *ctctx_v, dif_usbdev_rx_packet_info_t packet_info,
                         dif_usbdev_buffer_t buffer) {
   usb_testutils_controlep_ctx_t *ctctx =
@@ -408,6 +410,7 @@ static status_t ctrl_rx(void *ctctx_v, dif_usbdev_rx_packet_info_t packet_info,
 }
 
 // Callback for the USB link reset
+OT_WARN_UNUSED_RESULT
 static status_t ctrl_reset(void *ctctx_v) {
   usb_testutils_controlep_ctx_t *ctctx =
       (usb_testutils_controlep_ctx_t *)ctctx_v;

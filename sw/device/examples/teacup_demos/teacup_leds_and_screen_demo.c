@@ -101,6 +101,7 @@ const screen_bitmap_t *kScreenBitmaps[kScreenBitmapsInCycle] = {
     &kOtLogoBitmap,
 };
 
+OT_WARN_UNUSED_RESULT
 static status_t peripheral_init(void) {
   // Initialize DIFs.
   TRY(dif_i2c_init(mmio_region_from_addr(TOP_EGRET_I2C0_BASE_ADDR), &i2c));
@@ -146,6 +147,7 @@ static status_t peripheral_init(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t configure_led_i2c_controller(void) {
   TRY(dif_i2c_host_set_enabled(&i2c, kDifToggleEnabled));
   TRY(i2c_testutils_set_speed(&i2c, kDifI2cSpeedFastPlus,
@@ -154,6 +156,7 @@ static status_t configure_led_i2c_controller(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t configure_screen_spi_controller(void) {
   dif_spi_host_config_t config = {
       .spi_clock = 10000000,
@@ -178,6 +181,7 @@ static status_t configure_screen_spi_controller(void) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t setup_screen(void) {
   TRY(screen_toggle_power(&screen, /*on=*/true));
   TRY(screen_toggle_pixel_mode(&screen, kScreenPixelModeNormal));

@@ -28,6 +28,7 @@ extern "C" {
  *         to the function and may belong to a different space, and any other
  *         status represents an error.
  */
+OT_WARN_UNUSED_RESULT
 status_t ujson_ottf_dispatch(ujson_t *uj, test_command_t command);
 
 #ifdef __cplusplus

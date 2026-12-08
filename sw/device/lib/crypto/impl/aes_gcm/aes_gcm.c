@@ -468,6 +468,7 @@ status_t aes_gcm_update_encrypted_data(aes_gcm_context_t *ctx, size_t input_len,
  * @param[out] output_len Number of bytes written to `output`.
  * @param[out] output Buffer for output data.
  */
+OT_WARN_UNUSED_RESULT
 static status_t aes_gcm_final(aes_gcm_context_t *ctx, size_t tag_len,
                               uint32_t *tag, size_t *output_len,
                               uint8_t *output) {

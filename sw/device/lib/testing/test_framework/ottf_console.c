@@ -21,6 +21,7 @@ static volatile uint32_t flow_control_irqs;
 
 ottf_console_t *ottf_console_get(void) { return &main_console; }
 
+OT_WARN_UNUSED_RESULT
 static status_t ottf_console_null_getc(void *io) {
   OT_DISCARD(io);
   return UNAVAILABLE();
@@ -129,6 +130,7 @@ status_t ottf_console_flush(ottf_console_t *console) {
   return OK_STATUS(0);
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ottf_console_write_unbuffered(ottf_console_t *console,
                                               const char *buf, size_t len) {
   size_t written_len = console->sink(console, buf, len);
@@ -139,6 +141,7 @@ static status_t ottf_console_write_unbuffered(ottf_console_t *console,
   }
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ottf_console_write_buffered(ottf_console_t *console,
                                             const char *buf, size_t len) {
   if (len > console->buf_size) {
@@ -159,6 +162,7 @@ static status_t ottf_console_write_buffered(ottf_console_t *console,
   }
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ottf_console_write(ottf_console_t *console, const char *buf,
                                    size_t len) {
   if (console->buffered) {

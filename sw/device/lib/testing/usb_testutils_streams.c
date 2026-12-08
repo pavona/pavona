@@ -379,6 +379,7 @@ static void buffer_check(usb_testutils_streams_ctx_t *ctx, usbdev_stream_t *s,
 }
 
 // Callback for successful buffer transmission
+OT_WARN_UNUSED_RESULT
 static status_t strm_tx_done(void *cb_v, usb_testutils_xfr_result_t result) {
   // Pointer to callback context.
   usbdev_stream_cb_ctx_t *cb = (usbdev_stream_cb_ctx_t *)cb_v;
@@ -424,6 +425,7 @@ static status_t strm_tx_done(void *cb_v, usb_testutils_xfr_result_t result) {
 }
 
 // Callback for buffer reception
+OT_WARN_UNUSED_RESULT
 static status_t strm_rx(void *cb_v, dif_usbdev_rx_packet_info_t packet_info,
                         dif_usbdev_buffer_t buf) {
   // Pointer to callback context.

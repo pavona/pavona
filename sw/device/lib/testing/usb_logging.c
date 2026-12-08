@@ -198,6 +198,7 @@ static inline void buffer_release(usb_logging_ctx_t *ctx,
   ctx->free = buf;
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t buffer_send(usb_logging_ctx_t *ctx, usb_logging_stream_t *s) {
   TRY_CHECK(ctx && s && s->send_buf);
 
@@ -215,6 +216,7 @@ static status_t buffer_send(usb_logging_ctx_t *ctx, usb_logging_stream_t *s) {
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t buffer_completed(usb_logging_ctx_t *ctx,
                                  usb_logging_stream_t *s) {
   TRY_CHECK(s->wr_buf);
@@ -249,6 +251,7 @@ static inline bool stream_close(usb_logging_ctx_t *ctx,
 
 // A buffer of logging data has been received by the host; we may try to
 // send another buffer if one is available.
+OT_WARN_UNUSED_RESULT
 static status_t tx_done(void *s_v, usb_testutils_xfr_result_t result) {
   usb_logging_stream_t *s = (usb_logging_stream_t *)s_v;
   usb_logging_ctx_t *ctx = s->ctx;
@@ -270,6 +273,7 @@ static status_t tx_done(void *s_v, usb_testutils_xfr_result_t result) {
 
 // Callback function from the usb_testutils layer; presently this is called
 // every 16ms, provided that usb_testutils_poll is being called often.
+OT_WARN_UNUSED_RESULT
 static status_t tx_flush(void *s_v) {
   usb_logging_stream_t *s = (usb_logging_stream_t *)s_v;
   usb_logging_ctx_t *ctx = s->ctx;
@@ -291,6 +295,7 @@ static status_t tx_flush(void *s_v) {
 }
 
 // Internal function for all USB logging.
+OT_WARN_UNUSED_RESULT
 static status_t usb_logging_send(usb_logging_ctx_t *ctx,
                                  usb_logging_stream_t *s, const uint8_t *data,
                                  size_t len) {

@@ -33,6 +33,7 @@ dif_pinmux_t pinmux;
 dif_uart_t uart0;
 #endif
 
+OT_WARN_UNUSED_RESULT
 static status_t setup_uart(bool enable) {
   if (enable) {
     TRY(dif_pinmux_init(mmio_region_from_addr(TOP_EGRET_PINMUX_AON_BASE_ADDR),

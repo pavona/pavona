@@ -59,6 +59,7 @@ static dt_i2c_t get_i2c_instance(uint8_t i2c_idx) {
  * @param scl_pad Output parameter for SCL pad.
  * @return OK_STATUS if successful, error status otherwise.
  */
+OT_WARN_UNUSED_RESULT
 static status_t get_i2c_pads_for_platform(dt_i2c_t i2c_dt,
                                           i2c_pinmux_platform_id_t platform,
                                           dt_pad_t *sda_pad,

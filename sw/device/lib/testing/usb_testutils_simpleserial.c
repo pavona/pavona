@@ -13,6 +13,7 @@
 
 #define MAX_GATHER 16
 
+OT_WARN_UNUSED_RESULT
 static status_t ss_rx(void *ssctx_v, dif_usbdev_rx_packet_info_t packet_info,
                       dif_usbdev_buffer_t buffer) {
   usb_testutils_ss_ctx_t *ssctx = (usb_testutils_ss_ctx_t *)ssctx_v;
@@ -28,6 +29,7 @@ static status_t ss_rx(void *ssctx_v, dif_usbdev_rx_packet_info_t packet_info,
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t ss_tx_done(void *ssctx_v, usb_testutils_xfr_result_t result) {
   usb_testutils_ss_ctx_t *ssctx = (usb_testutils_ss_ctx_t *)ssctx_v;
 
@@ -37,6 +39,7 @@ static status_t ss_tx_done(void *ssctx_v, usb_testutils_xfr_result_t result) {
 
 // Called periodically by the main loop to ensure characters don't
 // stick around too long
+OT_WARN_UNUSED_RESULT
 static status_t ss_flush(void *ssctx_v) {
   usb_testutils_ss_ctx_t *ssctx = (usb_testutils_ss_ctx_t *)ssctx_v;
   usb_testutils_ctx_t *ctx = ssctx->ctx;

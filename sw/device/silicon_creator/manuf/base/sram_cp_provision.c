@@ -57,6 +57,7 @@ static uint32_t ast_cfg_data[kFlashInfoAstCalibrationDataSizeIn32BitWords];
 /**
  * Initializes all DIF handles used in this SRAM program.
  */
+OT_WARN_UNUSED_RESULT
 static status_t peripheral_handles_init(void) {
   TRY(dif_flash_ctrl_init_state(
       &flash_ctrl_state,
@@ -73,6 +74,7 @@ static status_t peripheral_handles_init(void) {
 /**
  * Configure the ATE GPIO indicator pins.
  */
+OT_WARN_UNUSED_RESULT
 static status_t configure_ate_gpio_indicators(void) {
   // IOA6 / GPIO4 is for SPI console RX ready signal.
   TRY(dif_pinmux_output_select(
@@ -106,6 +108,7 @@ static void manually_init_ast(uint32_t *data) {
   }
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t flash_info_page_0_read_and_validate(
     manuf_cp_provisioning_data_out_t *console_out) {
   TRY(flash_ctrl_testutils_info_region_setup_properties(
@@ -177,6 +180,7 @@ static status_t flash_info_page_0_read_and_validate(
   return OK_STATUS();
 }
 
+OT_WARN_UNUSED_RESULT
 static status_t wafer_auth_secret_flash_info_page_write(
     manuf_cp_provisioning_data_t *console_in) {
   TRY(flash_ctrl_testutils_info_region_setup_properties(
@@ -195,6 +199,7 @@ static status_t wafer_auth_secret_flash_info_page_write(
 /**
  * Provision flash info pages 0 and 3, and OTP Secret0 partition.
  */
+OT_WARN_UNUSED_RESULT
 static status_t provision(ujson_t *uj,
                           manuf_cp_provisioning_data_out_t *console_out) {
   // Wait for input console data.

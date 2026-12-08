@@ -108,6 +108,7 @@ status_t spi_device_testutils_configure_passthrough(
  * @param dual_mode Desired read pipeline mode for the dual read command.
  * @param quad_mode Desired read pipeline mode for the quad read command.
  */
+OT_WARN_UNUSED_RESULT
 status_t spi_device_testutils_configure_read_pipeline(
     dif_spi_device_handle_t *spi_device,
     dif_spi_device_read_pipeline_mode_t dual_mode,
