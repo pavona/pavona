@@ -276,6 +276,18 @@ static rom_error_t rom_init(void) {
 }
 
 /**
+ * ROM states run callbacks.
+ */
+static OT_WARN_UNUSED_RESULT rom_error_t rom_state_init(void *arg,
+                                                        uint32_t *next_state);
+static OT_WARN_UNUSED_RESULT rom_error_t
+rom_state_bootstrap_check(void *arg, uint32_t *next_state);
+static OT_WARN_UNUSED_RESULT rom_error_t
+rom_state_bootstrap(void *arg, uint32_t *next_state);
+static OT_WARN_UNUSED_RESULT rom_error_t rom_state_boot(void *arg,
+                                                        uint32_t *next_state);
+
+/**
  * Table of ROM states.
  *
  * Encoding generated with:
