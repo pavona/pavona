@@ -16,13 +16,6 @@
 #include "hw/top/pinmux_regs.h"    // Generated
 
 /**
- * Base address of the pinmux registers.
- */
-static inline uint32_t pinmux_reg_base(void) {
-  return dt_pinmux_reg_block(kDtPinmuxAon, kDtPinmuxRegBlockCore);
-}
-
-/**
  * A peripheral input and MIO pad to link it to.
  */
 typedef struct pinmux_input {
@@ -39,18 +32,5 @@ typedef struct pinmux_output {
   dt_pinmux_outsel_t outsel;
   dt_pinmux_muxed_pad_t pad;
 } pinmux_output_t;
-
-/**
- * Enables pull-down for the specified pad.
- *
- * @param pad A MIO pad.
- */
-static void enable_pull_down(dt_pinmux_muxed_pad_t pad) {
-  uint32_t reg =
-      bitfield_bit32_write(0, PINMUX_MIO_PAD_ATTR_0_PULL_EN_0_BIT, true);
-  abs_mmio_write32(pinmux_reg_base() + PINMUX_MIO_PAD_ATTR_0_REG_OFFSET +
-                       pad * sizeof(uint32_t),
-                   reg);
-}
 
 void pinmux_init(void) {}

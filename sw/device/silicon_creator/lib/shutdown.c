@@ -462,7 +462,6 @@ SHUTDOWN_FUNC(NO_MODIFIERS, shutdown_keymgr_kill(void)) { sc_keymgr_disable(); }
 SHUTDOWN_FUNC(noreturn, shutdown_hang(void)) {
   const uint32_t sram_ctrl_base =
       dt_sram_ctrl_primary_reg_block(kDtSramCtrlMain);
-  const uint32_t rstmgr_base = dt_rstmgr_primary_reg_block(kDtRstmgrAon);
 
   // Disable SRAM execution and lock the register.
   // Note: In addition to this register, which is disabled by default at reset,
@@ -474,6 +473,7 @@ SHUTDOWN_FUNC(noreturn, shutdown_hang(void)) {
 
   // Switch to assembly as RAM (incl. stack) is about to get scrambled.
 #ifdef OT_PLATFORM_RV32
+  const uint32_t rstmgr_base = dt_rstmgr_primary_reg_block(kDtRstmgrAon);
   asm volatile(
       ".L_shutdown_hang_asm_start:"
       // Request a new scrambling key.
