@@ -505,6 +505,7 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t devid,
   }
 }
 
+#if defined(OPENTITAN_IS_EGRET)
 /**
  * Resets the chip.
  */
@@ -513,6 +514,7 @@ static void chip_sw_reset(void) {
   busy_spin_micros(100);
   CHECK(false, "Should have reset before this line");
 }
+#endif
 
 bool test_main(void) {
   init_test_components();
