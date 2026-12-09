@@ -1,4 +1,5 @@
 # Copyright lowRISC contributors (OpenTitan project).
+# Copyright zeroRISC Inc.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
@@ -156,6 +157,9 @@ otp_json(
             items = {
                 # Enable code execution from SRAM.
                 "EN_SRAM_IFETCH": True,
+                # Cryptolib and chip-level tests require access to the CSRNG
+                # software interfaces.
+                "EN_CSRNG_SW_APP_READ": True,
             },
             lock = True,
         ),
