@@ -77,7 +77,8 @@ runs:
     - name: Install system dependencies
       run: |
         if command -v apt > /dev/null; then
-          sudo apt update --fix-missing
+          source ci/scripts/utils.sh
+          retry 5 2 2 sudo apt update --fix-missing
           grep '^[^#]' apt-requirements.txt | xargs sudo apt install -y
         else
           # Install Extra Packages for Enterprise Linux first
