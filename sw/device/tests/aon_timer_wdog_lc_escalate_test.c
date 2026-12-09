@@ -168,8 +168,8 @@ static void compute_delays(uint32_t *escalation_0_cycles, uint32_t *bark_cycles,
   dt_clock_t dt_aon_clk =
       dt_aon_timer_clock(kDtAonTimerAon, kDtAonTimerClockAon);
   // bark_us set to 1.5 phase_0_micros.
-  uint64_t bark_us = (uint64_t)(phase_0_micros) +
-      (uint64_t)(phase_0_micros >> 1));
+  uint64_t bark_us =
+      (uint64_t)(phase_0_micros) + (uint64_t)(phase_0_micros >> 1);
   CHECK_STATUS_OK(
       api_testutils_get_cycles_32_from_us(dt_aon_clk, bark_us, bark_cycles));
   LOG_INFO("phase_0_micros %d, bark_us %d (0x%0x%0x), bark_cycles %d",
