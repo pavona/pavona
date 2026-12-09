@@ -183,6 +183,9 @@ def _clang_tidy_run_action(ctx, cc_toolchain, cc_compile_ctx, generated_file, co
 
     args.add("--use-color")
 
+    # Do not print diagnostics
+    args.add("--quiet")
+
     for arg in command_line:
         if arg in [src.path, "-fno-canonical-system-headers"]:
             continue
