@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -25,6 +26,13 @@ static const uint32_t kStatusRegMask = kDifSramCtrlStatusBusIntegErr |
 static const uint32_t kRandomData[kSramCtrlTestDataSizeWords] = {
     0x6b4abfae, 0x63bdb6e7, 0x87f99b1a};
 
+/// Byte `index` of `kRandomData` in memory order (little-endian).
+static uint8_t random_data_byte(uint32_t index) {
+  uint32_t word_index = index / sizeof(uint32_t);
+  uint32_t byte_index = index % sizeof(uint32_t);
+  return (uint8_t)(kRandomData[word_index] >> (8 * byte_index));
+}
+
 // Buffer to allow the compiler to allocate a safe area in Main SRAM where
 // we can do the write/read test without the risk of clobbering data
 // used by the program.
@@ -39,7 +47,7 @@ static void read_subwords_check(mmio_region_t region) {
 
   // Check byte reads.
   for (uint32_t i = 0; i < kSramCtrlTestDataSizeBytes; ++i) {
-    uint8_t expected = ((volatile uint8_t *)kRandomData)[i];
+    uint8_t expected = random_data_byte(i);
     uint8_t got = ((volatile uint8_t *)region.base)[i];
     CHECK(expected == got,
           "byte %d read back incorrectly: expected %02x, got %02x", i, expected,
@@ -87,7 +95,7 @@ static void clear_sram_region(mmio_region_t region) {
 static void check_sram_contents(mmio_region_t region, uint32_t offset,
                                 uint32_t len) {
   for (uint32_t i = 0; i < len; ++i) {
-    uint8_t expected = ((uint8_t *)kRandomData)[offset + i];
+    uint8_t expected = random_data_byte(offset + i);
     uint8_t got = mmio_region_read8(region, (ptrdiff_t)(offset + i));
     CHECK(expected == got, "byte %d did not match: expected %02x, got %02x",
           offset + i, expected, got);
@@ -100,7 +108,7 @@ static void write_subwords_check(mmio_region_t region) {
   // Check byte writes.
   for (uint32_t i = 0; i < kSramCtrlTestDataSizeBytes; ++i) {
     clear_sram_region(region);
-    ((volatile uint8_t *)region.base)[i] = ((uint8_t *)kRandomData)[i];
+    ((volatile uint8_t *)region.base)[i] = random_data_byte(i);
     check_sram_contents(region, i, 1);
   }
 
