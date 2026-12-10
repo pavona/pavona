@@ -4,5 +4,7 @@
 
 #include "sw/device/tests/crypto/otcrypto_interface.h"
 
+void bare_metal_main(void);
+
 // Simple main function so the linker doesn't discard the inerface struct.
 void bare_metal_main(void) { (void)otcrypto; }

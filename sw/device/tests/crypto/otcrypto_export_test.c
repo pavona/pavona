@@ -73,6 +73,8 @@ static int32_t hash_test(void) {
 
 OTTF_DEFINE_TEST_CONFIG();
 
+bool test_main(void);
+
 bool test_main(void) {
   int result = hash_test();
   return result == 0;
