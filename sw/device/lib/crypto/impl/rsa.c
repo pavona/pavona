@@ -1402,7 +1402,7 @@ otcrypto_status_t otcrypto_rsa_decrypt_async_finalize(
     const otcrypto_hash_mode_t hash_mode, otcrypto_const_byte_buf_t label,
     otcrypto_session_token_t session_token, otcrypto_byte_buf_t plaintext,
     size_t *plaintext_bytelen) {
-  if (plaintext.data == NULL || label.data == NULL ||
+  if (plaintext.data == NULL || (label.data == NULL && label.len != 0) ||
       plaintext_bytelen == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
