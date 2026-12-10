@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -22,6 +23,17 @@
 #ifdef __cplusplus
 #error "This file is C-only; it is not a polyglot header!"
 #endif
+
+/**
+ * Fails the test. For static analysis, also states that this does not return.
+ */
+#define CHECK_FAIL_()                   \
+  do {                                  \
+    test_status_set(kTestStatusFailed); \
+    if (OT_BUILD_FOR_STATIC_ANALYZER) { \
+      __builtin_unreachable();          \
+    }                                   \
+  } while (false)
 
 /**
  * Checks that the given condition is true. If the condition is false, this
@@ -69,7 +81,7 @@
          "FAIL" and aborts. In the future,                  \
          we will try to condition on whether                \
          or not this is a test.*/                           \
-      test_status_set(kTestStatusFailed);                   \
+      CHECK_FAIL_();                                        \
     }                                                       \
   } while (false)
 
@@ -162,7 +174,7 @@
       /* Currently, this macro will call into the test failure code, \
       which logs "FAIL" and aborts. In the future, we will try to    \
       condition on whether or not this is a test.*/                  \
-      test_status_set(kTestStatusFailed);                            \
+      CHECK_FAIL_();                                                 \
     }                                                                \
   } while (false)
 
@@ -197,7 +209,7 @@
       /* Currently, this macro will call into the test failure code, which  \
          logs "FAIL" and aborts. In the future, we will try to condition on \
          whether or not this is a test.*/                                   \
-      test_status_set(kTestStatusFailed);                                   \
+      CHECK_FAIL_();                                                        \
     }                                                                       \
   } while (false)
 
@@ -248,7 +260,7 @@
          "FAIL" and aborts. In the future,                           \
          we will try to condition on whether                         \
          or not this is a test.*/                                    \
-      test_status_set(kTestStatusFailed);                            \
+      CHECK_FAIL_();                                                 \
     }                                                                \
   } while (false)
 
@@ -294,7 +306,7 @@
       } else {                                       \
         LOG_ERROR("CHECK-STATUS-fail: %r", status_); \
       }                                              \
-      test_status_set(kTestStatusFailed);            \
+      CHECK_FAIL_();                                 \
     }                                                \
     status_.value;                                   \
   })
@@ -315,7 +327,7 @@
       } else {                                       \
         LOG_ERROR("CHECK-STATUS-fail: %r", status_); \
       }                                              \
-      test_status_set(kTestStatusFailed);            \
+      CHECK_FAIL_();                                 \
     }                                                \
   } while (false)
 
@@ -335,7 +347,7 @@
       } else {                                       \
         LOG_ERROR("CHECK-STATUS-fail: %r", status_); \
       }                                              \
-      test_status_set(kTestStatusFailed);            \
+      CHECK_FAIL_();                                 \
     }                                                \
   } while (false)
 
