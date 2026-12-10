@@ -62,7 +62,7 @@ static const otcrypto_key_config_t kEcdhSharedKeyConfig = {
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
-status_t key_exchange_test(void) {
+static status_t key_exchange_test(void) {
   // Allocate space for two sideloaded private keys.
   uint32_t keyblobA[(sizeof(kPrivateKeyASalt) + sizeof(kPrivateKeyAVersion)) /
                     sizeof(uint32_t)];

@@ -46,7 +46,7 @@ static const uint32_t kPrivateKeySalt[7] = {0xdeadbeef, 0xdeadbeef, 0xdeadbeef,
 
 static const uint32_t kPrivateKeyVersion = 0x0;
 
-status_t sign_then_verify_test(void) {
+static status_t sign_then_verify_test(void) {
   // Allocate space for a hardware-backed key.
   uint32_t keyblob[(sizeof(kPrivateKeySalt) + sizeof(kPrivateKeyVersion)) /
                    sizeof(uint32_t)];

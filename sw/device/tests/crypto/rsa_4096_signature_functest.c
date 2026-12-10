@@ -348,7 +348,7 @@ static status_t run_rsa_4096_verify(const uint8_t *msg, size_t msg_len,
   return OK_STATUS();
 }
 
-status_t pkcs1v15_sign_test(void) {
+static status_t pkcs1v15_sign_test(void) {
   // Generate a signature using PKCS#1 v1.5 padding and SHA-512 as the hash
   // function.
   uint32_t sig[kRsa4096NumWords];
@@ -361,7 +361,7 @@ status_t pkcs1v15_sign_test(void) {
   return OK_STATUS();
 }
 
-status_t pkcs1v15_verify_valid_test(void) {
+static status_t pkcs1v15_verify_valid_test(void) {
   // Try to verify a valid signature.
   hardened_bool_t verification_result;
   TRY(run_rsa_4096_verify(kTestMessage, kTestMessageLen,
@@ -373,7 +373,7 @@ status_t pkcs1v15_verify_valid_test(void) {
   return OK_STATUS();
 }
 
-status_t pkcs1v15_verify_invalid_test(void) {
+static status_t pkcs1v15_verify_invalid_test(void) {
   // Try to verify an invalid signature (wrong padding mode).
   hardened_bool_t verification_result;
   TRY(run_rsa_4096_verify(kTestMessage, kTestMessageLen, kValidSignaturePss,
@@ -384,7 +384,7 @@ status_t pkcs1v15_verify_invalid_test(void) {
   return OK_STATUS();
 }
 
-status_t pss_sign_test(void) {
+static status_t pss_sign_test(void) {
   // PSS signatures are not deterministic, so we need to sign-then-verify.
   uint32_t sig[kRsa4096NumWords];
   TRY(run_rsa_4096_sign(kTestMessage, kTestMessageLen, kOtcryptoRsaPaddingPss,
@@ -400,7 +400,7 @@ status_t pss_sign_test(void) {
   return OK_STATUS();
 }
 
-status_t pss_verify_valid_test(void) {
+static status_t pss_verify_valid_test(void) {
   // Try to verify a valid signature.
   hardened_bool_t verification_result;
   TRY(run_rsa_4096_verify(kTestMessage, kTestMessageLen, kValidSignaturePss,
@@ -411,7 +411,7 @@ status_t pss_verify_valid_test(void) {
   return OK_STATUS();
 }
 
-status_t pss_verify_invalid_test(void) {
+static status_t pss_verify_invalid_test(void) {
   // Try to verify an invalid signature (wrong padding mode).
   hardened_bool_t verification_result;
   TRY(run_rsa_4096_verify(kTestMessage, kTestMessageLen,

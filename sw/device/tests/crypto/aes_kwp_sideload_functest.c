@@ -124,7 +124,7 @@ static status_t wrap_unwrap_random_test(void) {
  *
  * Run this before any tests.
  */
-status_t test_setup(void) {
+static status_t test_setup(void) {
   // Initialize the key manager and advance to OwnerRootKey state.  Note: the
   // keymgr testutils set this up using software entropy, so there is no need
   // to initialize the entropy complex first. However, this is of course not

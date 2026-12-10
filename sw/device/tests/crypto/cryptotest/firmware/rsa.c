@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-#include "sw/device/lib/crypto/include/rsa.h"
+#include "sw/device/tests/crypto/cryptotest/firmware/rsa.h"
 
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
@@ -15,6 +15,7 @@
 #include "sw/device/lib/crypto/impl/sha2/sha256.h"
 #include "sw/device/lib/crypto/impl/sha2/sha512.h"
 #include "sw/device/lib/crypto/include/datatypes.h"
+#include "sw/device/lib/crypto/include/rsa.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
@@ -48,7 +49,8 @@ uint32_t RANDOM_MASK[128] = {
     0x6B5B171F, 0x2748C3A5,
 };
 
-status_t handle_rsa_sign(ujson_t *uj, otcrypto_rsa_padding_t padding_mode) {
+static status_t handle_rsa_sign(ujson_t *uj,
+                                otcrypto_rsa_padding_t padding_mode) {
   cryptotest_rsa_security_level_t uj_security_level;
   cryptotest_rsa_hash_alg_t uj_hash_alg;
   cryptotest_rsa_message_digest_t uj_message;
@@ -233,7 +235,8 @@ status_t handle_rsa_sign(ujson_t *uj, otcrypto_rsa_padding_t padding_mode) {
   return OK_STATUS(0);
 }
 
-status_t handle_rsa_verify(ujson_t *uj, otcrypto_rsa_padding_t padding_mode) {
+static status_t handle_rsa_verify(ujson_t *uj,
+                                  otcrypto_rsa_padding_t padding_mode) {
   cryptotest_rsa_security_level_t uj_security_level;
   cryptotest_rsa_hash_alg_t uj_hash_alg;
   cryptotest_rsa_message_digest_t uj_message;

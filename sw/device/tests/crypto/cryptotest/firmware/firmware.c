@@ -70,7 +70,7 @@ OTTF_DEFINE_TEST_CONFIG(.console.type = kOttfConsoleSpiDevice,
                         .console.base_addr = TOP_EGRET_SPI_DEVICE_BASE_ADDR,
                         .console.test_may_clobber = false, );
 
-status_t process_cmd(ujson_t *uj) {
+static status_t process_cmd(ujson_t *uj) {
   while (true) {
     cryptotest_cmd_t cmd;
     TRY(ujson_deserialize_cryptotest_cmd_t(uj, &cmd));

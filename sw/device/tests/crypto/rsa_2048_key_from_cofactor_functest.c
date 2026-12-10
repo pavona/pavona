@@ -209,15 +209,15 @@ static status_t run_key_from_cofactor(const uint32_t *cofactor,
   return OK_STATUS();
 }
 
-status_t keypair_from_p_test(void) {
+static status_t keypair_from_p_test(void) {
   return run_key_from_cofactor(kTestPrimeP, true);
 }
 
-status_t keypair_from_q_test(void) {
+static status_t keypair_from_q_test(void) {
   return run_key_from_cofactor(kTestPrimeQ, false);
 }
 
-status_t keypair_from_cofactor_bad_modulus_test(void) {
+static status_t keypair_from_cofactor_bad_modulus_test(void) {
   // Use a corrupted modulus (flip one word). The function should reject the
   // cofactor/modulus mismatch.
   uint32_t bad_modulus[kRsa2048NumWords];

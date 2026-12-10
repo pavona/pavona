@@ -137,7 +137,7 @@ static status_t decrypt(otcrypto_const_word32_buf_t salt,
  *
  * Run this test before any others.
  */
-status_t test_setup(void) {
+static status_t test_setup(void) {
   // Initialize the key manager and advance to OwnerRootKey state.  Note: the
   // keymgr testutils set this up using software entropy, so there is no need
   // to initialize the entropy complex first. However, this is of course not
@@ -167,7 +167,7 @@ status_t test_setup(void) {
  *
  * Loads a sideloaded key, then runs encryption and decryption using the key.
  */
-status_t basic_encrypt_decrypt_test(void) {
+static status_t basic_encrypt_decrypt_test(void) {
   // Encrypt the test plaintext.
   uint32_t ciphertext1[ARRAYSIZE(kAesPlaintextBlock)];
   otcrypto_const_word32_buf_t key_salt1_buf = {
@@ -193,7 +193,7 @@ status_t basic_encrypt_decrypt_test(void) {
  * Different keys should produce different ciphertexts, and the same key
  * should produce the same ciphertext.
  */
-status_t sideload_update_test(void) {
+static status_t sideload_update_test(void) {
   // Sideload the first key and encrypt the plaintext.
   uint32_t ciphertext1[ARRAYSIZE(kAesPlaintextBlock)];
   otcrypto_const_word32_buf_t key_salt1_buf = {
@@ -228,7 +228,7 @@ status_t sideload_update_test(void) {
  *
  * Clearing a key should result in an invalid key error.
  */
-status_t sideload_clear_test(void) {
+static status_t sideload_clear_test(void) {
   // Sideload the first key and encrypt the plaintext.
   uint32_t ciphertext1[ARRAYSIZE(kAesPlaintextBlock)];
   otcrypto_const_word32_buf_t key_salt1_buf = {

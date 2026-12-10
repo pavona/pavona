@@ -155,11 +155,11 @@ void status_report(status_t value);
  * this error and the location of the caller of this macro. Note that
  * this overwrites the module ID and argument of the status passed.
  */
-#define STATUS_REPORT_HERE(status)                                       \
-  ({                                                                     \
-    absl_status_t err = status_err(status);                              \
-    status_t report = status_create(err, MODULE_ID, __FILE__, __LINE__); \
-    status_report(report);                                               \
+#define STATUS_REPORT_HERE(status)                                         \
+  ({                                                                       \
+    absl_status_t err_ = status_err(status);                               \
+    status_t report_ = status_create(err_, MODULE_ID, __FILE__, __LINE__); \
+    status_report(report_);                                                \
   })
 
 /**

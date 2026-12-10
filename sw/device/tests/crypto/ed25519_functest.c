@@ -51,10 +51,10 @@ static const otcrypto_key_config_t kPrivateKeyConfig = {
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
-status_t sign_then_verify_test(hardened_bool_t *verification_result,
-                               otcrypto_eddsa_sign_mode_t sign_mode,
-                               const uint8_t *msg, size_t msg_len,
-                               const uint8_t *ctx, size_t ctx_len) {
+static status_t sign_then_verify_test(hardened_bool_t *verification_result,
+                                      otcrypto_eddsa_sign_mode_t sign_mode,
+                                      const uint8_t *msg, size_t msg_len,
+                                      const uint8_t *ctx, size_t ctx_len) {
   // Set up private key.
   otcrypto_blinded_key_t private_key = {
       .config = kPrivateKeyConfig,

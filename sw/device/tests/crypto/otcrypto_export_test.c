@@ -49,7 +49,7 @@ enum {
       return e.value;          \
   } while (0)
 
-int32_t hash_test(void) {
+static int32_t hash_test(void) {
   uint32_t digest_content[kHashLength];
   otcrypto_sha2_context_t ctx;
   otcrypto_hash_digest_t digest = {
@@ -72,6 +72,8 @@ int32_t hash_test(void) {
 }
 
 OTTF_DEFINE_TEST_CONFIG();
+
+bool test_main(void);
 
 bool test_main(void) {
   int result = hash_test();

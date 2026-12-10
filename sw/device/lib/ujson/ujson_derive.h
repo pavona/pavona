@@ -292,43 +292,43 @@
 #endif
 
 #define UJSON_SERIALIZE_STRUCT(name_, decl_) \
+    status_t ujson_serialize_##name_(ujson_t *uj, const name_ *self) \
     OT_IIF(UJSON_SERDE_IMPL) \
     ( /*then*/ \
-        UJSON_IMPL_SERIALIZE_STRUCT(name_, decl_) \
+        ; UJSON_IMPL_SERIALIZE_STRUCT(name_, decl_) \
     , /*else*/ \
-        status_t ujson_serialize_##name_(ujson_t *uj, const name_ *self) \
     ) /*endif*/
 
 #define UJSON_SERIALIZE_STRUCT_WITH_PADDING(name_, decl_) \
+    status_t ujson_serialize_with_padding_##name_(ujson_t *uj, const name_ *self, size_t max_size) \
     OT_IIF(UJSON_SERDE_IMPL) \
     ( /*then*/ \
-        UJSON_IMPL_SERIALIZE_STRUCT_WITH_PADDING(name_, decl_) \
+        ; UJSON_IMPL_SERIALIZE_STRUCT_WITH_PADDING(name_, decl_) \
     , /*else*/ \
-        status_t ujson_serialize_with_padding_##name_(ujson_t *uj, const name_ *self, size_t max_size) \
     ) /*endif*/
 
 #define UJSON_SERIALIZE_ENUM(formal_name_, name_, decl_, ...) \
+    status_t ujson_serialize_##name_(ujson_t *uj, const name_ *self) \
     OT_IIF(UJSON_SERDE_IMPL) \
     ( /*then*/ \
-        UJSON_IMPL_SERIALIZE_ENUM(formal_name_, name_, decl_, ##__VA_ARGS__) \
+        ; UJSON_IMPL_SERIALIZE_ENUM(formal_name_, name_, decl_, ##__VA_ARGS__) \
     , /*else*/ \
-        status_t ujson_serialize_##name_(ujson_t *uj, const name_ *self) \
     ) /*endif*/
 
 #define UJSON_DESERIALIZE_STRUCT(name_, decl_) \
+    status_t ujson_deserialize_##name_(ujson_t *uj, name_ *self) /* NOLINT(bugprone-macro-parentheses) */ \
     OT_IIF(UJSON_SERDE_IMPL) \
     ( /*then*/ \
-        UJSON_IMPL_DESERIALIZE_STRUCT(name_, decl_) \
+        ; UJSON_IMPL_DESERIALIZE_STRUCT(name_, decl_) \
     , /*else*/ \
-        status_t ujson_deserialize_##name_(ujson_t *uj, name_ *self) /* NOLINT(bugprone-macro-parentheses) */ \
     ) /*endif*/
 
 #define UJSON_DESERIALIZE_ENUM(formal_name_, name_, decl_, ...) \
+    status_t ujson_deserialize_##name_(ujson_t *uj, name_ *self) /* NOLINT(bugprone-macro-parentheses) */ \
     OT_IIF(UJSON_SERDE_IMPL) \
     ( /*then*/ \
-        UJSON_IMPL_DESERIALIZE_ENUM(formal_name_, name_, decl_, ##__VA_ARGS__) \
+        ; UJSON_IMPL_DESERIALIZE_ENUM(formal_name_, name_, decl_, ##__VA_ARGS__) \
     , /*else*/ \
-        status_t ujson_deserialize_##name_(ujson_t *uj, name_ *self) /* NOLINT(bugprone-macro-parentheses) */ \
     ) /*endif*/
 // clang-format on
 

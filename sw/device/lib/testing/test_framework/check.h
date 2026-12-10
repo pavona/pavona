@@ -265,18 +265,18 @@
  * @param expr An expression which evaluates to a `status_t`.
  *
  */
-#define _LOG_ERROR_STATUS_DV(expr)                                         \
-  do {                                                                     \
-    status_t log_status_ = expr;                                           \
-    const char *msg;                                                       \
-    char mod_id[3] = {0};                                                  \
-    int line;                                                              \
-    if (status_extract(log_status_, &msg, &line, mod_id)) {                \
-      LOG_ERROR("CHECK-STATUS-fail: %c%c%c:%d = %s", mod_id[0], mod_id[1], \
-                mod_id[2], line, msg);                                     \
-    } else {                                                               \
-      LOG_ERROR("CHECK-STATUS-fail: 0x%08x", log_status_);                 \
-    }                                                                      \
+#define _LOG_ERROR_STATUS_DV(expr)                                           \
+  do {                                                                       \
+    status_t log_status_ = expr;                                             \
+    const char *msg_;                                                        \
+    char mod_id_[3] = {0};                                                   \
+    int line_;                                                               \
+    if (status_extract(log_status_, &msg_, &line_, mod_id_)) {               \
+      LOG_ERROR("CHECK-STATUS-fail: %c%c%c:%d = %s", mod_id_[0], mod_id_[1], \
+                mod_id_[2], line_, msg_);                                    \
+    } else {                                                                 \
+      LOG_ERROR("CHECK-STATUS-fail: 0x%08x", log_status_);                   \
+    }                                                                        \
   } while (false)
 
 /**
