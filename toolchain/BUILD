@@ -560,8 +560,5 @@ cc_args(
 cc_args(
     name = "cryptolib_warning_exclusions_args",
     actions = ["@rules_cc//cc/toolchains/actions:compile_actions"],
-    args = [
-        "-Wno-missing-prototypes",
-        "-Wno-vla",
-    ],
+    args = ["-Wno-vla"],
 )
