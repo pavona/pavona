@@ -11,7 +11,8 @@
 #define MODULE_ID MAKE_MODULE_ID('j', 'g', 'p')
 
 status_t gpio_set(ujson_t *uj, const dif_gpio_t *gpio) {
-  gpio_set_t op;
+  // A missing action field takes the default case.
+  gpio_set_t op = {.action = (gpio_action_t)-1};
   TRY(ujson_deserialize_gpio_set_t(uj, &op));
   switch (op.action) {
     case kGpioActionWrite:
