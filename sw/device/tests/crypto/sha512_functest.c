@@ -44,8 +44,8 @@ static const uint8_t kTwoBlockExpDigest[] = {
 /**
  * Run a single one-shot SHA-512 test.
  */
-status_t sha512_test(const unsigned char *msg, const size_t msg_len,
-                     const uint8_t *expected_digest) {
+static status_t sha512_test(const unsigned char *msg, const size_t msg_len,
+                            const uint8_t *expected_digest) {
   // Construct a buffer for the message.
   otcrypto_const_byte_buf_t input_message = {
       .data = msg,
@@ -71,8 +71,8 @@ status_t sha512_test(const unsigned char *msg, const size_t msg_len,
 /**
  * Run a test using the SHA-512 streaming API.
  */
-status_t sha512_streaming_test(const unsigned char *msg, size_t msg_len,
-                               const uint8_t *expected_digest) {
+static status_t sha512_streaming_test(const unsigned char *msg, size_t msg_len,
+                                      const uint8_t *expected_digest) {
   otcrypto_sha2_context_t ctx;
   TRY(otcrypto_sha2_init(kOtcryptoHashModeSha512, &ctx));
 

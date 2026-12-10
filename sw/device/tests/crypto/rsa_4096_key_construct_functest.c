@@ -134,7 +134,7 @@ static uint32_t kTestPublicExponent = 65537;
 // Key mode for testing.
 static otcrypto_key_mode_t kTestKeyMode = kOtcryptoKeyModeRsaSignPss;
 
-status_t public_key_roundtrip_test(void) {
+static status_t public_key_roundtrip_test(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t modulus = {
       .data = kTestModulus,
@@ -169,7 +169,7 @@ status_t public_key_roundtrip_test(void) {
   return OK_STATUS();
 }
 
-status_t private_key_roundtrip_test(void) {
+static status_t private_key_roundtrip_test(void) {
   // Construct the private key.
   otcrypto_const_word32_buf_t p = {
       .data = kTestCofactorP,
@@ -259,7 +259,7 @@ status_t private_key_roundtrip_test(void) {
   return OK_STATUS();
 }
 
-status_t private_key_check_valid_roundtrip_test(void) {
+static status_t private_key_check_valid_roundtrip_test(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t modulus = {
       .data = kTestModulus,
@@ -367,7 +367,7 @@ status_t private_key_check_valid_roundtrip_test(void) {
   return OK_STATUS();
 }
 
-status_t private_key_check_invalid(void) {
+static status_t private_key_check_invalid(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t modulus = {
       .data = kTestModulus,

@@ -15,7 +15,8 @@
 #include "sw/device/silicon_creator/lib/sigverify/sphincsplus/verify.h"
 #include "sw/device/tests/crypto/cryptotest/json/sphincsplus_commands.h"
 
-status_t handle_sphincsplus_verify(ujson_t *uj, sphincsplus_test_scratch_t *s) {
+static status_t handle_sphincsplus_verify(ujson_t *uj,
+                                          sphincsplus_test_scratch_t *s) {
   // Declare SPHINCS+ parameter ujson deserializer types
   cryptotest_sphincsplus_hash_alg_t uj_hash_alg;
   cryptotest_sphincsplus_public_key_t uj_public_key;
