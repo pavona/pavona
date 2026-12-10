@@ -24,7 +24,7 @@ static const size_t kTestMessageLen = sizeof(kTestMessage) - 1;
 // RSA key mode for testing.
 static const otcrypto_key_mode_t kTestKeyMode = kOtcryptoKeyModeRsaSignPkcs;
 
-status_t keygen_then_sign_test(void) {
+static status_t keygen_then_sign_test(void) {
   // Allocate buffer for the public key.
   uint32_t public_key_data[ceil_div(kOtcryptoRsa2048PublicKeyBytes,
                                     sizeof(uint32_t))];

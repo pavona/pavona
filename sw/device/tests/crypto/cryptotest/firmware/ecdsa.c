@@ -49,14 +49,14 @@ static const otcrypto_key_config_t kP384PrivateKeyConfig = {
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
-int set_nist_p256_params(cryptotest_ecdsa_coordinate_t uj_qx,
-                         cryptotest_ecdsa_coordinate_t uj_qy,
-                         cryptotest_ecdsa_signature_t uj_signature,
-                         otcrypto_unblinded_key_t *public_key,
-                         p256_ecdsa_signature_t *signature_p256,
-                         p256_point_t *pub_p256,
-                         otcrypto_word32_buf_t *signature_mut,
-                         size_t *digest_len) {
+static int set_nist_p256_params(cryptotest_ecdsa_coordinate_t uj_qx,
+                                cryptotest_ecdsa_coordinate_t uj_qy,
+                                cryptotest_ecdsa_signature_t uj_signature,
+                                otcrypto_unblinded_key_t *public_key,
+                                p256_ecdsa_signature_t *signature_p256,
+                                p256_point_t *pub_p256,
+                                otcrypto_word32_buf_t *signature_mut,
+                                size_t *digest_len) {
   if (uj_qx.coordinate_len > kP256CoordBytes) {
     LOG_ERROR(
         "Coordinate value qx too large for P256 (have = %d bytes, max = %d "
@@ -103,14 +103,14 @@ int set_nist_p256_params(cryptotest_ecdsa_coordinate_t uj_qx,
   return true;
 }
 
-int set_nist_p384_params(cryptotest_ecdsa_coordinate_t uj_qx,
-                         cryptotest_ecdsa_coordinate_t uj_qy,
-                         cryptotest_ecdsa_signature_t uj_signature,
-                         otcrypto_unblinded_key_t *public_key,
-                         p384_ecdsa_signature_t *signature_p384,
-                         p384_point_t *pub_p384,
-                         otcrypto_word32_buf_t *signature_mut,
-                         size_t *digest_len) {
+static int set_nist_p384_params(cryptotest_ecdsa_coordinate_t uj_qx,
+                                cryptotest_ecdsa_coordinate_t uj_qy,
+                                cryptotest_ecdsa_signature_t uj_signature,
+                                otcrypto_unblinded_key_t *public_key,
+                                p384_ecdsa_signature_t *signature_p384,
+                                p384_point_t *pub_p384,
+                                otcrypto_word32_buf_t *signature_mut,
+                                size_t *digest_len) {
   if (uj_qx.coordinate_len > kP384CoordBytes) {
     LOG_ERROR(
         "Coordinate value qx too large for P384 (have = %d bytes, max = %d "
@@ -157,7 +157,7 @@ int set_nist_p384_params(cryptotest_ecdsa_coordinate_t uj_qx,
   return true;
 }
 
-status_t interpret_verification_result(
+static status_t interpret_verification_result(
     ujson_t *uj, cryptotest_ecdsa_verify_output_t *uj_output,
     hardened_bool_t *verification_result) {
   switch (*verification_result) {
@@ -176,10 +176,9 @@ status_t interpret_verification_result(
   return OK_STATUS(0);
 }
 
-status_t interpret_verify_status(ujson_t *uj,
-                                 cryptotest_ecdsa_verify_output_t *uj_output,
-                                 otcrypto_status_t status,
-                                 hardened_bool_t *verification_result) {
+static status_t interpret_verify_status(
+    ujson_t *uj, cryptotest_ecdsa_verify_output_t *uj_output,
+    otcrypto_status_t status, hardened_bool_t *verification_result) {
   switch (status.value) {
     case kOtcryptoStatusValueOk:
       return interpret_verification_result(uj, uj_output, verification_result);
@@ -199,12 +198,13 @@ status_t interpret_verify_status(ujson_t *uj,
   }
 }
 
-status_t p256_sign(ujson_t *uj, cryptotest_ecdsa_private_key_t *uj_private_key,
-                   p256_masked_scalar_t *private_key_masked,
-                   otcrypto_unblinded_key_t *public_key,
-                   otcrypto_hash_digest_t message_digest,
-                   otcrypto_word32_buf_t signature_mut,
-                   cryptotest_ecdsa_signature_t *uj_signature) {
+static status_t p256_sign(ujson_t *uj,
+                          cryptotest_ecdsa_private_key_t *uj_private_key,
+                          p256_masked_scalar_t *private_key_masked,
+                          otcrypto_unblinded_key_t *public_key,
+                          otcrypto_hash_digest_t message_digest,
+                          otcrypto_word32_buf_t signature_mut,
+                          cryptotest_ecdsa_signature_t *uj_signature) {
   otcrypto_blinded_key_t private_key = {
       .config = kP256PrivateKeyConfig,
       .keyblob_length = sizeof(*private_key_masked),
@@ -235,12 +235,13 @@ status_t p256_sign(ujson_t *uj, cryptotest_ecdsa_private_key_t *uj_private_key,
   return OK_STATUS(0);
 }
 
-status_t p384_sign(ujson_t *uj, cryptotest_ecdsa_private_key_t *uj_private_key,
-                   p384_masked_scalar_t *private_key_masked,
-                   otcrypto_unblinded_key_t *public_key,
-                   otcrypto_hash_digest_t message_digest,
-                   otcrypto_word32_buf_t signature_mut,
-                   cryptotest_ecdsa_signature_t *uj_signature) {
+static status_t p384_sign(ujson_t *uj,
+                          cryptotest_ecdsa_private_key_t *uj_private_key,
+                          p384_masked_scalar_t *private_key_masked,
+                          otcrypto_unblinded_key_t *public_key,
+                          otcrypto_hash_digest_t message_digest,
+                          otcrypto_word32_buf_t signature_mut,
+                          cryptotest_ecdsa_signature_t *uj_signature) {
   otcrypto_blinded_key_t private_key = {
       .config = kP384PrivateKeyConfig,
       .keyblob_length = sizeof(*private_key_masked),

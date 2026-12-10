@@ -265,7 +265,7 @@ static status_t run_rsa_3072_decrypt(const uint8_t *label, size_t label_len,
   return OK_STATUS();
 }
 
-status_t oaep_decrypt_valid_test(void) {
+static status_t oaep_decrypt_valid_test(void) {
   // Decrypt the valid ciphertext.
   uint8_t actual_msg[kMaxPlaintextBytes];
   size_t actual_msg_len;
@@ -278,7 +278,7 @@ status_t oaep_decrypt_valid_test(void) {
   return OK_STATUS();
 }
 
-status_t oaep_encrypt_decrypt_test(void) {
+static status_t oaep_encrypt_decrypt_test(void) {
   // Encrypt the message. Because OAEP is not deterministic, we cannot compare
   // to an exact expected value, but we can check that it successfully
   // decrypts.
