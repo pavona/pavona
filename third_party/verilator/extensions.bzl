@@ -22,6 +22,7 @@ def _verilator_repos():
         patches = [
             Label("//third_party/verilator/patches:0001-Fix-flex-2.6.5.patch"),
             Label("//third_party/verilator/patches:0002-Fix-flex-2.6.9-build.patch"),
+            Label("//third_party/verilator/patches:0003-Fix-flex-2.7.17-build.patch"),
         ],
         patch_args = ["-p1"],
     )
