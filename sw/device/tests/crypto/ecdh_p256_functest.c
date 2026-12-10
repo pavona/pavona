@@ -43,7 +43,7 @@ static const otcrypto_key_config_t kEcdhSharedKeyConfig = {
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
-status_t key_exchange_test(void) {
+static status_t key_exchange_test(void) {
   // Allocate space for two private keys.
   size_t private_keyblob_words = 0;
   TRY(keyblob_num_words(kEcdhPrivateKeyConfig, &private_keyblob_words));

@@ -55,7 +55,7 @@ static const otcrypto_key_config_t kTestKeyConfig = {
     .exportable = kHardenedBoolTrue,
 };
 
-status_t public_key_roundtrip_test(void) {
+static status_t public_key_roundtrip_test(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t x = {
       .data = kTestCoordinateX,
@@ -97,7 +97,7 @@ status_t public_key_roundtrip_test(void) {
   return OK_STATUS();
 }
 
-status_t public_key_check_valid_roundtrip_test(void) {
+static status_t public_key_check_valid_roundtrip_test(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t x = {
       .data = kTestCoordinateX,
@@ -144,7 +144,7 @@ status_t public_key_check_valid_roundtrip_test(void) {
   return OK_STATUS();
 }
 
-status_t public_key_check_invalid(void) {
+static status_t public_key_check_invalid(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t x = {
       .data = kTestCoordinateX,
@@ -169,7 +169,7 @@ status_t public_key_check_invalid(void) {
   return OK_STATUS();
 }
 
-status_t private_key_roundtrip_test(void) {
+static status_t private_key_roundtrip_test(void) {
   // Construct the public key.
   otcrypto_const_word32_buf_t scalar_share0 = {
       .data = kTestScalarShare0,

@@ -18,7 +18,7 @@
 // the version of this file matching the Bazel rule under test.
 #include "ecdsa_p256_verify_testvectors.h"
 
-status_t ecdsa_p256_verify_test(
+static status_t ecdsa_p256_verify_test(
     const ecdsa_p256_verify_test_vector_t *testvec) {
   // Hash message.
   otcrypto_const_byte_buf_t msg_buf = {

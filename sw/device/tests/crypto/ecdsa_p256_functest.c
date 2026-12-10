@@ -35,7 +35,7 @@ static const otcrypto_key_config_t kPrivateKeyConfig = {
     .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
 };
 
-status_t sign_then_verify_test(hardened_bool_t *verification_result) {
+static status_t sign_then_verify_test(hardened_bool_t *verification_result) {
   // Allocate space for a masked private key.
   size_t keyblob_words = 0;
   TRY(keyblob_num_words(kPrivateKeyConfig, &keyblob_words));

@@ -33,7 +33,7 @@ static const uint8_t kGettysburgDigest[] = {
     0xd4, 0x33, 0xe2, 0x9f, 0x6a, 0xc0, 0x8b, 0x8c, 0xc7, 0xba,
 };
 
-status_t hash_test(void) {
+static status_t hash_test(void) {
   uint32_t digest_content[8];
   otcrypto_sha2_context_t ctx;
   otcrypto_hash_digest_t digest = {

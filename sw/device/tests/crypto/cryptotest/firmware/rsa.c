@@ -48,7 +48,8 @@ uint32_t RANDOM_MASK[128] = {
     0x6B5B171F, 0x2748C3A5,
 };
 
-status_t handle_rsa_sign(ujson_t *uj, otcrypto_rsa_padding_t padding_mode) {
+static status_t handle_rsa_sign(ujson_t *uj,
+                                otcrypto_rsa_padding_t padding_mode) {
   cryptotest_rsa_security_level_t uj_security_level;
   cryptotest_rsa_hash_alg_t uj_hash_alg;
   cryptotest_rsa_message_digest_t uj_message;
@@ -233,7 +234,8 @@ status_t handle_rsa_sign(ujson_t *uj, otcrypto_rsa_padding_t padding_mode) {
   return OK_STATUS(0);
 }
 
-status_t handle_rsa_verify(ujson_t *uj, otcrypto_rsa_padding_t padding_mode) {
+static status_t handle_rsa_verify(ujson_t *uj,
+                                  otcrypto_rsa_padding_t padding_mode) {
   cryptotest_rsa_security_level_t uj_security_level;
   cryptotest_rsa_hash_alg_t uj_hash_alg;
   cryptotest_rsa_message_digest_t uj_message;
