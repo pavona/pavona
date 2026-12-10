@@ -170,7 +170,8 @@ void dbg_print_epmp(void) {
       addr = addr & ~(size - 1);
       size <<= 3;
     } else if (mode == EPMP_CFG_A_TOR) {
-      size = (addr - pmpaddr[i - 1]) << 2;
+      uint32_t lower = i == 0 ? 0 : pmpaddr[i - 1];
+      size = (addr - lower) << 2;
     } else if (mode == EPMP_CFG_A_NA4) {
       size = 4;
     }
