@@ -78,11 +78,11 @@ runs:
       run: |
         source ci/scripts/utils.sh
         if command -v apt > /dev/null; then
-          retry 5 2 2 sudo apt update --fix-missing
+          retry 5 60 2 sudo apt update --fix-missing
           grep '^[^#]' apt-requirements.txt | xargs sudo apt install -y
         else
           # Install Extra Packages for Enterprise Linux first
-          retry 5 2 2 sudo yum install -y epel-release
+          retry 5 60 2 sudo yum install -y epel-release
           # Install groupinstall groups
           grep '^["]' yum-requirements.txt | xargs sudo yum groupinstall -y
           # Install individual packages

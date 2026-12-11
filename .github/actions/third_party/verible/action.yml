@@ -25,7 +25,7 @@ runs:
       shell: bash
       run: |
         source ci/scripts/utils.sh
-        retry 5 2 2 sudo apt update -qq
+        retry 5 60 2 sudo apt update -qq
         sudo apt-get -y install --no-install-recommends git python3 python3-click python3-unidiff
     - name: Install Verible
       uses: chipsalliance/verible-actions-common/install-verible@5430dd21cbfbb02b904f4d4474139e4d12a90ef8
