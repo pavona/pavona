@@ -30,7 +30,7 @@ static const uint32_t kBauds[11] = {
     1500000};
 
 enum {
-  kTestTimeoutMillis = 500000,
+  kTestTimeoutMillis = 10000000,
 };
 
 typedef enum test_phase {

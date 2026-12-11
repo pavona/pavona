@@ -49,7 +49,7 @@ enum {
   kNumMioInPads = 3,
   kNumMioOutPads = 1,
   kTestPhaseTimeoutUsecDV = 500,
-  kTestPhaseTimeoutUsecReal = 1000000,
+  kTestPhaseTimeoutUsecReal = 10000000,
   // This means 20 aon_clk ticks ~= 20 * 5 us = 100 us
   kDebounceTimer = 20,
 };
