@@ -130,8 +130,12 @@ class mem_bkdr_util extends uvm_object;
   //                           different path, i.e., in a DFT environment, you can pass a different
   //                           format string to construct the tiling path.
   //
-  //  tile_depth               The number of rows of a single tle. By default, this is the entire
-  //                           memory.
+  //  tile_depth               The number of memory words in a single tile. By default, this is
+  //                           the entire memory.
+  //
+  //  words_per_row            The number of memory words stored in one row of a tile's storage
+  //                           array, interleaved bit by bit (see phys_row_bit_position()).
+  //                           tile_depth must be a multiple of it. This defaults to 1.
   //
   //  num_bit_slices           Number of macro instances that jointly form one logical word by
   //                           bit-slicing it, rather than each covering the whole word (as opposed
@@ -160,6 +164,18 @@ class mem_bkdr_util extends uvm_object;
                     "tile_depth must be a whole number of physical rows")
     `DV_CHECK_FATAL(!((n_bits / depth) % num_bit_slices),
                     "the logical word width must be a whole number of bit slices")
+
+    // read() and write() hold a whole word in a row_data_t. Each backdoor access reads or writes a
+    // whole physical row through a uvm_hdl_data_t, which is UVM_HDL_MAX_WIDTH bits wide.
+    `DV_CHECK_LE_FATAL(n_bits / depth, $bits(row_data_t),
+                       "the word width does not fit in row_data_t")
+    `DV_CHECK_LE_FATAL((n_bits / depth) / num_bit_slices * words_per_row,
+                       $bits(row_data_t),
+                       "the physical row width does not fit in row_data_t")
+    `DV_CHECK_LE_FATAL((n_bits / depth) / num_bit_slices * words_per_row,
+                       $bits(uvm_hdl_data_t),
+                       "the physical row width exceeds UVM_HDL_MAX_WIDTH")
+
     this.words_per_row                   = words_per_row;
     this.num_bit_slices                  = num_bit_slices;
     this.bit_slice_tiling_path           = bit_slice_tiling_path;
@@ -368,10 +384,7 @@ class mem_bkdr_util extends uvm_object;
     return $sformatf("%0s[%0d][%0d:0]", tile_path, phys_row_index, row_width - 1);
   endfunction
 
-  // Reads the entire `row_width`-bit physical row at `tile_path[phys_row_index]` in one access,
-  // rather than looping over `bits_per_backdoor_access`-sized chunks (broken for a row wider than
-  // one chunk). `row_data_t`/`uvm_hdl_data_t` are `UVM_HDL_MAX_WIDTH` (1024) bits wide, enough for
-  // one access.
+  // Reads the entire `row_width`-bit physical row at `tile_path[phys_row_index]` in one access.
   local function row_data_t read_phys_row(string tile_path, int unsigned phys_row_index,
                                           int unsigned row_width);
     uvm_hdl_data_t data;
