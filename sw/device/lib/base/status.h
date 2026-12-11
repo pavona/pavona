@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -250,12 +251,25 @@ OT_ALWAYS_INLINE absl_status_t status_err(status_t s) {
 // Create a status with an optional argument.
 // TODO(cfrantz, alphan): Figure out how we want to create statuses in
 // silicon_creator code.
-#define STATUS_CREATE(s_, ...)                                            \
-  ({                                                                      \
-    static_assert(OT_VA_ARGS_COUNT(_, __VA_ARGS__) <= 2,                  \
-                  "status macros take 0 or 1 arguments");                 \
-    RECORD_STATUS_CREATE(s_, MODULE_ID, __FILE__);                        \
-    status_create(s_, MODULE_ID, __FILE__, OT_GET_LAST_ARG(__VA_ARGS__)); \
+//
+// Note: The clang static analyzer cannot see that the returned status always
+// has the status code `s_`.  For static analysis, we use __builtin_unreachable
+// to tell the analyzer that another code cannot happen. Without this, the
+// analyzer would emit false positive warnings. The StatusCreateKeepsCode test
+// in status_unittest.cc checks that this assumption holds for every code.
+// For normal (non-static-analysis) builds, the if OT_BUILD_FOR_STATIC_ANALYZER
+// condition is always false and generates no code.
+#define STATUS_CREATE(s_, ...)                                                \
+  ({                                                                          \
+    static_assert(OT_VA_ARGS_COUNT(_, __VA_ARGS__) <= 2,                      \
+                  "status macros take 0 or 1 arguments");                     \
+    RECORD_STATUS_CREATE(s_, MODULE_ID, __FILE__);                            \
+    status_t st_ =                                                            \
+        status_create(s_, MODULE_ID, __FILE__, OT_GET_LAST_ARG(__VA_ARGS__)); \
+    if (OT_BUILD_FOR_STATIC_ANALYZER && status_err(st_) != (s_)) {            \
+      __builtin_unreachable();                                                \
+    }                                                                         \
+    st_;                                                                      \
   })
 
 // Helpers for creating statuses of various kinds.
