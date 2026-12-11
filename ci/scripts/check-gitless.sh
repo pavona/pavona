@@ -75,8 +75,8 @@ run_cmds \
   './ci/scripts/sw-build-test.sh egret //...' \
   './ci/scripts/sw-build-test.sh dragonfly //...'
 run_cmds \
-  './ci/scripts/run-verilator-tests.sh egret' \
-  './ci/scripts/run-verilator-tests.sh dragonfly'
+  './ci/scripts/run-verilator-tests.sh egret pr' \
+  './ci/scripts/run-verilator-tests.sh dragonfly pr'
 
 echo "Running DV tests [requires dvsim capabilities]..."
 if [ "$TOOL" = "vcs" ] || [ "$TOOL" = "quest" ] || [ "$TOOL" = "xcelium" ] || [ "$TOOL" = "ascentlint" ] || [ "$TOOL" = "verixcdc" ] || [ "$TOOL" = "mrdc" ] || [ "$TOOL" = "veriblelint" ] || [ "$TOOL" = "verilator" ] || [ "$TOOL" = "dc" ]; then  # possible tools listed in util/dvsim/dvsim.py
