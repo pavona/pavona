@@ -343,6 +343,10 @@ otcrypto_status_t otcrypto_ed25519_verify_async_start(
       return OTCRYPTO_BAD_ARGS;
     }
     HARDENED_CHECK_EQ(input_message.len, kEd25519PreHashBytes);
+    if (launder32(context.len) > kEd25519ContextBytes) {
+      return OTCRYPTO_BAD_ARGS;
+    }
+    HARDENED_CHECK_LE(context.len, kEd25519ContextBytes);
   } else if (launder32(sign_mode) == kOtcryptoEddsaSignModeEddsa) {
     HARDENED_CHECK_EQ(sign_mode, kOtcryptoEddsaSignModeEddsa);
     // Pure Ed25519: context must be empty.
