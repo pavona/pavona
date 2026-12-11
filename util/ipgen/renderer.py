@@ -114,7 +114,7 @@ class IpTemplateRendererBase:
             if core_name == uniq_name or core_name.startswith(f'{uniq_name}_'):
                 return core_name
             if core_name.startswith(f'{name}_'):
-                return f'{uniq_name}_{core_name[len(name)+1:]}'
+                return f'{uniq_name}_{core_name[len(name) + 1:]}'
             elif core_name == name:
                 return uniq_name
         else:
@@ -243,7 +243,7 @@ class IpDescriptionOnlyRenderer(IpTemplateRendererBase):
 class IpBlockRenderer(IpTemplateRendererBase):
     """ Produce a full IP block directory from a template.
 
-    - Copy everything but Mako templates (files ending with '.tpl') into the
+    - Symlink everything but Mako templates (files ending with '.tpl') into the
       destination directory.
     - Process all Mako templates and write the results to the output directory.
       A template at <PATH>.tpl will write results to <PATH> in the output
@@ -299,7 +299,7 @@ class IpBlockRenderer(IpTemplateRendererBase):
         Generates the IP directory in a staging area and atomically moves it
         to the final destination if generation succeeds. Generation is done in
         stages:
-        - Copy all non-template files.
+        - Symlink all non-template files.
         - Render all *.tpl files to their corresponding location.
         - Generate register file description with reggen.
         """
@@ -320,9 +320,12 @@ class IpBlockRenderer(IpTemplateRendererBase):
         template_path = self.ip_template.template_path
 
         try:
-            # Copy everything but the templates and the template description.
+            # Symlink everything but the templates and the template description
             ignore = shutil.ignore_patterns('*.tpl', '*.tpldesc.hjson')
-            shutil.copytree(template_path, staging_dir, ignore=ignore)
+            shutil.copytree(template_path, staging_dir, ignore=ignore,
+                            copy_function=lambda src, dst: os.symlink(
+                                os.path.relpath(src, start=Path(dst).parent),
+                                dst))
         except shutil.Error as e:
             log.error(f'Error copying non-template files: {e}')
             raise TemplateRenderError("Error copying non-template files: {e}")
