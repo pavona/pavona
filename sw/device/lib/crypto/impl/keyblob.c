@@ -120,7 +120,8 @@ status_t check_keyblob_length(const otcrypto_blinded_key_t *key) {
     HARDENED_CHECK_EQ(key->config.hw_backed, kHardenedBoolFalse);
     size_t num_words = 0;
     HARDENED_TRY(keyblob_num_words(key->config, &num_words));
-    if (launder32(key->keyblob_length) == num_words * sizeof(uint32_t)) {
+    if (launder32(key->keyblob_length) ==
+        launder32(num_words * sizeof(uint32_t))) {
       HARDENED_CHECK_EQ(key->keyblob_length, num_words * sizeof(uint32_t));
       HARDENED_CHECK_LE(key->keyblob_length / sizeof(uint32_t), num_words);
       return OTCRYPTO_OK;

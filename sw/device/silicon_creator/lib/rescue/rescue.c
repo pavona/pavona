@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -341,7 +342,7 @@ void rescue_state_init(rescue_state_t *state, boot_data_t *bootdata,
   state->config = config;
   state->default_mode = kRescueModeFirmware;
 
-  if ((hardened_bool_t)config == kHardenedBoolFalse) {
+  if (launder32((hardened_bool_t)config) == kHardenedBoolFalse) {
     HARDENED_CHECK_EQ((hardened_bool_t)config, kHardenedBoolFalse);
     // If there is no rescue config, then the rescue region starts immediately
     // after the ROM_EXT and ends at the end of the flash bank.

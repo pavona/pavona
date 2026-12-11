@@ -758,7 +758,7 @@ static void entropy_complex_stop_all(void) {
  */
 OT_WARN_UNUSED_RESULT
 static status_t entropy_src_configure(const entropy_src_config_t *config) {
-  if (config->bypass_conditioner != kMultiBitBool4False) {
+  if (launder32(config->bypass_conditioner) != kMultiBitBool4False) {
     // Bypassing the conditioner is not supported.
     return OTCRYPTO_BAD_ARGS;
   }
@@ -839,7 +839,7 @@ static status_t entropy_src_configure(const entropy_src_config_t *config) {
         entropy_src_base() + ENTROPY_SRC_##name##_THRESHOLDS_REG_OFFSET); \
     uint32_t thresh_act_ = bitfield_field32_read(                         \
         thresh_reg_, ENTROPY_SRC_##name##_THRESHOLDS_FIPS_THRESH_FIELD);  \
-    if (launder32(thresh_act_) != (exp)) {                                \
+    if (launder32(thresh_act_) != launder32(exp)) {                       \
       return OTCRYPTO_RECOV_ERR;                                          \
     }                                                                     \
     HARDENED_CHECK_EQ(thresh_act_, exp);                                  \
@@ -916,9 +916,9 @@ static status_t entropy_src_check(const entropy_src_config_t *config) {
   // Check health test window register.
   reg = abs_mmio_read32(entropy_src_base() +
                         ENTROPY_SRC_HEALTH_TEST_WINDOWS_REG_OFFSET);
-  if (bitfield_field32_read(
-          reg, ENTROPY_SRC_HEALTH_TEST_WINDOWS_FIPS_WINDOW_FIELD) !=
-      config->fips_test_window_size) {
+  if (launder32(bitfield_field32_read(
+          reg, ENTROPY_SRC_HEALTH_TEST_WINDOWS_FIPS_WINDOW_FIELD)) !=
+      launder32(config->fips_test_window_size)) {
     return OTCRYPTO_RECOV_ERR;
   }
   // Check alert threshold.
@@ -928,8 +928,9 @@ static status_t entropy_src_check(const entropy_src_config_t *config) {
   exp_reg = bitfield_field32_write(
       exp_reg, ENTROPY_SRC_ALERT_THRESHOLD_ALERT_THRESHOLD_INV_FIELD,
       ~(uint32_t)config->alert_threshold);
-  if (exp_reg != abs_mmio_read32(entropy_src_base() +
-                                 ENTROPY_SRC_ALERT_THRESHOLD_REG_OFFSET)) {
+  if (launder32(exp_reg) !=
+      launder32(abs_mmio_read32(entropy_src_base() +
+                                ENTROPY_SRC_ALERT_THRESHOLD_REG_OFFSET))) {
     return OTCRYPTO_RECOV_ERR;
   }
 
@@ -1100,7 +1101,7 @@ status_t entropy_csrng_generate_data_get(uint32_t *buf, size_t len,
   size_t nblocks = ceil_div(len, 4);
   size_t block_idx = 0;
   hardened_bool_t fail = kHardenedBoolFalse;
-  for (; block_idx < nblocks; ++block_idx) {
+  for (; launderw(block_idx) < nblocks; ++block_idx) {
     // Block until there is more data available in the genbits buffer. CSRNG
     // generates data in 128bit chunks (i.e. 4 words).
     uint32_t reg;
@@ -1134,7 +1135,7 @@ status_t entropy_csrng_generate_data_get(uint32_t *buf, size_t len,
   }
   HARDENED_CHECK_EQ(block_idx, nblocks);
 
-  if (fail == kHardenedBoolFalse) {
+  if (launder32(fail) == kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(fail, kHardenedBoolFalse);
     csrng_verify();
     return (status_t){.value = (int32_t)(~res)};

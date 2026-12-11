@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -217,7 +218,7 @@ rom_error_t owner_block_parse(const owner_block_t *block,
   uint32_t offset = 0;
   while (remain >= sizeof(tlv_header_t)) {
     const tlv_header_t *item = (const tlv_header_t *)(block->data + offset);
-    if (item->tag == kTlvTagNotPresent) {
+    if (launder32(item->tag) == kTlvTagNotPresent) {
       break;
     }
     if (item->length < 8 || item->length > remain || item->length % 4 != 0) {

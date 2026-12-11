@@ -132,7 +132,7 @@ void epmp_advance_boot_stage(void) {
   CSR_READ(CSR_REG_PMPADDR4, &rx_hi);
   CSR_READ(CSR_REG_PMPADDR5, &r);
   uint32_t r_pmpcfg;
-  if (r == 0) {
+  if (launder32(r) == 0) {
     HARDENED_CHECK_EQ(r, 0);
     r_pmpcfg = kEpmpModeOff;
   } else {

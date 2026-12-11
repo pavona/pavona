@@ -93,7 +93,7 @@ status_t rsa_modexp_get_result_size(otcrypto_session_token_t session_token,
   // maintain security, both of these must be treated as unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarRsaSessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);

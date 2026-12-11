@@ -220,7 +220,7 @@ static void rom_pre_boot_check(const boot_data_t boot_data,
 
   // Check cached life cycle state against the value reported by hardware.
   lifecycle_state_t lc_state_check = lifecycle_state_get();
-  if (launder32(lc_state_check) != lc_state) {
+  if (launder32(lc_state_check) != launder32(lc_state)) {
     HARDENED_TRAP();
   }
   HARDENED_CHECK_EQ(lc_state_check, lc_state);
@@ -247,7 +247,7 @@ static void rom_pre_boot_check(const boot_data_t boot_data,
   // We only mask the 8th bit (`ic_scr_key_valid`) to include exception flags
   // (bits 6 and 7) in the check.
   cpuctrl_csr = bitfield_bit32_write(cpuctrl_csr, 8, false);
-  if (launder32(cpuctrl_csr) != cpuctrl_otp) {
+  if (launder32(cpuctrl_csr) != launder32(cpuctrl_otp)) {
     HARDENED_TRAP();
   }
   HARDENED_CHECK_EQ(cpuctrl_csr, cpuctrl_otp);

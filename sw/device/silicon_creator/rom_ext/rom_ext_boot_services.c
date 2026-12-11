@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -109,7 +110,8 @@ static rom_error_t boot_svc_min_sec_ver_handler(
 
     uint32_t max_sec_ver = MIN(slot_a_max_sec_ver, slot_b_max_sec_ver);
 
-    if (requested_min_sec_ver <= max_sec_ver && max_sec_ver != UINT32_MAX) {
+    if (launder32(requested_min_sec_ver) <= max_sec_ver &&
+        launder32(max_sec_ver) != UINT32_MAX) {
       HARDENED_CHECK_LE(requested_min_sec_ver, max_sec_ver);
       HARDENED_CHECK_NE(max_sec_ver, UINT32_MAX);
       // Update boot data to the requested minimum BL0 security version.

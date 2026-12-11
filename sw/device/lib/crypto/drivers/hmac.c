@@ -190,7 +190,7 @@ static void clear(void) {
  */
 OT_WARN_UNUSED_RESULT
 static status_t key_write(const hmac_key_t *key) {
-  if (key != NULL) {
+  if (launderw((uintptr_t)key) != 0) {
     hardened_mmio_write(hmac_base() + HMAC_KEY_0_REG_OFFSET, key->key_block,
                         key->key_len);
     // We only check the integrity of the key when entering cryptolib. This
@@ -563,7 +563,7 @@ uint32_t hmac_key_integrity_checksum(const hmac_key_t *key) {
 }
 
 hardened_bool_t hmac_key_integrity_checksum_check(const hmac_key_t *key) {
-  if (key->checksum == launder32(hmac_key_integrity_checksum(key))) {
+  if (launder32(key->checksum) == launder32(hmac_key_integrity_checksum(key))) {
     HARDENED_CHECK_EQ(key->checksum, hmac_key_integrity_checksum(key));
     return kHardenedBoolTrue;
   }

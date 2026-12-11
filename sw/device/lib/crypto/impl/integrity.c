@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -33,7 +34,8 @@ uint32_t integrity_blinded_checksum(const otcrypto_blinded_key_t *key) {
 
 hardened_bool_t integrity_unblinded_key_check(
     const otcrypto_unblinded_key_t *key) {
-  if (key->checksum == launder32(integrity_unblinded_checksum(key))) {
+  if (launder32(key->checksum) ==
+      launder32(integrity_unblinded_checksum(key))) {
     HARDENED_CHECK_EQ(key->checksum, integrity_unblinded_checksum(key));
     return kHardenedBoolTrue;
   }
@@ -48,7 +50,7 @@ hardened_bool_t integrity_blinded_key_check(const otcrypto_blinded_key_t *key) {
   }
   HARDENED_CHECK_EQ(key->config.version, kOtcryptoLibVersion1);
 
-  if (key->checksum == launder32(integrity_blinded_checksum(key))) {
+  if (launder32(key->checksum) == launder32(integrity_blinded_checksum(key))) {
     HARDENED_CHECK_EQ(key->checksum, integrity_blinded_checksum(key));
     return kHardenedBoolTrue;
   }

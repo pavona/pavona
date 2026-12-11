@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -231,8 +232,9 @@ rom_error_t sc_acc_dmem_sec_wipe(void) {
  */
 OT_WARN_UNUSED_RESULT
 static rom_error_t check_app_address_ranges(const sc_acc_app_t app) {
-  if (app.imem_end > app.imem_start &&
-      app.dmem_data_end >= app.dmem_data_start) {
+  if (launderw((uintptr_t)app.imem_end) > (uintptr_t)app.imem_start &&
+      launderw((uintptr_t)app.dmem_data_end) >=
+          (uintptr_t)app.dmem_data_start) {
     HARDENED_CHECK_GT(app.imem_end, app.imem_start);
     HARDENED_CHECK_GE(app.dmem_data_end, app.dmem_data_start);
     return kErrorOk;

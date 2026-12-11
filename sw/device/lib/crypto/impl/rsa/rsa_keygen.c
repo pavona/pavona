@@ -147,7 +147,7 @@ static status_t keygen_finalize(uint32_t exp_mode, size_t num_words,
   // maintain security, both of these must be treated as unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarRsaSessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);
@@ -423,7 +423,7 @@ status_t rsa_key_check_2048_finalize(const rsa_2048_public_key_t *public_key,
   // unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarRsaSessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);
@@ -568,7 +568,7 @@ status_t rsa_key_check_3072_finalize(const rsa_3072_public_key_t *public_key,
   // unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarRsaSessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);
@@ -716,7 +716,7 @@ status_t rsa_key_check_4096_finalize(const rsa_4096_public_key_t *public_key,
   // unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarRsaSessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);

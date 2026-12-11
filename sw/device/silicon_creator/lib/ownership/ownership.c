@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 #include "sw/device/silicon_creator/lib/ownership/ownership.h"
@@ -43,7 +44,7 @@ static owner_page_status_t owner_page_validity_check(size_t page,
   }
 
   rom_error_t sealed = ownership_seal_check(page);
-  if (sealed == kErrorOk) {
+  if (launder32(sealed) == kErrorOk) {
     HARDENED_CHECK_EQ(sealed, kErrorOk);
     return kOwnerPageStatusSealed;
   }
@@ -74,7 +75,7 @@ static rom_error_t locked_owner_init(boot_data_t *bootdata,
       owner_block_owner_key_equal() == kHardenedBoolTrue) {
     rom_error_t error =
         ownership_activate(bootdata, /*write_both_pages=*/kHardenedBoolFalse);
-    if (error == kErrorOk) {
+    if (launder32(error) == kErrorOk) {
       HARDENED_CHECK_EQ(error, kErrorOk);
       // Thunk the status of page 0 to Invalid so the next set of validity
       // checks will copy the new page 1 content over to page 0 and establish a
@@ -272,7 +273,7 @@ rom_error_t ownership_init(boot_data_t *bootdata, owner_config_t *config,
 
 rom_error_t ownership_flash_lockdown(boot_data_t *bootdata, boot_log_t *bootlog,
                                      const owner_config_t *config) {
-  if (bootdata->ownership_state == kOwnershipStateLockedOwner) {
+  if (launder32(bootdata->ownership_state) == kOwnershipStateLockedOwner) {
     uint32_t mp_index = 0;
     HARDENED_RETURN_IF_ERROR(owner_block_flash_apply(
         config->flash, kBootSlotA,
@@ -314,7 +315,7 @@ void ownership_pages_lockdown(boot_data_t *bootdata, hardened_bool_t rescue) {
   flash_ctrl_info_perms_set(&kFlashCtrlInfoPageOwnerSlot0, perm);
   flash_ctrl_info_cfg_set(&kFlashCtrlInfoPageOwnerSlot0, cfg);
   flash_ctrl_info_lock(&kFlashCtrlInfoPageOwnerSlot0);
-  if (rescue == kHardenedBoolTrue) {
+  if (launder32(rescue) == kHardenedBoolTrue) {
     // Do not lock page 1 in rescue mode.
     HARDENED_CHECK_EQ(rescue, kHardenedBoolTrue);
     return;

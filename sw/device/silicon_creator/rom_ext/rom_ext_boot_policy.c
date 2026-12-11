@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -71,7 +72,8 @@ rom_error_t rom_ext_boot_policy_manifest_check(const manifest_t *manifest,
       manifest->length > CHIP_BL0_SIZE_MAX) {
     return kErrorBootPolicyBadLength;
   }
-  if (manifest->security_version < boot_data->min_security_version_bl0) {
+  if (launder32(manifest->security_version) <
+      boot_data->min_security_version_bl0) {
     return kErrorBootPolicyRollback;
   }
   HARDENED_CHECK_GE(manifest->security_version,

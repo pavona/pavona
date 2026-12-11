@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -45,7 +46,7 @@ rom_error_t sigverify_rsa_key_get(uint32_t key_id,
   for (; launder32(iter_cnt) < kSigverifyRsaKeysCnt; ++iter_cnt) {
     const sigverify_rom_ext_key_t *k = &kSigverifyRsaKeys[i];
     size_t k_id = sigverify_rsa_key_id_get(&k->key.n);
-    if (launder32(k_id) == key_id) {
+    if (launder32(k_id) == launder32(key_id)) {
       HARDENED_CHECK_EQ(k_id, key_id);
       cand_key_index = i;
     }

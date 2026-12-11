@@ -120,7 +120,7 @@ status_t rsa_decrypt_finalize(const otcrypto_hash_mode_t hash_mode,
   size_t max_plaintext_bytelen = 0;
   HARDENED_TRY(rsa_padding_oaep_max_message_bytelen(hash_mode, num_words,
                                                     &max_plaintext_bytelen));
-  if (plaintext_max_bytelen < max_plaintext_bytelen) {
+  if (launderw(plaintext_max_bytelen) < max_plaintext_bytelen) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_GE(plaintext_max_bytelen, max_plaintext_bytelen);

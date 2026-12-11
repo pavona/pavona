@@ -101,7 +101,7 @@ OT_WARN_UNUSED_RESULT
 static status_t set_context(const uint32_t context[kEd25519ContextWords],
                             const uint32_t context_length) {
   // Ensure that our context length is valid; if not, fail early.
-  if (context_length > kEd25519ContextBytes) {
+  if (launder32(context_length) > kEd25519ContextBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_LE(context_length, kEd25519ContextBytes);
@@ -314,7 +314,7 @@ static status_t ed25519_sign_finalize_inner(uint32_t session_token,
   // maintain security, both of these must be treated as unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarEd25519SessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);
@@ -394,7 +394,7 @@ status_t ed25519_verify_finalize(uint32_t session_token,
   // maintain security, both of these must be treated as unrecoverable errors.
   uint32_t stored_token = 0;
   HARDENED_TRY(acc_dmem_read(1, kAccVarEd25519SessionToken, &stored_token));
-  if (launder32(stored_token) != session_token) {
+  if (launder32(stored_token) != launder32(session_token)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(stored_token, session_token);
