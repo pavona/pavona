@@ -686,11 +686,17 @@ static status_t encode_digest_length(size_t digest_wordlen) {
  * @param read_masked Whether to return the digest in two shares.
  * @param[out] share0 Destination for output (share if `read_masked`).
  * @param[out] share1 Destination for share of output (if `read_masked`).
- * @return Error code.
+ * @return OTCRYPTO_BAD_ARGS if `nwords` exceeds kKmacStateShareSize/4,
+ *   otherwise OK or error.
  */
 OT_WARN_UNUSED_RESULT
 static status_t read_state(size_t nwords, hardened_bool_t read_masked,
                            uint32_t *share0, uint32_t *share1) {
+  // Each share of the state window holds `kKmacStateShareSize` bytes.
+  if (nwords > kKmacStateShareSize / sizeof(uint32_t)) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   const uint32_t kBase = kmac_base();
   const uint32_t kAddrShare0 = kBase + KMAC_STATE_REG_OFFSET;
   const uint32_t kAddrShare1 = kAddrShare0 + kKmacStateShareSize;
@@ -761,7 +767,9 @@ status_t kmac_squeeze_end(size_t digest_wordlen, hardened_bool_t read_masked,
   HARDENED_TRY(
       kmac_squeeze_blocks(nblocks, read_masked, digest_share0, digest_share1));
   digest_share0 += nblocks * keccak_rate_words;
-  digest_share1 += nblocks * keccak_rate_words;
+  if (read_masked == kHardenedBoolTrue) {
+    digest_share1 += nblocks * keccak_rate_words;
+  }
 
   size_t remaining_words = digest_wordlen % keccak_rate_words;
   HARDENED_TRY(
