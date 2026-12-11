@@ -139,6 +139,7 @@ jobs:
       - name: Free disk space
         run: rm -rf /host-android/*
       - name: Bootstrap container
+        shell: bash
         run: |
           source ci/scripts/utils.sh
           retry 5 60 2 apt update -qq
