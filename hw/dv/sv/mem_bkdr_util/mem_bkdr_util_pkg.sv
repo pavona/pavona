@@ -10,6 +10,14 @@ package mem_bkdr_util_pkg;
   import prim_secded_pkg::*;
   import uvm_pkg::*;
 
+  // A data row in the memory.
+  //
+  // The width is arbitrary and can safely be changed in the future. The initial value of 1024 bits
+  // matches the standard width of uvm_hdl_data_t.
+  //
+  // Note that this uses 4-state logic, which allows the row to contain 'x values.
+  typedef logic [1023:0] row_data_t;
+
   // Represents the various forms of error detection / correction supported.
   typedef enum int {
     ErrDetectionNone    = prim_secded_pkg::SecdedNone,
