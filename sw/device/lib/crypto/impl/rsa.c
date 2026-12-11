@@ -164,6 +164,10 @@ static status_t public_key_structural_check(
 
 otcrypto_status_t otcrypto_rsa_keygen_async_start(
     otcrypto_rsa_size_t size, otcrypto_session_token_t *session_token) {
+  if (session_token == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Check that the entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 
@@ -452,8 +456,15 @@ otcrypto_status_t otcrypto_rsa_private_key_construct_and_check_async_start(
     otcrypto_const_word32_buf_t i_q, const otcrypto_unblinded_key_t *public_key,
     otcrypto_blinded_key_t *private_key, hardened_bool_t *key_valid,
     otcrypto_session_token_t *session_token) {
+  if (key_valid == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
   // Defensively mark the private key as invalid to start.
   *key_valid = kHardenedBoolFalse;
+
+  if (public_key == NULL || public_key->key == NULL || session_token == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
 
   // Infer size of key from provided public key.
   otcrypto_rsa_size_t size;
@@ -510,6 +521,11 @@ otcrypto_status_t otcrypto_rsa_private_key_construct_and_check_async_finalize(
     const otcrypto_unblinded_key_t *public_key,
     otcrypto_session_token_t session_token, otcrypto_blinded_key_t *private_key,
     hardened_bool_t *key_valid) {
+  if (public_key == NULL || public_key->key == NULL || private_key == NULL ||
+      key_valid == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Infer size of key from provided public key.
   otcrypto_rsa_size_t size;
   HARDENED_TRY(rsa_size_from_public_key(public_key, &size));
@@ -812,7 +828,7 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     otcrypto_const_word32_buf_t cofactor_share1,
     otcrypto_session_token_t *session_token) {
   if (modulus.data == NULL || cofactor_share0.data == NULL ||
-      cofactor_share1.data == NULL) {
+      cofactor_share1.data == NULL || session_token == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -996,7 +1012,7 @@ otcrypto_status_t otcrypto_rsa_sign_async_start(
     otcrypto_session_token_t *session_token) {
   // Check for NULL pointers.
   if (message_digest.data == NULL || private_key == NULL ||
-      private_key->keyblob == NULL) {
+      private_key->keyblob == NULL || session_token == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -1088,7 +1104,8 @@ otcrypto_status_t otcrypto_rsa_verify_async_start(
     otcrypto_const_word32_buf_t signature,
     otcrypto_session_token_t *session_token) {
   // Check for NULL pointers.
-  if (public_key == NULL || public_key->key == NULL || signature.data == NULL) {
+  if (public_key == NULL || public_key->key == NULL || signature.data == NULL ||
+      session_token == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -1149,7 +1166,8 @@ otcrypto_status_t otcrypto_rsa_verify_async_finalize(
     otcrypto_rsa_padding_t padding_mode, otcrypto_session_token_t session_token,
     hardened_bool_t *verification_result) {
   // Check for NULL pointers.
-  if (message_digest.data == NULL || verification_result == NULL) {
+  if (public_key == NULL || public_key->key == NULL ||
+      message_digest.data == NULL || verification_result == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -1198,7 +1216,7 @@ otcrypto_status_t otcrypto_rsa_encrypt_async_start(
     const otcrypto_hash_mode_t hash_mode, otcrypto_const_byte_buf_t message,
     otcrypto_const_byte_buf_t label, otcrypto_session_token_t *session_token) {
   // Check for NULL pointers.
-  if (public_key == NULL || public_key->key == NULL) {
+  if (public_key == NULL || public_key->key == NULL || session_token == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -1268,7 +1286,8 @@ otcrypto_status_t otcrypto_rsa_encrypt_async_finalize(
     const otcrypto_unblinded_key_t *public_key,
     otcrypto_session_token_t session_token, otcrypto_word32_buf_t ciphertext) {
   // Check for NULL pointers.
-  if (ciphertext.data == NULL) {
+  if (public_key == NULL || public_key->key == NULL ||
+      ciphertext.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -1312,7 +1331,7 @@ otcrypto_status_t otcrypto_rsa_decrypt_async_start(
     otcrypto_session_token_t *session_token) {
   // Check for NULL pointers.
   if (private_key == NULL || private_key->keyblob == NULL ||
-      ciphertext.data == NULL) {
+      ciphertext.data == NULL || session_token == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -1392,7 +1411,8 @@ otcrypto_status_t otcrypto_rsa_decrypt_async_finalize(
     const otcrypto_hash_mode_t hash_mode, otcrypto_const_byte_buf_t label,
     otcrypto_session_token_t session_token, otcrypto_byte_buf_t plaintext,
     size_t *plaintext_bytelen) {
-  if (plaintext.data == NULL || label.data == NULL) {
+  if (plaintext.data == NULL || (label.data == NULL && label.len != 0) ||
+      plaintext_bytelen == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
