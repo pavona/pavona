@@ -247,7 +247,7 @@ rom_error_t owner_block_parse(const owner_block_t *block,
         if (item->version.major != 0)
           return kErrorOwnershipFLSHVersion;
         if (check_only == kHardenedBoolFalse) {
-          if ((hardened_bool_t)config->flash != kHardenedBoolFalse)
+          if (config->flash != (const owner_flash_config_t *)kHardenedBoolFalse)
             return kErrorOwnershipDuplicateItem;
           config->flash = (const owner_flash_config_t *)item;
         } else {
@@ -260,7 +260,8 @@ rom_error_t owner_block_parse(const owner_block_t *block,
         if (item->version.major != 0)
           return kErrorOwnershipINFOVersion;
         if (check_only == kHardenedBoolFalse) {
-          if ((hardened_bool_t)config->info != kHardenedBoolFalse)
+          if (config->info !=
+              (const owner_flash_info_config_t *)kHardenedBoolFalse)
             return kErrorOwnershipDuplicateItem;
           config->info = (const owner_flash_info_config_t *)item;
         } else {
@@ -273,7 +274,8 @@ rom_error_t owner_block_parse(const owner_block_t *block,
         if (item->version.major != 0)
           return kErrorOwnershipRESQVersion;
         if (check_only == kHardenedBoolFalse) {
-          if ((hardened_bool_t)config->rescue != kHardenedBoolFalse)
+          if (config->rescue !=
+              (const owner_rescue_config_t *)kHardenedBoolFalse)
             return kErrorOwnershipDuplicateItem;
           config->rescue = (const owner_rescue_config_t *)item;
           owner_block_rescue_apply(config->rescue);
@@ -287,7 +289,7 @@ rom_error_t owner_block_parse(const owner_block_t *block,
         if (item->version.major != 0)
           return kErrorOwnershipISFBVersion;
         if (check_only == kHardenedBoolFalse) {
-          if ((hardened_bool_t)config->isfb != kHardenedBoolFalse)
+          if (config->isfb != (const owner_isfb_config_t *)kHardenedBoolFalse)
             return kErrorOwnershipDuplicateItem;
           config->isfb = (const owner_isfb_config_t *)item;
         } else {
@@ -376,7 +378,7 @@ rom_error_t owner_block_flash_apply(const owner_flash_config_t *flash,
                                     uint32_t config_side,
                                     uint32_t owner_lockdown,
                                     uint32_t *mp_index) {
-  if ((hardened_bool_t)flash == kHardenedBoolFalse) {
+  if (flash == (const owner_flash_config_t *)kHardenedBoolFalse) {
     // If there is no flash configuration, there is nothing to do in this
     // function.
     return kErrorOk;
@@ -459,7 +461,7 @@ rom_error_t owner_block_flash_apply(const owner_flash_config_t *flash,
 }
 
 rom_error_t owner_block_info_apply(const owner_flash_info_config_t *info) {
-  if ((hardened_bool_t)info == kHardenedBoolFalse)
+  if (info == (const owner_flash_info_config_t *)kHardenedBoolFalse)
     return kErrorOk;
   size_t len = (info->header.length - sizeof(owner_flash_info_config_t)) /
                sizeof(owner_info_page_t);
@@ -491,7 +493,7 @@ rom_error_t owner_block_info_apply(const owner_flash_info_config_t *info) {
 }
 
 rom_error_t owner_block_info_lockdown(const owner_flash_info_config_t *info) {
-  if ((hardened_bool_t)info == kHardenedBoolFalse)
+  if (info == (const owner_flash_info_config_t *)kHardenedBoolFalse)
     return kErrorOk;
   size_t len = (info->header.length - sizeof(owner_flash_info_config_t)) /
                sizeof(owner_info_page_t);
@@ -518,10 +520,11 @@ rom_error_t owner_block_info_isfb_erase_enable(
   if (bootdata->ownership_state != kOwnershipStateLockedOwner)
     return kErrorOk;
   // Check whether the ISFB configuration exists.
-  if ((hardened_bool_t)owner_config->isfb == kHardenedBoolFalse)
+  if (owner_config->isfb == (const owner_isfb_config_t *)kHardenedBoolFalse)
     return kErrorOk;
   // Check whether the FLASH INFO configuration exists.
-  if ((hardened_bool_t)owner_config->info == kHardenedBoolFalse)
+  if (owner_config->info ==
+      (const owner_flash_info_config_t *)kHardenedBoolFalse)
     return kErrorOk;
 
   const owner_flash_info_config_t *info = owner_config->info;
@@ -602,7 +605,7 @@ hardened_bool_t owner_rescue_command_allowed(
     const owner_rescue_config_t *rescue, uint32_t command) {
   // If no rescue configuration is supplied in the owner config, then all rescue
   // commands are allowed.
-  if ((hardened_bool_t)rescue == kHardenedBoolFalse)
+  if (rescue == (const owner_rescue_config_t *)kHardenedBoolFalse)
     return kHardenedBoolTrue;
 
   hardened_bool_t allowed = kHardenedBoolFalse;

@@ -92,7 +92,7 @@ rom_error_t rom_ext_verify(const manifest_t *manifest,
       digest_region.length, &act_digest, flash_exec));
 
   // Perform ISFB checks if the extension is present.
-  if ((hardened_bool_t)owner_config->isfb != kHardenedBoolFalse) {
+  if (owner_config->isfb != (const owner_isfb_config_t *)kHardenedBoolFalse) {
     const manifest_ext_isfb_t *ext_isfb;
     rom_error_t error = manifest_ext_get_isfb(manifest, &ext_isfb);
     if (error == kErrorOk) {

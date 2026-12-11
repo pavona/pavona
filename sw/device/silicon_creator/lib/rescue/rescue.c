@@ -341,8 +341,9 @@ void rescue_state_init(rescue_state_t *state, boot_data_t *bootdata,
   state->config = config;
   state->default_mode = kRescueModeFirmware;
 
-  if ((hardened_bool_t)config == kHardenedBoolFalse) {
-    HARDENED_CHECK_EQ((hardened_bool_t)config, kHardenedBoolFalse);
+  if (config == (const owner_rescue_config_t *)kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(config,
+                      (const owner_rescue_config_t *)kHardenedBoolFalse);
     // If there is no rescue config, then the rescue region starts immediately
     // after the ROM_EXT and ends at the end of the flash bank.
     state->flash_start = CHIP_ROM_EXT_SIZE_MAX;
@@ -384,7 +385,7 @@ rom_error_t rescue_inactivity(rescue_state_t *state) {
 }
 
 hardened_bool_t rescue_enter_on_fail(const owner_rescue_config_t *config) {
-  if ((hardened_bool_t)config != kHardenedBoolFalse) {
+  if (config != (const owner_rescue_config_t *)kHardenedBoolFalse) {
     if (bitfield_bit32_read(config->timeout, RESCUE_ENTER_ON_FAIL_BIT)) {
       return kHardenedBoolTrue;
     }
@@ -410,7 +411,7 @@ hardened_bool_t rescue_detect_entry(const owner_rescue_config_t *config) {
   rescue_detect_t detect = kRescueDetectBreak;
   uint32_t index = 0;
   uint32_t gpio_val = 0;
-  if ((hardened_bool_t)config != kHardenedBoolFalse) {
+  if (config != (const owner_rescue_config_t *)kHardenedBoolFalse) {
     protocol = config->protocol;
     detect = bitfield_field32_read(config->detect, RESCUE_DETECT);
     index = bitfield_field32_read(config->detect, RESCUE_DETECT_INDEX);
