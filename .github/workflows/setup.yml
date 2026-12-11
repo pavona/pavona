@@ -138,13 +138,13 @@ jobs:
       # Container steps cannot reach the host, so the SDK is mounted in.
       - name: Free disk space
         run: rm -rf /host-android/*
+      - uses: actions/checkout@v7
       - name: Bootstrap container
         shell: bash
         run: |
           source ci/scripts/utils.sh
           retry 5 60 2 apt update -qq
           apt-get install -y sudo git curl wget ca-certificates
-      - uses: actions/checkout@v7
       - name: Prepare environment
         uses: ./.github/actions/prepare-env
       - name: Build device software
