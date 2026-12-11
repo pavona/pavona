@@ -352,6 +352,43 @@ status_t pss_verify_invalid_test(void) {
   return OK_STATUS();
 }
 
+static status_t verify_key_mode_mismatch_test(void) {
+  otcrypto_const_word32_buf_t modulus = {
+      .data = kTestModulus,
+      .len = ARRAYSIZE(kTestModulus),
+  };
+  uint32_t public_key_data[ceil_div(kOtcryptoRsa2048PublicKeyBytes,
+                                    sizeof(uint32_t))];
+  otcrypto_unblinded_key_t public_key = {
+      .key_mode = kOtcryptoKeyModeRsaSignPkcs,
+      .key_length = kOtcryptoRsa2048PublicKeyBytes,
+      .key = public_key_data,
+  };
+  TRY(otcrypto_rsa_public_key_construct(kOtcryptoRsaSize2048, modulus,
+                                        kTestPublicExponent, &public_key));
+
+  otcrypto_const_byte_buf_t msg_buf = {.data = kTestMessage,
+                                       .len = kTestMessageLen};
+  uint32_t msg_digest_data[256 / 32];
+  otcrypto_hash_digest_t msg_digest = {
+      .data = msg_digest_data,
+      .len = ARRAYSIZE(msg_digest_data),
+  };
+  TRY(otcrypto_sha2_256(msg_buf, &msg_digest));
+
+  otcrypto_const_word32_buf_t sig_buf = {
+      .data = kValidSignaturePss,
+      .len = ARRAYSIZE(kValidSignaturePss),
+  };
+
+  // Expect a PKCS#1 v1.5 key to be rejected with PSS padding.
+  hardened_bool_t verification_result;
+  TRY_CHECK(otcrypto_rsa_verify(&public_key, msg_digest, kOtcryptoRsaPaddingPss,
+                                sig_buf, &verification_result)
+                .value == kOtcryptoStatusValueBadArgs);
+  return OK_STATUS();
+}
+
 OTTF_DEFINE_TEST_CONFIG();
 
 bool test_main(void) {
@@ -363,5 +400,6 @@ bool test_main(void) {
   EXECUTE_TEST(test_result, pss_sign_test);
   EXECUTE_TEST(test_result, pss_verify_valid_test);
   EXECUTE_TEST(test_result, pss_verify_invalid_test);
+  EXECUTE_TEST(test_result, verify_key_mode_mismatch_test);
   return status_ok(test_result);
 }

@@ -703,11 +703,51 @@ otcrypto_status_t otcrypto_rsa_sign(const otcrypto_blinded_key_t *private_key,
   return otcrypto_rsa_sign_async_finalize(session_token, signature);
 }
 
+/**
+ * Ensure that the key mode matches the RSA sign padding mode.
+ *
+ * Only works for RSA signing keys; do not use with encryption keys.
+ *
+ * @param key_mode Mode for the RSA key.
+ * @param padding_mode RSA signature padding scheme.
+ */
+OT_WARN_UNUSED_RESULT
+static status_t key_mode_padding_check(otcrypto_key_mode_t key_mode,
+                                       otcrypto_rsa_padding_t padding_mode) {
+  switch (launder32(padding_mode)) {
+    case kOtcryptoRsaPaddingPkcs:
+      HARDENED_CHECK_EQ(padding_mode, kOtcryptoRsaPaddingPkcs);
+      if (launder32(key_mode) != kOtcryptoKeyModeRsaSignPkcs) {
+        return OTCRYPTO_BAD_ARGS;
+      }
+      HARDENED_CHECK_EQ(key_mode, kOtcryptoKeyModeRsaSignPkcs);
+      return OTCRYPTO_OK;
+    case kOtcryptoRsaPaddingPss:
+      HARDENED_CHECK_EQ(padding_mode, kOtcryptoRsaPaddingPss);
+      if (launder32(key_mode) != kOtcryptoKeyModeRsaSignPss) {
+        return OTCRYPTO_BAD_ARGS;
+      }
+      HARDENED_CHECK_EQ(key_mode, kOtcryptoKeyModeRsaSignPss);
+      return OTCRYPTO_OK;
+    default:
+      // Invalid padding mode.
+      return OTCRYPTO_BAD_ARGS;
+  }
+
+  // Should be unreachable.
+  HARDENED_TRAP();
+  return OTCRYPTO_FATAL_ERR;
+}
+
 otcrypto_status_t otcrypto_rsa_verify(
     const otcrypto_unblinded_key_t *public_key,
     const otcrypto_hash_digest_t message_digest,
     otcrypto_rsa_padding_t padding_mode, otcrypto_const_word32_buf_t signature,
     hardened_bool_t *verification_result) {
+  if (public_key == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  HARDENED_TRY(key_mode_padding_check(public_key->key_mode, padding_mode));
   otcrypto_session_token_t session_token = 0;
   HARDENED_TRY(
       otcrypto_rsa_verify_async_start(public_key, signature, &session_token));
@@ -953,42 +993,6 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_finalize(
   return OTCRYPTO_OK;
 }
 
-/**
- * Ensure that the key mode matches the RSA sign padding mode.
- *
- * Only works for RSA signing keys; do not use with encryption keys.
- *
- * @param key_mode Mode for the RSA key.
- * @param padding_mode RSA signature padding scheme.
- */
-OT_WARN_UNUSED_RESULT
-static status_t key_mode_padding_check(otcrypto_key_mode_t key_mode,
-                                       otcrypto_rsa_padding_t padding_mode) {
-  switch (launder32(padding_mode)) {
-    case kOtcryptoRsaPaddingPkcs:
-      HARDENED_CHECK_EQ(padding_mode, kOtcryptoRsaPaddingPkcs);
-      if (launder32(key_mode) != kOtcryptoKeyModeRsaSignPkcs) {
-        return OTCRYPTO_BAD_ARGS;
-      }
-      HARDENED_CHECK_EQ(key_mode, kOtcryptoKeyModeRsaSignPkcs);
-      return OTCRYPTO_OK;
-    case kOtcryptoRsaPaddingPss:
-      HARDENED_CHECK_EQ(padding_mode, kOtcryptoRsaPaddingPss);
-      if (launder32(key_mode) != kOtcryptoKeyModeRsaSignPss) {
-        return OTCRYPTO_BAD_ARGS;
-      }
-      HARDENED_CHECK_EQ(key_mode, kOtcryptoKeyModeRsaSignPss);
-      return OTCRYPTO_OK;
-    default:
-      // Invalid padding mode.
-      return OTCRYPTO_BAD_ARGS;
-  }
-
-  // Should be unreachable.
-  HARDENED_TRAP();
-  return OTCRYPTO_FATAL_ERR;
-}
-
 otcrypto_status_t otcrypto_rsa_sign_async_start(
     const otcrypto_blinded_key_t *private_key,
     const otcrypto_hash_digest_t message_digest,
@@ -1158,6 +1162,9 @@ otcrypto_status_t otcrypto_rsa_verify_async_finalize(
 
   // Initialize verification result to false by default.
   *verification_result = kHardenedBoolFalse;
+
+  // Ensure the key mode matches the padding mode.
+  HARDENED_TRY(key_mode_padding_check(public_key->key_mode, padding_mode));
 
   // Infer the RSA size from the public key.
   otcrypto_rsa_size_t size;
