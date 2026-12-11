@@ -30,7 +30,7 @@ rom_error_t isfb_boot_request_process(const manifest_ext_isfb_t *ext,
                                       uint32_t *checks_performed_count) {
   *checks_performed_count = UINT32_MAX;
   if (ext->header.name != kManifestExtIdIsfb ||
-      (hardened_bool_t)owner_config->isfb == kHardenedBoolFalse) {
+      owner_config->isfb == (const owner_isfb_config_t *)kHardenedBoolFalse) {
     return kErrorOwnershipISFBNotPresent;
   }
   const owner_isfb_config_t *isfb = owner_config->isfb;
@@ -130,7 +130,7 @@ rom_error_t isfb_info_flash_erase_policy_get(
     hardened_bool_t manifest_is_node_locked,
     const manifest_ext_isfb_erase_t *ext_isfb_erase,
     hardened_bool_t *erase_en) {
-  if ((hardened_bool_t)owner_config->isfb == kHardenedBoolFalse) {
+  if (owner_config->isfb == (const owner_isfb_config_t *)kHardenedBoolFalse) {
     return kErrorOwnershipISFBNotPresent;
   }
 

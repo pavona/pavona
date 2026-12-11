@@ -313,7 +313,7 @@ static rom_error_t rom_ext_boot(boot_data_t *boot_data, boot_log_t *boot_log,
   ibex_addr_remap_lockdown(0);
   ibex_addr_remap_lockdown(1);
 
-  if (launder32((hardened_bool_t)owner_config.isfb) != kHardenedBoolFalse) {
+  if (launderw((uintptr_t)owner_config.isfb) != (uintptr_t)kHardenedBoolFalse) {
     hardened_bool_t node_locked = manifest->usage_constraints.selector_bits
                                       ? kHardenedBoolTrue
                                       : kHardenedBoolFalse;
