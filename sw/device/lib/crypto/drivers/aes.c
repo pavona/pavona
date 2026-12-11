@@ -63,7 +63,7 @@ static status_t spin_until(uint32_t bit) {
  */
 OT_WARN_UNUSED_RESULT
 static status_t aes_write_key(aes_key_t key) {
-  if (key.sideload != kHardenedBoolFalse) {
+  if (launder32(key.sideload) != kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
     // Nothing to be done; key must be separately loaded from keymgr.
     return OTCRYPTO_OK;
@@ -78,7 +78,7 @@ static status_t aes_write_key(aes_key_t key) {
 
   // Write random words to remaining key registers.
   size_t i = key.key_len;
-  for (; i < kAesKeyWordLenMax; i++) {
+  for (; launderw(i) < kAesKeyWordLenMax; i++) {
     abs_mmio_write32(share0 + i * sizeof(uint32_t), ibex_rnd32_read());
     abs_mmio_write32(share1 + i * sizeof(uint32_t), ibex_rnd32_read());
   }
@@ -278,7 +278,7 @@ static status_t aes_begin(aes_key_t key, const aes_block_t *iv,
   HARDENED_TRY(aes_write_key(key));
 
   // All modes except ECB need to set an IV.
-  if (key.mode != launder32(kAesCipherModeEcb)) {
+  if (launder32(key.mode) != kAesCipherModeEcb) {
     HARDENED_CHECK_NE(key.mode, kAesCipherModeEcb);
     uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
     for (size_t i = 0; i < ARRAYSIZE(iv->data); ++i) {

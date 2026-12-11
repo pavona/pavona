@@ -280,20 +280,20 @@ OT_WARN_UNUSED_RESULT rom_error_t rom_patch_apply(
   for (uint32_t i = 0; i < RV_CORE_IBEX_PARAM_NUM_REGIONS; i++) {
     rom_patch_match_regs_t *match = &patch->table[i];
     size_t enabled = rom_patch_region_enabled(match);
-    if (!enabled) {
+    if (!launderw(enabled)) {
       HARDENED_CHECK_EQ(enabled, 0);
       continue;
     }
     HARDENED_CHECK_NE(enabled, 0);
     uint32_t r_base = rom_patch_region_r_base(match);
     uint32_t r_end = r_base + rom_patch_region_size_bytes(match);
-    if (r_base < min_remap_addr) {
+    if (launder32(r_base) < min_remap_addr) {
       HARDENED_CHECK_LT(r_base, min_remap_addr);
       min_remap_addr = r_base;
     } else {
       HARDENED_CHECK_GE(r_base, min_remap_addr);
     }
-    if (r_end > max_remap_addr) {
+    if (launder32(r_end) > max_remap_addr) {
       HARDENED_CHECK_GT(r_end, max_remap_addr);
       max_remap_addr = r_end;
     } else {

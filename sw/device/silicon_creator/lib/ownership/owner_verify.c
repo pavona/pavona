@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -129,8 +130,8 @@ rom_error_t owner_verify(uint32_t key_alg, const owner_keydata_t *key,
   }
 
   // While ECDSA verify is running in ACC, compute the SPX verify on Ibex.
-  if (category == kOwnershipKeyAlgCategorySpx ||
-      category == kOwnershipKeyAlgCategoryHybrid) {
+  if (launder32(category) == kOwnershipKeyAlgCategorySpx ||
+      launder32(category) == kOwnershipKeyAlgCategoryHybrid) {
     spx = owner_spx_verify(
         key_alg,
         category == kOwnershipKeyAlgCategoryHybrid ? &key->hybrid.spx
@@ -144,8 +145,8 @@ rom_error_t owner_verify(uint32_t key_alg, const owner_keydata_t *key,
   }
 
   // ECDSA should be finished.  Poll for completeion and get the result.
-  if (category == kOwnershipKeyAlgCategoryEcdsa ||
-      category == kOwnershipKeyAlgCategoryHybrid) {
+  if (launder32(category) == kOwnershipKeyAlgCategoryEcdsa ||
+      launder32(category) == kOwnershipKeyAlgCategoryHybrid) {
     ecdsa = sigverify_ecdsa_p256_finish(ecdsa_sig, &ec_flash_exec);
   } else {
     HARDENED_CHECK_EQ(category, kOwnershipKeyAlgCategorySpx);

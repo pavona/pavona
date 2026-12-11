@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -185,7 +186,7 @@ rom_error_t ownership_secret_new(uint32_t prior_key_alg,
   rom_error_t error =
       flash_ctrl_info_read(&kFlashCtrlInfoPageOwnerSecret, 0,
                            sizeof(secret) / sizeof(uint32_t), &secret);
-  if (error != kErrorOk) {
+  if (launder32(error) != kErrorOk) {
     if (kDeviceType == kDeviceSilicon) {
       // This should never happen on silicon because this page is initialized
       // during personalization.

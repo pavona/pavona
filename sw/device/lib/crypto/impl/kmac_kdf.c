@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -96,7 +97,7 @@ otcrypto_status_t otcrypto_kmac_kdf(
   }
 
   // Output key cannot be hardware-backed.
-  if (output_key_material->config.hw_backed != kHardenedBoolFalse) {
+  if (launder32(output_key_material->config.hw_backed) != kHardenedBoolFalse) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(output_key_material->config.hw_backed, kHardenedBoolFalse);

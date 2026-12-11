@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -317,7 +318,7 @@ void kmac_shake256_absorb(const uint8_t *in, size_t inlen) {
   }
 
   // Use byte-wide writes for anything left over.
-  for (; inlen > 0; --inlen, ++in) {
+  for (; launderw(inlen) > 0; --inlen, ++in) {
     abs_mmio_write8(kmac_base() + KMAC_MSG_FIFO_REG_OFFSET, *in);
   }
   HARDENED_CHECK_EQ(inlen, 0);
@@ -334,7 +335,7 @@ void kmac_shake256_absorb_words(const uint32_t *in, size_t inlen) {
   // see the KMAC documentation:
   // hw/ip/kmac/doc/theory_of_operation.md#fifo-depth-and-empty-status
 
-  for (; inlen > 0; --inlen, ++in) {
+  for (; launderw(inlen) > 0; --inlen, ++in) {
     abs_mmio_write32(kmac_base() + KMAC_MSG_FIFO_REG_OFFSET, *in);
   }
   HARDENED_CHECK_EQ(inlen, 0);
@@ -372,7 +373,7 @@ rom_error_t kmac_shake256_squeeze_end(uint32_t *out, size_t outlen) {
       ++idx;
     }
 
-    if (offset == kShake256KeccakRateWords) {
+    if (launderw(offset) == kShake256KeccakRateWords) {
       // If we read all the remaining words, issue `CMD.RUN` to generate more
       // state.
       HARDENED_CHECK_EQ(offset, kShake256KeccakRateWords);

@@ -105,7 +105,7 @@ static status_t hkdf_check_prk(size_t digest_words,
 
   // PRK should be the same length as the digest.
   size_t digest_bytelen = digest_words * sizeof(uint32_t);
-  if (launder32(prk->config.key_length) != digest_bytelen) {
+  if (launder32(prk->config.key_length) != launder32(digest_bytelen)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(prk->config.key_length, digest_bytelen);

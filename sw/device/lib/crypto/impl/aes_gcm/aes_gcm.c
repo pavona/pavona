@@ -545,7 +545,7 @@ status_t aes_gcm_decrypt(const aes_key_t key, const size_t iv_len,
   plaintext += plaintext_bytes_written;
   status_t result = aes_gcm_decrypt_final(
       &ctx, tag_len, tag, &plaintext_bytes_written, plaintext, success);
-  if (*success != kHardenedBoolTrue) {
+  if (launder32(*success) != kHardenedBoolTrue) {
     // Zero the whole plaintext so that the caller does not use unauthenticated
     // data.
     if (ciphertext_len > 0) {
@@ -578,7 +578,7 @@ status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
 
   // Compare the expected tag to the actual tag (in constant time).
   *success = hardened_memeq(expected_tag, tag, tag_len);
-  if (*success != kHardenedBoolTrue) {
+  if (launder32(*success) != kHardenedBoolTrue) {
     // If authentication fails, zero the plaintext so that the caller does not
     // use the unauthenticated decrypted data. We still use `OTCRYPTO_OK`
     // because there was no internal error during the authentication check.

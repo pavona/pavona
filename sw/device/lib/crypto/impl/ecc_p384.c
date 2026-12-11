@@ -132,7 +132,8 @@ otcrypto_status_t otcrypto_p384_public_key_construct(
 
   // Check the key and coordinate lengths.
   HARDENED_TRY(p384_public_key_length_check(public_key));
-  if (x.len != kP384CoordWords || y.len != kP384CoordWords) {
+  if (launder32(x.len) != kP384CoordWords ||
+      launder32(y.len) != kP384CoordWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(x.len, kP384CoordWords);
@@ -198,7 +199,8 @@ otcrypto_status_t otcrypto_p384_public_key_deconstruct(
 
   // Check the key and coordinate lengths.
   HARDENED_TRY(p384_public_key_length_check(public_key));
-  if (x.len != kP384CoordWords || y.len != kP384CoordWords) {
+  if (launder32(x.len) != kP384CoordWords ||
+      launder32(y.len) != kP384CoordWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(x.len, kP384CoordWords);
@@ -237,8 +239,8 @@ otcrypto_status_t otcrypto_p384_private_key_construct(
 
   // Check the key and scalar share lengths.
   HARDENED_TRY(p384_private_key_length_check(private_key));
-  if (scalar_share0.len != kP384MaskedScalarShareWords ||
-      scalar_share1.len != kP384MaskedScalarShareWords) {
+  if (launder32(scalar_share0.len) != kP384MaskedScalarShareWords ||
+      launder32(scalar_share1.len) != kP384MaskedScalarShareWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(scalar_share0.len, kP384MaskedScalarShareWords);
@@ -271,15 +273,15 @@ otcrypto_status_t otcrypto_p384_private_key_deconstruct(
   HARDENED_TRY(p384_mode_check(private_key->config.key_mode));
 
   // Check that the key is exportable.
-  if (private_key->config.exportable != kHardenedBoolTrue) {
+  if (launder32(private_key->config.exportable) != kHardenedBoolTrue) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(private_key->config.exportable, kHardenedBoolTrue);
 
   // Check the key and scalar share lengths.
   HARDENED_TRY(p384_private_key_length_check(private_key));
-  if (scalar_share0.len != kP384MaskedScalarShareWords ||
-      scalar_share1.len != kP384MaskedScalarShareWords) {
+  if (launder32(scalar_share0.len) != kP384MaskedScalarShareWords ||
+      launder32(scalar_share1.len) != kP384MaskedScalarShareWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(scalar_share0.len, kP384MaskedScalarShareWords);

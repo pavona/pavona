@@ -97,7 +97,7 @@ static status_t keymgr_wait_until_done(void) {
   do {
     reg = abs_mmio_read32(keymgr_base() + KEYMGR_OP_STATUS_REG_OFFSET);
     status = bitfield_field32_read(reg, KEYMGR_OP_STATUS_STATUS_FIELD);
-  } while (status == KEYMGR_OP_STATUS_STATUS_VALUE_WIP);
+  } while (launder32(status) == KEYMGR_OP_STATUS_STATUS_VALUE_WIP);
 
   // Clear OP_STATUS by writing back the value we read.
   abs_mmio_write32(keymgr_base() + KEYMGR_OP_STATUS_REG_OFFSET, reg);
@@ -111,7 +111,7 @@ static status_t keymgr_wait_until_done(void) {
   // be possible.
   // The `IDLE` status is left unhandled because the keymgr should never be
   // idle after an operation has been started by the caller.
-  switch (status) {
+  switch (launder32(status)) {
     case KEYMGR_OP_STATUS_STATUS_VALUE_DONE_SUCCESS:
       HARDENED_CHECK_EQ(status, KEYMGR_OP_STATUS_STATUS_VALUE_DONE_SUCCESS);
       return OTCRYPTO_OK;

@@ -93,7 +93,7 @@ void hardened_memshred(uint32_t *dest, size_t word_len) {
   uintptr_t decoy_addr = (uintptr_t)&decoys;
 
   size_t byte_len = word_len * sizeof(uint32_t);
-  for (; count < expected_count; count = launderw(count) + 1) {
+  for (; launderw(count) < expected_count; count = launderw(count) + 1) {
     size_t byte_idx = launderw(random_order_advance(&order)) * sizeof(uint32_t);
     barrierw(byte_idx);
 
@@ -137,7 +137,7 @@ hardened_bool_t hardened_memeq(const uint32_t *lhs, const uint32_t *rhs,
   // The loop is almost token-for-token the one above, but the copy is
   // replaced with something else.
   size_t byte_len = word_len * sizeof(uint32_t);
-  for (; count < expected_count; count = launderw(count) + 1) {
+  for (; launderw(count) < expected_count; count = launderw(count) + 1) {
     size_t byte_idx = launderw(random_order_advance(&order)) * sizeof(uint32_t);
     barrierw(byte_idx);
 

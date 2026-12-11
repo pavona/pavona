@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -95,7 +96,7 @@ rom_error_t rom_ext_verify(const manifest_t *manifest,
   if ((hardened_bool_t)owner_config->isfb != kHardenedBoolFalse) {
     const manifest_ext_isfb_t *ext_isfb;
     rom_error_t error = manifest_ext_get_isfb(manifest, &ext_isfb);
-    if (error == kErrorOk) {
+    if (launder32(error) == kErrorOk) {
       *isfb_check_count = kHardenedBoolFalse;
       RETURN_IF_ERROR(
           isfb_boot_request_process(ext_isfb, owner_config, isfb_check_count));

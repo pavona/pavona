@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -53,7 +54,7 @@ status_t ibex_disable_icache(hardened_bool_t *icache_enabled) {
   }
 
   // If the instruction cache is enabled, disable it.
-  if (*icache_enabled == kHardenedBoolTrue) {
+  if (launder32(*icache_enabled) == kHardenedBoolTrue) {
     CSR_CLEAR_BITS(CSR_REG_CPUCTRL, kCpuctrlICacheMask);
   } else {
     HARDENED_CHECK_EQ(launder32(*icache_enabled), kHardenedBoolFalse);

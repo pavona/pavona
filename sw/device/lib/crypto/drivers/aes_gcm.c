@@ -63,7 +63,7 @@ static status_t spin_until(uint32_t bit) {
  */
 OT_WARN_UNUSED_RESULT
 static status_t write_key(const aes_key_t key) {
-  if (key.sideload != kHardenedBoolFalse) {
+  if (launder32(key.sideload) != kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
     // Nothing to be done; key must be separately loaded from keymgr.
     return OTCRYPTO_OK;
@@ -78,7 +78,7 @@ static status_t write_key(const aes_key_t key) {
 
   // Write random words to remaining key registers.
   size_t i = key.key_len;
-  for (; i < kAesKeyWordLenMax; i++) {
+  for (; launderw(i) < kAesKeyWordLenMax; i++) {
     abs_mmio_write32(share0 + i * sizeof(uint32_t), ibex_rnd32_read());
     abs_mmio_write32(share1 + i * sizeof(uint32_t), ibex_rnd32_read());
   }
@@ -226,7 +226,7 @@ static status_t set_phase(aes_gcm_hw_phase_t phase, size_t num_valid_bytes) {
   // write was accepted.
   uint32_t readback =
       abs_mmio_read32(aes_base() + AES_CTRL_GCM_SHADOWED_REG_OFFSET);
-  if (launder32(readback) != reg) {
+  if (launder32(readback) != launder32(reg)) {
     return OTCRYPTO_RECOV_ERR;
   }
   HARDENED_CHECK_EQ(
@@ -421,7 +421,7 @@ status_t aes_gcm_hw_process(aes_gcm_hw_phase_t phase, size_t len,
   if (phase != kAesGcmHwPhaseAad && phase != kAesGcmHwPhaseText) {
     return OTCRYPTO_BAD_ARGS;
   }
-  if (len == 0) {
+  if (launderw(len) == 0) {
     return OTCRYPTO_OK;
   }
   if (in == NULL) {

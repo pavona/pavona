@@ -561,7 +561,7 @@ otcrypto_status_t otcrypto_rsa_private_key_deconstruct(
   HARDENED_TRY(entropy_complex_check());
 
   // Check that the key is exportable.
-  if (private_key->config.exportable != kHardenedBoolTrue) {
+  if (launder32(private_key->config.exportable) != kHardenedBoolTrue) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(private_key->config.exportable, kHardenedBoolTrue);

@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -195,7 +196,7 @@ static rom_error_t keymgr_wait_until_done(void) {
     reg = abs_mmio_read32(sc_keymgr_base() + KEYMGR_OP_STATUS_REG_OFFSET);
     abs_mmio_write32(sc_keymgr_base() + KEYMGR_OP_STATUS_REG_OFFSET, reg);
     status = bitfield_field32_read(reg, KEYMGR_OP_STATUS_STATUS_FIELD);
-  } while (status == KEYMGR_OP_STATUS_STATUS_VALUE_WIP);
+  } while (launder32(status) == KEYMGR_OP_STATUS_STATUS_VALUE_WIP);
 
   // Check if the key manager reported errors. If it completed an operation
   // successfully, return an OK status. A `WIP` status should not be possible

@@ -134,7 +134,7 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
   }
 
   // Check that the key mode matches the requested block cipher mode.
-  if (memcmp(&aes_key->mode, &aes_mode, sizeof(aes_key->mode)) != 0) {
+  if (launder32(aes_key->mode) != launder32(aes_mode)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(aes_key->mode, aes_mode);
@@ -211,7 +211,7 @@ static status_t num_padded_blocks_get(size_t plaintext_len,
                                       size_t *num_blocks) {
   size_t num_full_blocks = plaintext_len / kAesBlockNumBytes;
 
-  if (padding == kOtcryptoAesPaddingNull) {
+  if (launder32(padding) == kOtcryptoAesPaddingNull) {
     // If no padding mode is given, the last block must be full.
     if (num_full_blocks * kAesBlockNumBytes != plaintext_len) {
       return OTCRYPTO_BAD_ARGS;
@@ -319,8 +319,9 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
   // Check input/output lengths.
   //   - Input length must be nonzero.
   //   - Output length must match number of input blocks.
-  if (cipher_input.len == 0 ||
-      launder32(cipher_output.len) != input_nblocks * kAesBlockNumBytes) {
+  if (launder32(cipher_input.len) == 0 ||
+      launder32(cipher_output.len) !=
+          launder32(input_nblocks) * kAesBlockNumBytes) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(cipher_output.len, input_nblocks * kAesBlockNumBytes);
@@ -328,7 +329,7 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
   // Construct the IV and check its length. ECB mode will ignore the IV, so in
   // this case it is left uninitialized.
   aes_block_t aes_iv;
-  if (aes_mode == launder32(kAesCipherModeEcb)) {
+  if (launder32(aes_mode) == kAesCipherModeEcb) {
     HARDENED_CHECK_EQ(aes_mode, kAesCipherModeEcb);
   } else {
     HARDENED_CHECK_NE(aes_mode, kAesCipherModeEcb);

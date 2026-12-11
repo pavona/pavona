@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -12,7 +13,7 @@ static OT_WARN_UNUSED_RESULT rom_error_t rom_state_get_state_cb(
     const rom_state_t state, const rom_state_cb_t **state_cb) {
   // TODO Start from a random index
   for (size_t idx = 0; idx < state_callbacks_cnt; idx++) {
-    if (launder32(state_callbacks[idx].state) != state) {
+    if (launder32(state_callbacks[idx].state) != launder32(state)) {
       continue;
     }
 

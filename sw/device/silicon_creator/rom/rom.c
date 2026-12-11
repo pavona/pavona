@@ -244,7 +244,7 @@ static rom_error_t rom_init(void) {
 #endif
   if (launder32(check_val) != kHardenedBoolFalse) {
     // Double-check the reset reason.
-    if (launder32(check_val) == reset_reason_check) {
+    if (launder32(check_val) == launder32(reset_reason_check)) {
       HARDENED_CHECK_EQ(check_val, reset_reason_check);
       // Reset reasons equal, do nothing.
     } else {

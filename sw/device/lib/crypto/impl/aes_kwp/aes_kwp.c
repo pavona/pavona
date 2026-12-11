@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -207,7 +208,7 @@ status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
 
   // Check that the first 32 bits of A match the AES-KWP fixed prefix and that
   // the padding length is valid.
-  if (launder32(A[0]) != 0xa65959a6 || pad_len >= kSemiblockBytes) {
+  if (launder32(A[0]) != 0xa65959a6 || launder32(pad_len) >= kSemiblockBytes) {
     *success = kHardenedBoolFalse;
     memset(buf, 0, ciphertext_len);
     return OTCRYPTO_OK;

@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 #include "sw/device/silicon_creator/lib/ownership/isfb.h"
@@ -34,8 +35,8 @@ rom_error_t isfb_boot_request_process(const manifest_ext_isfb_t *ext,
     return kErrorOwnershipISFBNotPresent;
   }
   const owner_isfb_config_t *isfb = owner_config->isfb;
-  if (ext->product_expr_count > isfb->product_words ||
-      ext->product_expr_count > kProductExprMaxCount) {
+  if (launder32(ext->product_expr_count) > isfb->product_words ||
+      launder32(ext->product_expr_count) > kProductExprMaxCount) {
     return kErrorOwnershipISFBProductExpCnt;
   }
 
@@ -61,7 +62,7 @@ rom_error_t isfb_boot_request_process(const manifest_ext_isfb_t *ext,
   uint32_t strike_cnt_bad = 0;
   uint32_t *strike_word = (uint32_t *)strikes;
   size_t i;
-  for (i = 0; i < ARRAYSIZE(strikes); ++i, ++strike_word) {
+  for (i = 0; launderw(i) < ARRAYSIZE(strikes); ++i, ++strike_word) {
     uint32_t strike_bit = ext->strike_mask[i >> 5] & (1 << (i & 31));
     if (launder32(strike_bit) && *strike_word != UINT32_MAX) {
       strike_cnt_bad++;
@@ -94,7 +95,7 @@ rom_error_t isfb_boot_request_process(const manifest_ext_isfb_t *ext,
 
   // The `product_expr_count` boundary check is performed at the beginning of
   // the function.
-  for (i = 0; i < ext->product_expr_count; ++i) {
+  for (i = 0; launderw(i) < ext->product_expr_count; ++i) {
     // The expression below wants to be (expr & mask) == value, but the user of
     // the ISFB feature wants to use the mask value of zero to mark the image as
     // unconstrained.

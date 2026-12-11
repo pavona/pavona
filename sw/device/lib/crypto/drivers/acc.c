@@ -198,7 +198,7 @@ status_t acc_dmem_write(size_t num_words, const uint32_t *src,
   RANDOM_ORDER_HARDENED_CHECK_DONE(iter);
 
   // Ensure the checksum updated the same way here and on ACC.
-  if (launder32(checksum) != acc_load_checksum_get()) {
+  if (launder32(checksum) != launder32(acc_load_checksum_get())) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(checksum, acc_load_checksum_get());
@@ -358,13 +358,14 @@ status_t acc_set_ctrl_software_errs_fatal(bool enable) {
 OT_WARN_UNUSED_RESULT
 static status_t check_app_address_ranges(const acc_app_t *app) {
   // IMEM must not be backwards or empty.
-  if (app->imem_end <= app->imem_start) {
+  if (launderw((uintptr_t)app->imem_end) <= (uintptr_t)app->imem_start) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_LT(app->imem_start, app->imem_end);
 
   // DMEM data section must not be backwards.
-  if (app->dmem_data_end < app->dmem_data_start) {
+  if (launderw((uintptr_t)app->dmem_data_end) <
+      (uintptr_t)app->dmem_data_start) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_LE(app->dmem_data_start, app->dmem_data_end);
@@ -423,7 +424,7 @@ status_t acc_load_app(const acc_app_t app) {
   // Ensure that the checksum matches expectations.
   uint32_t checksum =
       abs_mmio_read32(acc_base() + ACC_LOAD_CHECKSUM_REG_OFFSET);
-  if (launder32(checksum) != app.checksum) {
+  if (launder32(checksum) != launder32(app.checksum)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(checksum, app.checksum);
