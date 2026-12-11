@@ -7,6 +7,11 @@ name: CI
 on:
   pull_request:
   workflow_call:
+    inputs:
+      nightly:
+        description: Run additional tests that are not run for each PR
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -157,8 +162,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: Prepare environment
         uses: ./.github/actions/prepare-env
-      - name: Run fast Verilator tests
-        run: ./ci/scripts/run-verilator-tests.sh egret
+      - name: Run PR Verilator tests
+        run: ./ci/scripts/run-verilator-tests.sh egret pr
+      - name: Run nightly Verilator tests
+        if: ${{ !cancelled() && inputs.nightly }}
+        run: ./ci/scripts/run-verilator-tests.sh egret nightly
       - name: Publish Bazel test results
         uses: ./.github/actions/publish-bazel-test-results
         if: ${{ !cancelled() }}
@@ -176,8 +184,11 @@ jobs:
       - uses: actions/checkout@v7
       - name: Prepare environment
         uses: ./.github/actions/prepare-env
-      - name: Run fast Verilator tests
-        run: ./ci/scripts/run-verilator-tests.sh dragonfly
+      - name: Run PR Verilator tests
+        run: ./ci/scripts/run-verilator-tests.sh dragonfly pr
+      - name: Run nightly Verilator tests
+        if: ${{ !cancelled() && inputs.nightly }}
+        run: ./ci/scripts/run-verilator-tests.sh dragonfly nightly
       - name: Publish Bazel test results
         uses: ./.github/actions/publish-bazel-test-results
         if: ${{ !cancelled() }}

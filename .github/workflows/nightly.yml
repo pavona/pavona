@@ -25,6 +25,8 @@ jobs:
       pull-requests: write
     uses: ./.github/workflows/ci.yml
     secrets: inherit
+    with:
+      nightly: true
 
   # Build non-PQC CW340 bitstream
   chip_egret_cw340:
