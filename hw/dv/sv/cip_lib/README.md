@@ -1,5 +1,9 @@
 # Comportable IP Testbench Architecture
 
+Use the reset-safe CIP flow for new testbenches and tests.
+Documentation for the older flow is retained to support maintenance and migration of existing testbenches.
+Start with [Reset-safe CIP execution](#reset-safe-cip-execution).
+
 ## Overview
 Going along the lines of what it takes to design an IP that adheres to the
 [Comportability Specifications](../../../../doc/contributing/hw/comportability/README.md),
@@ -15,6 +19,33 @@ might be developed for one IP but is actually a good candidate to be added to
 these library classes instead. This doc is instead intended to provide the user
 a foray into what these are and how are the meant to be used.
 
+## Reset-safe CIP execution
+
+Use `cip_rand_rst_safe_base_vseq` as the parent for new functional virtual sequences.
+A block base sequence can provide this inheritance.
+Put functional stimulus in `main_thread()`.
+The inherited sequence body owns termination of that work when reset occurs.
+The `reset_trigger_thread()` task controls reset sequencing.
+This flow does not use `can_reset_with_csr_accesses` to request a quiet period before reset.
+Use `cip_rst_safe_stress_all_vseq` to run functional children under a shared reset owner.
+
+For common CSR, memory, and TL tests, use `cip_rst_safe_common_test` with the block's configuration and register-model types.
+Its default environment is `cip_rst_safe_common_env`.
+A block can supply a specialized common environment when it needs additional connections or components.
+The common test creates the selected sequence with the block's types.
+It does not require an empty block-specific sequence class for each common test.
+
+Dedicated sequences implement CSR tests, partial memory accesses, mixed CSR/memory traffic, TL access errors, and TL integrity recovery.
+Shared access helpers remain in the reset-safe base; workload-specific history belongs in the dedicated sequences.
+The reset-safe base rejects the old `stress_all_with_rand_reset` and `csr_mem_rw_with_rand_reset` common selectors.
+Use the dedicated reset-safe sequences instead of those selectors.
+
+Migration is not complete.
+Pass-through memory integrity, interrupt, alert, shadow-register, and security fault-injection workloads still need further migration.
+Preserve required behavior and validate each replacement before removing its existing callers and helpers.
+Retain documentation for existing code until that code is removed.
+Do not use the older execution flow as the basis for new testbenches.
+See the [reset-safe porting guide](../../../../doc/contributing/dv/methodology/pavona_reset_safe_porting_guide.md) for the migration procedure.
 
 ## CIP environment block diagram
 ![CIP environment block diagram](./doc/env.svg)
@@ -87,13 +118,15 @@ Apart from these, there are several common settings such as `zero_delays`,
 `clk_freq_mhz`, which are randomized as well as knobs such as `en_scb` and
 `en_cov` to turn on/off scoreboard and coverage collection respectively.
 
-Another setting that can be configured is `can_reset_with_csr_accesses`. This
-should be set to true by environments for IPs that support resets when CSR
-accesses are in flight. For this to work properly, the environment must avoid
-checking correctness of CSR reads if a reset happens while the read is in
-progress. Any vseqs must also make sure to complete when a reset is asserted.
-This flag governs the behavior of `run_seq_with_rand_reset_vseq`, described
-below.
+**Existing flow: maintenance reference.**
+The following setting applies to the older reset helper, not to reset-safe execution.
+Do not copy this reset-control mechanism into new testbenches.
+
+The older flow uses the `can_reset_with_csr_accesses` setting to control reset timing.
+Set it to true only when the environment can handle reset during CSR accesses.
+The environment must not check the results of reads interrupted by reset.
+The running virtual sequence must finish during reset.
+This flag governs the behavior of `run_seq_with_rand_reset_vseq`, described below.
 
 The base class provides a virtual method called `initialize()` which is called
 in `cip_base_test::build_phase` to create some of the objects listed above. If
@@ -192,6 +225,14 @@ class cip_base_env #(type CFG_T               = cip_base_env_cfg,
 ```
 
 ### cip_base_vseq
+
+This section is a maintenance reference for the older execution flow.
+Do not refactor this class.
+Do not use this class as the parent for new or migrated virtual sequences.
+Use the [reset-safe CIP execution flow](#reset-safe-cip-execution) instead.
+Review useful helpers and integrate their required behavior into the reset-safe flow.
+This class and its documentation remain until its users and package references are removed.
+
 This is the base virtual sequence class that will run on the cip virtual
 sequencer. This base class provides 'sequencing' set of tasks such as
 `dut_init()` and `dut_shutdown()` which are called within `pre_start` and
@@ -224,34 +265,33 @@ Some examples:
   response (with `d_error` = 1), but also triggers a fatal alert and updates status CSRs
   such as `ERR_CODE`. The list of CSRs that are impacted by this alert event, maintained
   in `cfg.tl_intg_alert_fields`, are also checked for correctness.
-* **task run_seq_with_rand_reset_vseq**: This task runs a provided sequence
-  while injecting TL errors with `run_tl_errors_vseq`. After a randomized wait,
-  it injects a reset. Once the reset is complete, it reads all the CSRs to check
-  that they contain their expected reset values.
+* **task run_seq_with_rand_reset_vseq**: This task runs a provided sequence while injecting TL errors with `run_tl_errors_vseq`.
+  After a randomized wait, it injects a reset.
+  After reset, it reads all the CSRs and checks their expected reset values.
 
-  The provided sequence must make sure not to drive a reset itself. The reset
-  that would be driven in `dut_init` is disabled in this task by setting the
-  sequence's `do_apply_reset` value to zero, but this behavior needs to be
-  passed on to any sub-sequence that it wishes to spawn by ensuring that they
-  also have `do_apply_reset=0`. An example from `hmac_stress_all_vseq.sv`:
+  The provided sequence must make sure not to drive a reset itself.
+  The helper sets the sequence's `do_apply_reset` value to zero to disable its `dut_init` reset.
+  The sequence must also disable reset in any child sequences that it starts.
+  The following example from `hmac_stress_all_vseq.sv` explains existing callers.
+  Do not use it as a pattern for new tests.
+
+  ```systemverilog
+  // Keep child reset disabled when the calling sequence owns reset.
+  if (do_apply_reset) begin
+    hmac_vseq.do_apply_reset = $urandom_range(0, 1);
+  end else begin
+    hmac_vseq.do_apply_reset = 0;
+  end
   ```
-  // randomly trigger internal dut_init reset sequence
-  // disable any internal reset if used in stress_all_with_rand_reset vseq
-  if (do_dut_init) hmac_vseq.do_dut_init = $urandom_range(0, 1);
-  else hmac_vseq.do_dut_init = 0;
-  ```
 
-  The exact mechanism for injecting this reset is configured by the
-  `can_reset_with_csr_accesses` flag from `cip_base_env_cfg` (described
-  elsewhere in this document). If the flag is false, the task is careful to wait
-  until there are no outstanding CSR accesses before it injects the reset. It
-  then injects the reset and uses `disable fork` to kill the sequence that was
-  being run.
+  The `can_reset_with_csr_accesses` flag from `cip_base_env_cfg` selects the reset mechanism.
+  If the flag is false, the task waits for no outstanding CSR accesses before it injects reset.
+  It then injects the reset and uses `disable fork` to kill the sequence that was being run.
 
-  If the flag is true, the task injects the reset at any time it feels
-  appropriate. It then asserts that the sequence that was running has run to
-  completion before the reset is de-asserted, which means it does not need to
-  kill the process.
+  If the flag is true, the task can inject reset while CSR accesses are in flight.
+  It checks that the running sequence has completed before reset is deasserted.
+  It therefore does not need to kill that process.
+
 * **task run_same_csr_outstanding_vseq**: This task tests the same CSR with
   non-blocking accesses as the regular CSR sequences don't cover that due to
   limitation of uvm_reg.
@@ -270,8 +310,7 @@ class cip_base_vseq #(type RAL_T               = dv_base_reg_block,
                       type COV_T               = cip_base_env_cov,
                       type VIRTUAL_SEQUENCER_T = cip_base_virtual_sequencer) extends uvm_sequence;
 ```
-All virtual sequences in the extended IP will eventually extend from this class and
-can hence, call these tasks and functions directly as needed.
+In the older flow, block virtual sequences extend this class and can call these tasks and functions directly.
 
 ### cip_base_test
 This basically creates the IP UVM env and its env cfg class instance. Any env cfg
@@ -297,6 +336,11 @@ This is extended class of tl_seq_item to generate correct integrity values in
 `a_user` and `d_user`.
 
 ## Extending from CIP library classes
+
+This example is retained as a maintenance reference for existing testbenches.
+It describes the older execution flow, not the starting point for a new testbench.
+Use the [reset-safe CIP execution flow](#reset-safe-cip-execution) for new development.
+
 Let's say we are verifying an actual comportable IP `uart` which has `uart_tx`
 and `uart_rx` interface. User then develops the `uart_agent` to be able to talk
 to that interface. User invokes the `ralgen` tool to generate the `uart_reg_block`,
