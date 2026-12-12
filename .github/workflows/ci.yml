@@ -196,7 +196,16 @@ jobs:
   # CW310 FPGA jobs
   execute_tests_cw310:
     name: Egret CW310 Tests
-    needs: chip_egret_cw310
+    needs:
+      - chip_egret_cw310
+      - slow_lint
+      - sw_build_test
+      - df_sw_build_test
+      - acc_standalone_tests
+      - acc_crypto_tests
+      - qemu_smoketest
+      - verilator_egret
+      - verilator_dragonfly
     uses: ./.github/workflows/egret-cw310-pr.yml
     secrets: inherit
     with:
