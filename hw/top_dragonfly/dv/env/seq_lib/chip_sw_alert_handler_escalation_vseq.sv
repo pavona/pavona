@@ -14,6 +14,14 @@ class chip_sw_alert_handler_escalation_vseq extends chip_sw_base_vseq;
 
     super.body();
 
+    // The injected fault leaves fatal alerts asserted until reset, so skip the alert sweep that
+    // cip_base_vseq runs at the end of a sequence.
+    expect_fatal_alerts = 1'b1;
+
+    // Skip the re-initialization after the body task exits, which would reset the chip with
+    // accesses still in flight.
+    do_dut_init = 1'b0;
+
     // ensure we see NMI handler trigger from C side
     `DV_SPINWAIT(wait(cfg.sw_logger_vif.printed_log == "Keymgr entered Init State");,
              "timeout waiting for C side keymgr init acknowledgement",

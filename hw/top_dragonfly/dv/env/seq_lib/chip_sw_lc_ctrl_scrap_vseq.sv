@@ -90,6 +90,14 @@ class chip_sw_lc_ctrl_scrap_vseq extends chip_sw_lc_base_vseq;
   virtual task body();
     bit [BUS_DW-1:0] state;
     super.body();
+
+    // The injected fault leaves fatal alerts asserted until reset, so skip the alert sweep that
+    // cip_base_vseq runs at the end of a sequence.
+    expect_fatal_alerts = 1'b1;
+
+    // Skip the re-initialization after the body task exits, which would reset the chip with
+    // accesses still in flight.
+    do_dut_init = 1'b0;
     // tell SW whether the transition is done by JTAG or SW
     sw_symbol_backdoor_overwrite("kPerformTransitionBySW", {perform_transition_via_sw});
 
