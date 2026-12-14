@@ -63,6 +63,15 @@ static inline void block_inc32(aes_block_t *block) {
 }
 
 /**
+ * Overwrite an AES block with random data; used as a cleanup guard.
+ *
+ * @param block AES block to shred.
+ */
+OT_USED static void aes_block_shred(aes_block_t *block) {
+  hardened_memshred(block->data, kAesBlockNumWords);
+}
+
+/**
  * One-shot version of the AES encryption API for a single block.
  */
 OT_WARN_UNUSED_RESULT
@@ -191,13 +200,11 @@ static status_t aes_gcm_hash_subkey(const aes_key_t key, ghash_context_t *ctx) {
   // AES-CTR's final XOR with the plaintext does nothing.
   aes_block_t zero;
   memset(zero.data, 0, kAesBlockNumBytes);
-  aes_block_t hash_subkey;
+  aes_block_t hash_subkey __attribute__((cleanup(aes_block_shred)));
   HARDENED_TRY(aes_encrypt_block(key, &zero, &zero, &hash_subkey));
 
   // Set the key for the GHASH context.
   ghash_init_subkey(hash_subkey.data, ctx);
-
-  hardened_memshred(hash_subkey.data, ARRAYSIZE(hash_subkey.data));
 
   return OTCRYPTO_OK;
 }
@@ -292,7 +299,7 @@ status_t aes_gcm_encrypt(const aes_key_t key, const size_t iv_len,
                          const uint8_t *plaintext, const size_t aad_len,
                          const uint8_t *aad, const size_t tag_len,
                          uint32_t *tag, uint8_t *ciphertext) {
-  aes_gcm_context_t ctx;
+  aes_gcm_context_t ctx __attribute__((cleanup(aes_gcm_context_shred)));
   HARDENED_TRY(aes_gcm_encrypt_init(key, iv_len, iv, &ctx));
   HARDENED_TRY(aes_gcm_update_aad(&ctx, aad_len, aad));
   size_t ciphertext_bytes_written;
@@ -535,7 +542,7 @@ status_t aes_gcm_decrypt(const aes_key_t key, const size_t iv_len,
                          const uint32_t *tag, uint8_t *plaintext,
                          hardened_bool_t *success) {
   *success = kHardenedBoolFalse;
-  aes_gcm_context_t ctx;
+  aes_gcm_context_t ctx __attribute__((cleanup(aes_gcm_context_shred)));
   HARDENED_TRY(aes_gcm_decrypt_init(key, iv_len, iv, &ctx));
   HARDENED_TRY(aes_gcm_update_aad(&ctx, aad_len, aad));
   uint8_t *plaintext_base = plaintext;
@@ -588,4 +595,9 @@ status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
   }
   HARDENED_CHECK_EQ(*success, kHardenedBoolTrue);
   return OTCRYPTO_OK;
+}
+
+void aes_gcm_context_shred(aes_gcm_context_t *ctx) {
+  hardened_memshred((uint32_t *)ctx,
+                    sizeof(aes_gcm_context_t) / sizeof(uint32_t));
 }
