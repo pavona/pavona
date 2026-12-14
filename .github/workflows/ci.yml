@@ -128,7 +128,7 @@ jobs:
             files_altered="$(git diff origin/${GITHUB_BASE_REF:-main} --name-only)"
           fi
 
-          echo "docs_only=$(ci/scripts/docs-only.sh ${files_altered[@]})" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$(ci/scripts/docs-only.sh --base-ref=origin/${GITHUB_BASE_REF:-main} ${files_altered[@]})" >> "$GITHUB_OUTPUT"
     outputs:
       docs_only: ${{ steps.file_diff.outputs.docs_only }}
 
