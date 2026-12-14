@@ -25,10 +25,16 @@ class cip_base_virtual_sequencer #(type CFG_T = cip_base_env_cfg,
   // The reset-safe environment connects these ports; legacy connections stay unchanged.
   uvm_tlm_analysis_fifo #(alert_esc_seq_item) alert_observation_fifos[string];
 
+  // The common interrupt test consumes its own immutable pin observations. It must not sample
+  // the interface or consume a scoreboard subscription. The legacy environment leaves this
+  // FIFO unconnected; the reset-safe environment supplies the baseline and subsequent changes.
+  uvm_tlm_analysis_fifo #(cip_intr_item) intr_observation_fifo;
+
   `uvm_component_new
 
   virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
+    intr_observation_fifo = new("intr_observation_fifo", this);
     foreach (cfg.list_of_alerts[i]) begin
       string alert_name = cfg.list_of_alerts[i];
       alert_observation_fifos[alert_name] = new({"alert_observation_fifo_", alert_name}, this);
@@ -39,6 +45,7 @@ class cip_base_virtual_sequencer #(type CFG_T = cip_base_env_cfg,
     // No observation from an earlier reset epoch may satisfy a new response check.
     // Derived virtual sequencers must call this hook as well as flushing their local FIFOs.
     foreach (alert_observation_fifos[i]) alert_observation_fifos[i].flush();
+    intr_observation_fifo.flush();
   endfunction : handle_reset_assertion
 
 endclass

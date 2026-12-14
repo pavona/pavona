@@ -15,6 +15,7 @@
 // vseqs
 `include "cip_base_vseq.sv"
 `include "cip_rand_rst_safe_base_vseq.sv"
+`include "cip_rst_safe_intr_test_vseq.sv"
 `include "cip_rst_safe_tl_errors_vseq.sv"
 `include "cip_rst_safe_csr_vseq.sv"
 `include "cip_rst_safe_mem_partial_access_vseq.sv"
