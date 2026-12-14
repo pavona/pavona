@@ -67,6 +67,7 @@ load(
 load(
     "@pavona_pavona//hw/top:defs.bzl",
     "ALL_TOPS",
+    "pavona_if_ip",
     "pavona_select_top",
 )
 load(
@@ -292,7 +293,11 @@ def pavona_binary(name, exec_env, **kwargs):
 def pavona_test(
         name,
         srcs = [],
-        kind = "flash",
+        kind = pavona_if_ip(
+            "flash_ctrl",
+            "flash",
+            "ram",
+        ),
         deps = [],
         copts = [],
         defines = [],
