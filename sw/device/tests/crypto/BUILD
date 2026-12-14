@@ -232,6 +232,7 @@ pavona_test(
     deps = [
         ":aes_gcm_testvectors",
         "//sw/device/lib/base:memory",
+        "//sw/device/lib/crypto/drivers:aes",
         "//sw/device/lib/crypto/drivers:entropy",
         "//sw/device/lib/crypto/drivers:rv_core_ibex",
         "//sw/device/lib/crypto/impl/aes_gcm",
