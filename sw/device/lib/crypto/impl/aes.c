@@ -68,6 +68,7 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
     switch (launder32(cdi_sel)) {
       case kOtcryptoKeyCdiSealing:
         HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiSealing);
+        aes_key->cdi = kAesKeyCdiSealing;
 #ifdef HAS_KEYMGR_DPE
         HARDENED_TRY(
             keymgr_generate_key_aes(diversification, kKeymgrSlotSealing));
@@ -78,6 +79,7 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
         break;
       case kOtcryptoKeyCdiAttestation:
         HARDENED_CHECK_EQ(cdi_sel, kOtcryptoKeyCdiAttestation);
+        aes_key->cdi = kAesKeyCdiAttestation;
 #ifdef HAS_KEYMGR_DPE
         HARDENED_TRY(
             keymgr_generate_key_aes(diversification, kKeymgrSlotAttestation));
@@ -102,6 +104,8 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
     HARDENED_TRY(keyblob_to_shares(blinded_key, &share0, &share1));
     aes_key->key_shares[0] = share0;
     aes_key->key_shares[1] = share1;
+    // Only sideloaded keys use the CDI; set a fixed value for the checksum.
+    aes_key->cdi = kAesKeyCdiSealing;
   } else {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -141,6 +145,9 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
 
   // Set the AES key length (in words).
   aes_key->key_len = keyblob_share_num_words(blinded_key->config);
+
+  // Create the checksum of the key and store it in the key structure.
+  aes_key->checksum = aes_key_integrity_checksum(aes_key);
 
   return OTCRYPTO_OK;
 }
