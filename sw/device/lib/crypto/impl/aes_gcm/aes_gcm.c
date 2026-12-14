@@ -31,6 +31,8 @@ enum {
 };
 static_assert(kAesBlockNumBytes == (1 << kAesBlockLog2NumBytes),
               "kAesBlockLog2NumBytes does not match kAesBlockNumBytes");
+static_assert(kAesGcmMaxTagWords <= kAesBlockNumWords,
+              "An AES-GCM tag must fit into one AES block");
 
 /**
  * Increment a 32-bit big-endian word.
@@ -159,7 +161,7 @@ static status_t aes_gcm_gctr(const aes_key_t key, aes_block_t *iv,
     input_len -= kAesBlockNumBytes - partial_len;
 
     // Process the block.
-    aes_block_t block_out;
+    aes_block_t block_out __attribute__((cleanup(aes_block_shred)));
     HARDENED_TRY(gctr_process_block(key, iv, partial, &block_out));
     memcpy(output, block_out.data, kAesBlockNumBytes);
     output += kAesBlockNumBytes;
@@ -270,17 +272,17 @@ static status_t aes_gcm_get_tag(aes_gcm_context_t *ctx, size_t tag_len,
 
   // Finish computing S by appending (len64(A) || len64(C)).
   ghash_update(&ctx->ghash_ctx, kAesBlockNumBytes, (unsigned char *)last_block);
-  aes_block_t s;
+  aes_block_t s __attribute__((cleanup(aes_block_shred)));
   ghash_final(&ctx->ghash_ctx, s.data);
 
   // Compute the tag T = GCTR(K, J0, S).
-  uint32_t full_tag[kAesBlockNumWords];
+  aes_block_t full_tag __attribute__((cleanup(aes_block_shred)));
   size_t full_tag_len;
-  aes_block_t empty = {.data = {0}};
+  aes_block_t empty __attribute__((cleanup(aes_block_shred))) = {.data = {0}};
   HARDENED_TRY(aes_gcm_gctr(ctx->key, &ctx->initial_counter_block,
                             /*partial_len=*/0, &empty, kAesBlockNumBytes,
                             (unsigned char *)s.data, &full_tag_len,
-                            (unsigned char *)full_tag));
+                            (unsigned char *)full_tag.data));
 
   // Sanity check.
   if (full_tag_len != kAesBlockNumBytes) {
@@ -290,7 +292,7 @@ static status_t aes_gcm_get_tag(aes_gcm_context_t *ctx, size_t tag_len,
   // Truncate the tag if needed. NIST requires we take the most significant
   // bits in big-endian representation, which corresponds to the least
   // significant bits in Ibex's little-endian representation.
-  hardened_memcpy(tag, full_tag, tag_len);
+  hardened_memcpy(tag, full_tag.data, tag_len);
   return OTCRYPTO_OK;
 }
 
@@ -577,14 +579,14 @@ status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
   if (tag_len > kAesGcmMaxTagWords) {
     return OTCRYPTO_BAD_ARGS;
   }
-  uint32_t expected_tag[kAesGcmMaxTagWords];
+  aes_block_t expected_tag __attribute__((cleanup(aes_block_shred)));
   size_t bytes_written;
   HARDENED_TRY(
-      aes_gcm_final(ctx, tag_len, expected_tag, &bytes_written, output));
+      aes_gcm_final(ctx, tag_len, expected_tag.data, &bytes_written, output));
   *output_len = bytes_written;
 
   // Compare the expected tag to the actual tag (in constant time).
-  *success = hardened_memeq(expected_tag, tag, tag_len);
+  *success = hardened_memeq(expected_tag.data, tag, tag_len);
   if (launder32(*success) != kHardenedBoolTrue) {
     // If authentication fails, zero the plaintext so that the caller does not
     // use the unauthenticated decrypted data. We still use `OTCRYPTO_OK`
