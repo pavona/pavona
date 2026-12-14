@@ -363,8 +363,10 @@ status_t aes_end(aes_block_t *iv) {
   abs_mmio_write32_shadowed(aes_base() + AES_CTRL_SHADOWED_REG_OFFSET,
                             ctrl_reg);
 
-  HARDENED_TRY(spin_until(AES_STATUS_IDLE_BIT));
+  return spin_until(AES_STATUS_IDLE_BIT);
+}
 
+status_t aes_clear(void) {
   uint32_t trigger_reg = 0;
   trigger_reg = bitfield_bit32_write(
       trigger_reg, AES_TRIGGER_KEY_IV_DATA_IN_CLEAR_BIT, true);
