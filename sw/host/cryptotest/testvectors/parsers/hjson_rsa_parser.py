@@ -19,7 +19,6 @@ def parse_test_vectors(raw_data, security_level):
         test_vec = {
             "vendor": "manual",
             "test_case_id": count,
-            "algorithm": "rsa",
             "operation": "verify",
             "security_level": security_level,
             "padding": "pkcs1_1.5",

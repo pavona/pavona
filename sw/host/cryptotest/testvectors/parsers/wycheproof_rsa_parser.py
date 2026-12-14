@@ -85,7 +85,6 @@ def parse_test_vectors(raw_data, args):
             test_vec = {
                 "vendor": "wycheproof",
                 "test_case_id": test["tcId"],
-                "algorithm": "rsa",
                 "operation": args.operation,
                 "padding": args.padding,
                 "security_level": int(args.security_level),

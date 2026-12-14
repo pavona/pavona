@@ -28,9 +28,9 @@
         "type": "integer"
       },
       "algorithm": {
-        "description": "Should be rsa, or the ACVP algorithm the test came from",
+        "description": "The ACVP algorithm the test came from",
         "type": "string",
-        "enum": ["rsa", "RSA"]
+        "enum": ["RSA"]
       },
       "mode": {
         "description": "ACVP mode the test came from",
