@@ -5,7 +5,7 @@ RACL Control can be configured through its [registers](./registers.md).
 ## RACL Policies
 
 Each RACL policy has a register named after the policy which contains a permission bitmap for read and write permissions for each of the roles defined in the top-level configuration.
-The exact register layout is defined in [RACL: Register Access Control List](../../../../../doc/contributing/hw/racl/README.md#racl-policies).
+The exact register layout is defined in [Theory of Operation](theory_of_operation.md#racl-policies).
 Once set, the policies (i.e. permission bitmaps) are distributed to all subscribing IPs and used for subsequent RACL access checks.
 
 ## Interrupts
