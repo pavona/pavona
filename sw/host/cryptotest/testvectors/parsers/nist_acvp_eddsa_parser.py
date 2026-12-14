@@ -36,7 +36,7 @@ def parse_sigver(data):
             test_vectors.append({
                 "vendor": "acvp",
                 "test_case_id": test["tcId"],
-                "algorithm": "ed25519",
+                "algorithm": "EDDSA",
                 "operation": "verify",
                 "sign_mode": sign_mode,
                 "message": message,
@@ -69,7 +69,7 @@ def parse_siggen(data):
             test_vectors.append({
                 "vendor": "acvp",
                 "test_case_id": test["tcId"],
-                "algorithm": "ed25519",
+                "algorithm": "EDDSA",
                 "operation": "sign",
                 "sign_mode": sign_mode,
                 "private_key": d,
