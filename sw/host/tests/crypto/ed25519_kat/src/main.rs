@@ -42,7 +42,6 @@ struct Ed25519TestCase {
     vendor: String,
     #[serde(default)]
     test_case_id: usize,
-    algorithm: String,
     operation: String,
     sign_mode: String,
     message: Vec<u8>,
@@ -158,7 +157,6 @@ fn run_ed25519_testcase(
         test_case.test_case_id,
         test_case.operation
     );
-    assert_eq!(test_case.algorithm.as_str(), "ed25519");
 
     CryptotestCommand::Ed25519.send(spi_console)?;
 

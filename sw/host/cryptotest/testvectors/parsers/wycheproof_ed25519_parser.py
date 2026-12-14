@@ -30,7 +30,6 @@ def parse_test_vectors(raw_data):
             test_vec = {
                 "vendor": "wycheproof",
                 "test_case_id": test["tcId"],
-                "algorithm": "ed25519",
                 "operation": "verify",
                 "sign_mode": "eddsa",
                 "message": list(bytes.fromhex(test["msg"])),
