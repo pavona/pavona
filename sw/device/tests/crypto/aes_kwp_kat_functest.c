@@ -1,8 +1,10 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
 #include "sw/device/lib/base/hardened_memory.h"
+#include "sw/device/lib/crypto/drivers/aes.h"
 #include "sw/device/lib/crypto/drivers/entropy.h"
 #include "sw/device/lib/crypto/impl/aes_kwp/aes_kwp.h"
 #include "sw/device/lib/crypto/impl/status.h"
@@ -61,7 +63,9 @@ static status_t aes_kwp_wrap_kat(const uint32_t *kek, size_t kek_words,
   uint64_t t = profile_start();
   status_t err = aes_kwp_wrap(aes_kek, act_ctext, ptext_bytes);
   profile_end_and_print(t, "aes_kwp_wrap");
+  status_t clear_err = aes_clear();
   TRY(err);
+  TRY(clear_err);
   TRY_CHECK_ARRAYS_EQ(act_ctext, ctext, ctext_words);
 
   // Check that the last word of the "actual ciphertext" buffer is still the
@@ -103,7 +107,9 @@ static status_t aes_kwp_unwrap_kat(const uint32_t *kek, size_t kek_words,
       aes_kwp_unwrap(aes_kek, act_ptext, ctext_words * sizeof(uint32_t),
                      &success, &act_ptext_len);
   profile_end_and_print(t, "aes_kwp_unwrap");
+  status_t clear_err = aes_clear();
   TRY(err);
+  TRY(clear_err);
 
   // Check results.
   if (valid) {

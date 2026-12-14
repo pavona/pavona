@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -33,6 +34,11 @@ extern "C" {
  * the ciphertext, which is the plaintext length rounded up to the next
  * multiple of 64 bits, plus 64 bits.
  *
+ * Leaves the key encryption key and the data in the AES block. aes_end() does
+ * not clear them. The caller must call aes_clear() on every exit, including
+ * error returns. otcrypto_key_wrap() in impl/key_transport.c does this in its
+ * public wrapper.
+ *
  * @param kek Key encryption key, AES key to encrypt with.
  * @param[in,out] buf Plaintext to wrap; overwritten by the ciphertext.
  * @param plaintext_len Plaintext length in bytes.
@@ -63,6 +69,11 @@ status_t aes_kwp_wrap(const aes_key_t kek, uint32_t *buf,
  * only that there were no errors during execution. The caller must check both
  * the returned status and the `success` parameter before reading the
  * plaintext.
+ *
+ * Leaves the key encryption key and the data in the AES block. aes_end() does
+ * not clear them. The caller must call aes_clear() on every exit, including
+ * error returns. otcrypto_key_unwrap() in impl/key_transport.c does this in
+ * its public wrapper.
  *
  * @param kek Key encryption key, AES key to decrypt with.
  * @param[in,out] buf Ciphertext to unwrap; overwritten by the plaintext.

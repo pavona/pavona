@@ -5,8 +5,10 @@
 
 #include "sw/device/lib/crypto/include/key_transport.h"
 
+#include "sw/device/lib/base/hardened.h"
 #include "sw/device/lib/base/hardened_memory.h"
 #include "sw/device/lib/base/memory.h"
+#include "sw/device/lib/crypto/drivers/aes.h"
 #include "sw/device/lib/crypto/drivers/entropy.h"
 #include "sw/device/lib/crypto/impl/aes_kwp/aes_kwp.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
@@ -137,11 +139,14 @@ otcrypto_status_t otcrypto_wrapped_key_len(const otcrypto_key_config_t config,
  * Also checks the key's integrity and mode.
  *
  * @param key_kek Blinded key encryption key.
+ * @param sideloaded Whether the caller clears the sideload slot; must be
+ *   `kHardenedBoolTrue` for a hardware-backed key.
  * @param[out] aes_key Destination AES key struct.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
 static status_t aes_kwp_key_construct(const otcrypto_blinded_key_t *key_kek,
+                                      hardened_bool_t sideloaded,
                                       aes_key_t *aes_key) {
   // Key integrity check.
   if (launder32(integrity_blinded_key_check(key_kek)) != kHardenedBoolTrue) {
@@ -159,7 +164,11 @@ static status_t aes_kwp_key_construct(const otcrypto_blinded_key_t *key_kek,
   // underlying block cipher mode for KWP).
   aes_key->mode = kAesCipherModeEcb;
 
-  if (key_kek->config.hw_backed == kHardenedBoolTrue) {
+  if (launder32(key_kek->config.hw_backed) == kHardenedBoolTrue) {
+    HARDENED_CHECK_EQ(key_kek->config.hw_backed, kHardenedBoolTrue);
+    // Never sideload a key that the caller would not clear.
+    HARDENED_CHECK_EQ(sideloaded, kHardenedBoolTrue);
+
     // Call keymgr to sideload the key into AES.
     keymgr_diversification_t diversification;
     HARDENED_TRY(keyblob_to_keymgr_diversification(key_kek, &diversification));
@@ -191,7 +200,9 @@ static status_t aes_kwp_key_construct(const otcrypto_blinded_key_t *key_kek,
     }
     aes_key->key_shares[0] = NULL;
     aes_key->key_shares[1] = NULL;
-  } else if (key_kek->config.hw_backed == kHardenedBoolFalse) {
+  } else if (launder32(key_kek->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key_kek->config.hw_backed, kHardenedBoolFalse);
+
     // Get pointers to the individual shares.
     uint32_t *share0;
     uint32_t *share1;
@@ -209,16 +220,53 @@ static status_t aes_kwp_key_construct(const otcrypto_blinded_key_t *key_kek,
   return OTCRYPTO_OK;
 }
 
-otcrypto_status_t otcrypto_key_wrap(const otcrypto_blinded_key_t *key_to_wrap,
-                                    const otcrypto_blinded_key_t *key_kek,
-                                    otcrypto_word32_buf_t wrapped_key) {
-  if (key_to_wrap == NULL || key_to_wrap->keyblob == NULL || key_kek == NULL ||
-      key_kek->keyblob == NULL || wrapped_key.data == NULL) {
-    return OTCRYPTO_BAD_ARGS;
+/**
+ * Clear the AES block and, unless the key is a software key, the sideload slot.
+ *
+ * Runs both clears regardless of errors and returns the first error. Any value
+ * of `sideloaded` other than `kHardenedBoolFalse` clears the slot, so a
+ * corrupted flag does not skip the clear.
+ *
+ * @param sideloaded `kHardenedBoolFalse` only if the key is a software key.
+ * @return Result of the operation (OK or error).
+ */
+OT_WARN_UNUSED_RESULT
+static status_t hw_cleanup(hardened_bool_t sideloaded) {
+  status_t aes_result = aes_clear();
+  status_t sideload_result = OTCRYPTO_OK;
+  if (launder32(sideloaded) != kHardenedBoolFalse) {
+    sideload_result = keymgr_sideload_clear_aes();
+  } else {
+    HARDENED_CHECK_EQ(sideloaded, kHardenedBoolFalse);
   }
+  HARDENED_TRY(aes_result);
+  return sideload_result;
+}
 
-  // Ensure the entropy complex is initialized.
-  HARDENED_TRY(entropy_complex_check());
+/**
+ * Perform the key wrapping of `otcrypto_key_wrap()`.
+ *
+ * The caller must check the pointers, `hw_backed` and the entropy complex,
+ * and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param key_to_wrap Blinded key to be wrapped.
+ * @param key_kek Blinded key encryption key.
+ * @param[out] wrapped_key Wrapped key.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key encryption key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t key_wrap_impl(
+    const otcrypto_blinded_key_t *key_to_wrap,
+    const otcrypto_blinded_key_t *key_kek, otcrypto_word32_buf_t wrapped_key,
+    hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key_kek->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key_kek->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
 
   // Check the integrity of the key material we are wrapping.
   if (launder32(integrity_blinded_key_check(key_to_wrap)) !=
@@ -238,7 +286,8 @@ otcrypto_status_t otcrypto_key_wrap(const otcrypto_blinded_key_t *key_to_wrap,
   // Check the integrity/lengths/mode of the key encryption key, and construct
   // an internal AES key.
   aes_key_t kek;
-  HARDENED_TRY(aes_kwp_key_construct(key_kek, &kek));
+  HARDENED_TRY(aes_kwp_key_construct(key_kek, *sideloaded, &kek));
+  HARDENED_CHECK_EQ(*sideloaded, kek.sideload);
 
   // Check the keyblob length.
   HARDENED_TRY(check_keyblob_length(key_to_wrap));
@@ -273,29 +322,70 @@ otcrypto_status_t otcrypto_key_wrap(const otcrypto_blinded_key_t *key_to_wrap,
   return OTCRYPTO_OK;
 }
 
-otcrypto_status_t otcrypto_key_unwrap(otcrypto_const_word32_buf_t wrapped_key,
-                                      const otcrypto_blinded_key_t *key_kek,
-                                      hardened_bool_t *success,
-                                      otcrypto_blinded_key_t *unwrapped_key,
-                                      otcrypto_word32_buf_t work) {
-  if (success == NULL) {
+otcrypto_status_t otcrypto_key_wrap(const otcrypto_blinded_key_t *key_to_wrap,
+                                    const otcrypto_blinded_key_t *key_kek,
+                                    otcrypto_word32_buf_t wrapped_key) {
+  if (key_to_wrap == NULL || key_to_wrap->keyblob == NULL || key_kek == NULL ||
+      key_kek->keyblob == NULL || wrapped_key.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
-  *success = kHardenedBoolFalse;
 
-  if (wrapped_key.data == NULL || key_kek == NULL || key_kek->keyblob == NULL ||
-      unwrapped_key == NULL || unwrapped_key->keyblob == NULL ||
-      work.data == NULL || work.len < wrapped_key.len) {
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key_kek->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key_kek->config.hw_backed) != kHardenedBoolFalse) {
     return OTCRYPTO_BAD_ARGS;
   }
 
   // Ensure the entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result =
+      key_wrap_impl(key_to_wrap, key_kek, wrapped_key, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
+}
+
+/**
+ * Perform the key unwrapping of `otcrypto_key_unwrap()`.
+ *
+ * The caller must check the pointers, `hw_backed` and the entropy complex,
+ * and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param wrapped_key Wrapped key.
+ * @param key_kek Blinded key encryption key.
+ * @param[out] success Whether the wrapped key was valid.
+ * @param[out] unwrapped_key Resulting unwrapped blinded key.
+ * @param work Work buffer at least as long as `wrapped_key`.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key encryption key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t key_unwrap_impl(
+    otcrypto_const_word32_buf_t wrapped_key,
+    const otcrypto_blinded_key_t *key_kek, hardened_bool_t *success,
+    otcrypto_blinded_key_t *unwrapped_key, otcrypto_word32_buf_t work,
+    hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key_kek->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key_kek->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+
   // Check the integrity/lengths/mode of the key encryption key, and construct
   // an internal AES key.
   aes_key_t kek;
-  HARDENED_TRY(aes_kwp_key_construct(key_kek, &kek));
+  HARDENED_TRY(aes_kwp_key_construct(key_kek, *sideloaded, &kek));
+  HARDENED_CHECK_EQ(*sideloaded, kek.sideload);
 
   // Check that the configuration is aligned.
   if (misalignment32_of((uintptr_t)&unwrapped_key->config) != 0) {
@@ -365,6 +455,62 @@ otcrypto_status_t otcrypto_key_unwrap(otcrypto_const_word32_buf_t wrapped_key,
 
   // Finally, check the integrity of the key material we unwrapped.
   *success = integrity_blinded_key_check(unwrapped_key);
+  return OTCRYPTO_OK;
+}
+
+otcrypto_status_t otcrypto_key_unwrap(otcrypto_const_word32_buf_t wrapped_key,
+                                      const otcrypto_blinded_key_t *key_kek,
+                                      hardened_bool_t *success,
+                                      otcrypto_blinded_key_t *unwrapped_key,
+                                      otcrypto_word32_buf_t work) {
+  if (success == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *success = kHardenedBoolFalse;
+
+  if (wrapped_key.data == NULL || key_kek == NULL || key_kek->keyblob == NULL ||
+      unwrapped_key == NULL || unwrapped_key->keyblob == NULL ||
+      work.data == NULL || work.len < wrapped_key.len) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key_kek->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key_kek->config.hw_backed) != kHardenedBoolFalse) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
+  // Ensure the entropy complex is initialized.
+  HARDENED_TRY(entropy_complex_check());
+
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = key_unwrap_impl(wrapped_key, key_kek, success,
+                                             unwrapped_key, work, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
+
+  // Never report a valid key on an error return.
+  if (launder32(OT_UNSIGNED(result.value)) != kHardenedBoolTrue ||
+      launder32(OT_UNSIGNED(cleanup_result.value)) != kHardenedBoolTrue) {
+    *success = kHardenedBoolFalse;
+  }
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+
+  // If the wrapped key is invalid or the cleanup failed, also shred the
+  // unwrapped key.
+  if (launder32(OT_UNSIGNED(cleanup_result.value)) != kHardenedBoolTrue ||
+      launder32(*success) != kHardenedBoolTrue) {
+    hardened_memshred(unwrapped_key->keyblob,
+                      unwrapped_key->keyblob_length / sizeof(uint32_t));
+    return cleanup_result;
+  }
+  HARDENED_CHECK_EQ(cleanup_result.value, kHardenedBoolTrue);
+  HARDENED_CHECK_EQ(*success, kHardenedBoolTrue);
   return OTCRYPTO_OK;
 }
 

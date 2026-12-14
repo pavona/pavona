@@ -6,6 +6,7 @@
 
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
+#include "sw/device/lib/crypto/drivers/aes.h"
 #include "sw/device/lib/crypto/impl/aes_kwp/aes_kwp.h"
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
@@ -72,7 +73,10 @@ status_t handle_aes_kwp(ujson_t *uj) {
       size_t ct_num_words = ct_len / sizeof(uint32_t);
       uint32_t ct_buf[ct_num_words];
       memcpy(ct_buf, uj_data.input, uj_data.input_length);
-      TRY(aes_kwp_wrap(kek, ct_buf, uj_data.input_length));
+      status_t wrap_result = aes_kwp_wrap(kek, ct_buf, uj_data.input_length);
+      status_t clear_result = aes_clear();
+      TRY(wrap_result);
+      TRY(clear_result);
       uj_output.output_len = ct_len;
       memcpy(uj_output.output, ct_buf, ct_len);
       uj_output.success = true;
@@ -81,8 +85,11 @@ status_t handle_aes_kwp(ujson_t *uj) {
     case kCryptotestAesKwpOperationUnwrap: {
       hardened_bool_t success;
       size_t pt_len;
-      TRY(aes_kwp_unwrap(kek, input_buf, uj_data.input_length, &success,
-                         &pt_len));
+      status_t unwrap_result = aes_kwp_unwrap(
+          kek, input_buf, uj_data.input_length, &success, &pt_len);
+      status_t clear_result = aes_clear();
+      TRY(unwrap_result);
+      TRY(clear_result);
       if (success == kHardenedBoolTrue) {
         uj_output.success = true;
         uj_output.output_len = pt_len;
