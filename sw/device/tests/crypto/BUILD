@@ -88,6 +88,7 @@ pavona_test(
         timeout = "long",
     ),
     deps = [
+        "//sw/device/lib/crypto/drivers:aes",
         "//sw/device/lib/crypto/impl/aes_kwp",
         "//sw/device/lib/runtime:log",
         "//sw/device/lib/testing:profile",
