@@ -598,7 +598,8 @@ static otcrypto_status_t aes_gcm_encrypt_init_impl(
   HARDENED_TRY(load_key_if_sideloaded(aes_key));
 
   // Call the internal init operation.
-  aes_gcm_context_t internal_ctx;
+  aes_gcm_context_t internal_ctx
+      __attribute__((cleanup(aes_gcm_context_shred)));
   HARDENED_TRY(aes_gcm_encrypt_init(aes_key, iv.len, iv.data, &internal_ctx));
 
   // Save the context.
@@ -675,7 +676,8 @@ static otcrypto_status_t aes_gcm_decrypt_init_impl(
   HARDENED_TRY(load_key_if_sideloaded(aes_key));
 
   // Call the internal init operation.
-  aes_gcm_context_t internal_ctx;
+  aes_gcm_context_t internal_ctx
+      __attribute__((cleanup(aes_gcm_context_shred)));
   HARDENED_TRY(aes_gcm_decrypt_init(aes_key, iv.len, iv.data, &internal_ctx));
 
   // Save the context.
@@ -738,7 +740,8 @@ static otcrypto_status_t aes_gcm_update_aad_impl(
     otcrypto_aes_gcm_context_t *ctx, otcrypto_const_byte_buf_t aad,
     hardened_bool_t *sideloaded) {
   // Restore the AES-GCM context object and load the key if needed.
-  aes_gcm_context_t internal_ctx;
+  aes_gcm_context_t internal_ctx
+      __attribute__((cleanup(aes_gcm_context_shred)));
   gcm_context_restore(ctx, &internal_ctx);
   // Reject an invalid sideload flag. No key is loaded yet, so skip the
   // sideload clear.
@@ -818,7 +821,8 @@ static otcrypto_status_t aes_gcm_update_encrypted_data_impl(
     otcrypto_byte_buf_t output, size_t *output_bytes_written,
     hardened_bool_t *sideloaded) {
   // Restore the AES-GCM context object and load the key if needed.
-  aes_gcm_context_t internal_ctx;
+  aes_gcm_context_t internal_ctx
+      __attribute__((cleanup(aes_gcm_context_shred)));
   gcm_context_restore(ctx, &internal_ctx);
   // Reject an invalid sideload flag. No key is loaded yet, so skip the
   // sideload clear.
@@ -918,7 +922,8 @@ static otcrypto_status_t aes_gcm_encrypt_final_impl(
     size_t *ciphertext_bytes_written, otcrypto_word32_buf_t auth_tag,
     hardened_bool_t *sideloaded) {
   // Restore the AES-GCM context object and load the key if needed.
-  aes_gcm_context_t internal_ctx;
+  aes_gcm_context_t internal_ctx
+      __attribute__((cleanup(aes_gcm_context_shred)));
   gcm_context_restore(ctx, &internal_ctx);
   // Reject an invalid sideload flag. No key is loaded yet, so skip the
   // sideload clear.
@@ -1020,7 +1025,8 @@ static otcrypto_status_t aes_gcm_decrypt_final_impl(
     otcrypto_byte_buf_t plaintext, size_t *plaintext_bytes_written,
     hardened_bool_t *success, hardened_bool_t *sideloaded) {
   // Restore the AES-GCM context object and load the key if needed.
-  aes_gcm_context_t internal_ctx;
+  aes_gcm_context_t internal_ctx
+      __attribute__((cleanup(aes_gcm_context_shred)));
   gcm_context_restore(ctx, &internal_ctx);
   // Reject an invalid sideload flag. No key is loaded yet, so skip the
   // sideload clear.
