@@ -53,6 +53,32 @@ enum {
 };
 
 /**
+ * Clear the AES block and, unless the key is a software key, the sideload slot.
+ *
+ * It is important to clear the sideload slot before returning to the caller so
+ * that other applications can't access the key in between operations. Any
+ * value other than `kHardenedBoolFalse` clears the slot, so a corrupted flag
+ * does not skip the clear.
+ *
+ * Runs both clears regardless of errors and returns the first error.
+ *
+ * @param sideloaded `kHardenedBoolFalse` only if the key is a software key.
+ * @return Result of the operation (OK or error).
+ */
+OT_WARN_UNUSED_RESULT
+static status_t hw_cleanup(hardened_bool_t sideloaded) {
+  status_t aes_result = aes_clear();
+  status_t sideload_result = OTCRYPTO_OK;
+  if (launder32(sideloaded) != kHardenedBoolFalse) {
+    sideload_result = keymgr_sideload_clear_aes();
+  } else {
+    HARDENED_CHECK_EQ(sideloaded, kHardenedBoolFalse);
+  }
+  HARDENED_TRY(aes_result);
+  return sideload_result;
+}
+
+/**
  * Compute the checksum of an AES-GCM context.
  *
  * Call this routine after creating or modifying the AES-GCM context.
@@ -327,26 +353,46 @@ static status_t load_key_if_sideloaded(const aes_key_t key) {
 }
 
 /**
- * Clear the sideload slot if the AES key was sideloaded.
+ * Perform the AES-GCM encryption of `otcrypto_aes_gcm_encrypt()`.
  *
- * It is important to clear the sideload slot before returning to the caller so
- * that other applications can't access the key in between operations.
+ * The caller must check the arguments, disable the iCache, and run
+ * `hw_cleanup()` with `sideloaded` on every exit.
  *
- * If the key is not a sideloaded key, this function does nothing.
- *
- * @param key Key that was possibly loaded.
- * @return OK or errror.
+ * @param key Blinded key struct.
+ * @param plaintext Input data.
+ * @param iv Initialization vector.
+ * @param aad Associated data.
+ * @param[out] ciphertext Output data.
+ * @param[out] auth_tag Authentication tag.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
-static status_t clear_key_if_sideloaded(const aes_key_t key) {
-  if (launder32(key.sideload) == kHardenedBoolFalse) {
-    HARDENED_CHECK_EQ(key.sideload, kHardenedBoolFalse);
-    return OTCRYPTO_OK;
-  } else if (launder32(key.sideload) != kHardenedBoolTrue) {
-    return OTCRYPTO_BAD_ARGS;
+static otcrypto_status_t aes_gcm_encrypt_impl(
+    otcrypto_blinded_key_t *key, otcrypto_const_byte_buf_t plaintext,
+    otcrypto_const_word32_buf_t iv, otcrypto_const_byte_buf_t aad,
+    otcrypto_byte_buf_t ciphertext, otcrypto_word32_buf_t auth_tag,
+    hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
   }
-  HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
-  return keymgr_sideload_clear_aes();
+
+  // Construct the AES key.
+  aes_key_t aes_key;
+  HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
+  HARDENED_CHECK_EQ(*sideloaded, aes_key.sideload);
+  HARDENED_TRY(load_key_if_sideloaded(aes_key));
+
+  // Call the core encryption operation.
+  HARDENED_TRY(aes_gcm_encrypt(aes_key, iv.len, iv.data, plaintext.len,
+                               plaintext.data, aad.len, aad.data, auth_tag.len,
+                               auth_tag.data, ciphertext.data));
+
+  return OTCRYPTO_OK;
 }
 
 otcrypto_status_t otcrypto_aes_gcm_encrypt(otcrypto_blinded_key_t *key,
@@ -363,6 +409,13 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt(otcrypto_blinded_key_t *key,
     return OTCRYPTO_BAD_ARGS;
   }
 
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key->config.hw_backed) != kHardenedBoolFalse) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Ensure entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 
@@ -387,20 +440,63 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt(otcrypto_blinded_key_t *key,
   hardened_bool_t icache_saved_state;
   HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
 
-  // Construct the AES key.
-  aes_key_t aes_key;
-  HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
-  HARDENED_TRY(load_key_if_sideloaded(aes_key));
-
-  // Call the core encryption operation.
-  HARDENED_TRY(aes_gcm_encrypt(aes_key, iv.len, iv.data, plaintext.len,
-                               plaintext.data, aad.len, aad.data, auth_tag.len,
-                               auth_tag.data, ciphertext.data));
-
-  HARDENED_TRY(clear_key_if_sideloaded(aes_key));
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = aes_gcm_encrypt_impl(
+      key, plaintext, iv, aad, ciphertext, auth_tag, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
 
   // Enable the iCache if it was previously enabled.
   ibex_restore_icache(icache_saved_state);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
+}
+
+/**
+ * Perform the AES-GCM decryption of `otcrypto_aes_gcm_decrypt()`.
+ *
+ * The caller must check the pointers, the lengths, the tag length, `hw_backed`
+ * and the entropy complex, disable the iCache, and run `hw_cleanup()` with
+ * `sideloaded` on every exit.
+ *
+ * @param key Blinded key struct.
+ * @param ciphertext Input data.
+ * @param iv Initialization vector.
+ * @param aad Associated data.
+ * @param auth_tag Authentication tag.
+ * @param[out] plaintext Output data.
+ * @param[out] success Whether the tag is valid.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_decrypt_impl(
+    otcrypto_blinded_key_t *key, otcrypto_const_byte_buf_t ciphertext,
+    otcrypto_const_word32_buf_t iv, otcrypto_const_byte_buf_t aad,
+    otcrypto_const_word32_buf_t auth_tag, otcrypto_byte_buf_t plaintext,
+    hardened_bool_t *success, hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+
+  // Construct the AES key.
+  aes_key_t aes_key;
+  HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
+  HARDENED_CHECK_EQ(*sideloaded, aes_key.sideload);
+  HARDENED_TRY(load_key_if_sideloaded(aes_key));
+
+  // Call the core decryption operation.
+  HARDENED_TRY(aes_gcm_decrypt(aes_key, iv.len, iv.data, ciphertext.len,
+                               ciphertext.data, aad.len, aad.data, auth_tag.len,
+                               auth_tag.data, plaintext.data, success));
 
   return OTCRYPTO_OK;
 }
@@ -416,6 +512,7 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt(
       auth_tag.data == NULL || success == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+  *success = kHardenedBoolFalse;
 
   // Conditionally check for null pointers in data buffers that may be
   // 0-length.
@@ -424,18 +521,6 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt(
       (plaintext.len != 0 && plaintext.data == NULL)) {
     return OTCRYPTO_BAD_ARGS;
   }
-
-  // Ensure entropy complex is initialized.
-  HARDENED_TRY(entropy_complex_check());
-
-  // Store the iCache state (on or off) and disable it when it is on.
-  hardened_bool_t icache_saved_state;
-  HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
-
-  // Construct the AES key.
-  aes_key_t aes_key;
-  HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
-  HARDENED_TRY(load_key_if_sideloaded(aes_key));
 
   // Ensure the plaintext and ciphertext lengths match.
   if (launderw(ciphertext.len) != plaintext.len) {
@@ -446,15 +531,87 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt(
   // Check the tag length.
   HARDENED_TRY(aes_gcm_check_tag_length(auth_tag.len, tag_len));
 
-  // Call the core decryption operation.
-  HARDENED_TRY(aes_gcm_decrypt(aes_key, iv.len, iv.data, ciphertext.len,
-                               ciphertext.data, aad.len, aad.data, auth_tag.len,
-                               auth_tag.data, plaintext.data, success));
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key->config.hw_backed) != kHardenedBoolFalse) {
+    return OTCRYPTO_BAD_ARGS;
+  }
 
-  HARDENED_TRY(clear_key_if_sideloaded(aes_key));
+  // Ensure entropy complex is initialized.
+  HARDENED_TRY(entropy_complex_check());
+
+  // Store the iCache state (on or off) and disable it when it is on.
+  hardened_bool_t icache_saved_state;
+  HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
+
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = aes_gcm_decrypt_impl(
+      key, ciphertext, iv, aad, auth_tag, plaintext, success, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
 
   // Enable the iCache if it was previously enabled.
   ibex_restore_icache(icache_saved_state);
+
+  // Never report a valid tag on an error return.
+  if (launder32(OT_UNSIGNED(result.value)) != kHardenedBoolTrue ||
+      launder32(OT_UNSIGNED(cleanup_result.value)) != kHardenedBoolTrue) {
+    *success = kHardenedBoolFalse;
+  }
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+
+  // If the cleanup failed, also zero the plaintext.
+  if (launder32(OT_UNSIGNED(cleanup_result.value)) != kHardenedBoolTrue) {
+    if (plaintext.len > 0) {
+      memset_explicit(plaintext.data, 0, plaintext.len);
+    }
+    return cleanup_result;
+  }
+  HARDENED_CHECK_EQ(cleanup_result.value, kHardenedBoolTrue);
+  return OTCRYPTO_OK;
+}
+
+/**
+ * Perform the AES-GCM initialization of `otcrypto_aes_gcm_encrypt_init()`.
+ *
+ * The caller must check the pointers, `hw_backed` and the entropy complex,
+ * disable the iCache, and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param key Blinded key struct.
+ * @param iv Initialization vector.
+ * @param[out] ctx Context object for the operation.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_encrypt_init_impl(
+    otcrypto_blinded_key_t *key, otcrypto_const_word32_buf_t iv,
+    otcrypto_aes_gcm_context_t *ctx, hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+
+  // Construct the AES key.
+  aes_key_t aes_key;
+  HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
+  HARDENED_CHECK_EQ(*sideloaded, aes_key.sideload);
+  HARDENED_TRY(load_key_if_sideloaded(aes_key));
+
+  // Call the internal init operation.
+  aes_gcm_context_t internal_ctx;
+  HARDENED_TRY(aes_gcm_encrypt_init(aes_key, iv.len, iv.data, &internal_ctx));
+
+  // Save the context.
+  gcm_context_save(&internal_ctx, ctx);
 
   return OTCRYPTO_OK;
 }
@@ -466,6 +623,13 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt_init(
     return OTCRYPTO_BAD_ARGS;
   }
 
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key->config.hw_backed) != kHardenedBoolFalse) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Ensure entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 
@@ -473,21 +637,58 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt_init(
   hardened_bool_t icache_saved_state;
   HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
 
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result =
+      aes_gcm_encrypt_init_impl(key, iv, ctx, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
+
+  // Enable the iCache if it was previously enabled.
+  ibex_restore_icache(icache_saved_state);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
+}
+
+/**
+ * Perform the AES-GCM initialization of `otcrypto_aes_gcm_decrypt_init()`.
+ *
+ * The caller must check the pointers, `hw_backed` and the entropy complex,
+ * disable the iCache, and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param key Blinded key struct.
+ * @param iv Initialization vector.
+ * @param[out] ctx Context object for the operation.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_decrypt_init_impl(
+    otcrypto_blinded_key_t *key, otcrypto_const_word32_buf_t iv,
+    otcrypto_aes_gcm_context_t *ctx, hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+
   // Construct the AES key.
   aes_key_t aes_key;
   HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
+  HARDENED_CHECK_EQ(*sideloaded, aes_key.sideload);
   HARDENED_TRY(load_key_if_sideloaded(aes_key));
 
   // Call the internal init operation.
   aes_gcm_context_t internal_ctx;
-  HARDENED_TRY(aes_gcm_encrypt_init(aes_key, iv.len, iv.data, &internal_ctx));
+  HARDENED_TRY(aes_gcm_decrypt_init(aes_key, iv.len, iv.data, &internal_ctx));
 
-  // Save the context and clear the key if needed.
+  // Save the context.
   gcm_context_save(&internal_ctx, ctx);
-  HARDENED_TRY(clear_key_if_sideloaded(internal_ctx.key));
-
-  // Enable the iCache if it was previously enabled.
-  ibex_restore_icache(icache_saved_state);
 
   return OTCRYPTO_OK;
 }
@@ -499,6 +700,13 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt_init(
     return OTCRYPTO_BAD_ARGS;
   }
 
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key->config.hw_backed) != kHardenedBoolFalse) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Ensure entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 
@@ -506,21 +714,62 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt_init(
   hardened_bool_t icache_saved_state;
   HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
 
-  // Construct the AES key.
-  aes_key_t aes_key;
-  HARDENED_TRY(aes_gcm_key_construct(key, &aes_key));
-  HARDENED_TRY(load_key_if_sideloaded(aes_key));
-
-  // Call the internal init operation.
-  aes_gcm_context_t internal_ctx;
-  HARDENED_TRY(aes_gcm_decrypt_init(aes_key, iv.len, iv.data, &internal_ctx));
-
-  // Save the context and clear the key if needed.
-  gcm_context_save(&internal_ctx, ctx);
-  HARDENED_TRY(clear_key_if_sideloaded(internal_ctx.key));
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result =
+      aes_gcm_decrypt_init_impl(key, iv, ctx, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
 
   // Enable the iCache if it was previously enabled.
   ibex_restore_icache(icache_saved_state);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
+}
+
+/**
+ * Perform the AAD update of `otcrypto_aes_gcm_update_aad()`.
+ *
+ * The caller must check the pointers and the entropy complex, disable the
+ * iCache, and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param ctx Context object for the operation.
+ * @param aad Associated data (not empty).
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_update_aad_impl(
+    otcrypto_aes_gcm_context_t *ctx, otcrypto_const_byte_buf_t aad,
+    hardened_bool_t *sideloaded) {
+  // Restore the AES-GCM context object and load the key if needed.
+  aes_gcm_context_t internal_ctx;
+  gcm_context_restore(ctx, &internal_ctx);
+  // Reject an invalid sideload flag. No key is loaded yet, so skip the
+  // sideload clear.
+  if (launder32(internal_ctx.key.sideload) != kHardenedBoolTrue &&
+      launder32(internal_ctx.key.sideload) != kHardenedBoolFalse) {
+    *sideloaded = kHardenedBoolFalse;
+    return OTCRYPTO_BAD_ARGS;
+  }
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(internal_ctx.key.sideload) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(internal_ctx.key.sideload, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+  HARDENED_CHECK_EQ(*sideloaded, internal_ctx.key.sideload);
+  HARDENED_TRY(load_key_if_sideloaded(internal_ctx.key));
+
+  // Call the internal update operation.
+  HARDENED_TRY(aes_gcm_update_aad(&internal_ctx, aad.len, aad.data));
+
+  // Save the context.
+  gcm_context_save(&internal_ctx, ctx);
 
   return OTCRYPTO_OK;
 }
@@ -543,20 +792,80 @@ otcrypto_status_t otcrypto_aes_gcm_update_aad(otcrypto_aes_gcm_context_t *ctx,
   hardened_bool_t icache_saved_state;
   HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
 
-  // Restore the AES-GCM context object and load the key if needed.
-  aes_gcm_context_t internal_ctx;
-  gcm_context_restore(ctx, &internal_ctx);
-  HARDENED_TRY(load_key_if_sideloaded(internal_ctx.key));
-
-  // Call the internal update operation.
-  HARDENED_TRY(aes_gcm_update_aad(&internal_ctx, aad.len, aad.data));
-
-  // Save the context and clear the key if needed.
-  gcm_context_save(&internal_ctx, ctx);
-  HARDENED_TRY(clear_key_if_sideloaded(internal_ctx.key));
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = aes_gcm_update_aad_impl(ctx, aad, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
 
   // Enable the iCache if it was previously enabled.
   ibex_restore_icache(icache_saved_state);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
+}
+
+/**
+ * Perform the data update of `otcrypto_aes_gcm_update_encrypted_data()`.
+ *
+ * The caller must check the pointers and the entropy complex, disable the
+ * iCache, and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param ctx Context object for the operation.
+ * @param input Input data (not empty).
+ * @param[out] output Output data.
+ * @param[out] output_bytes_written Number of bytes written to `output`.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_update_encrypted_data_impl(
+    otcrypto_aes_gcm_context_t *ctx, otcrypto_const_byte_buf_t input,
+    otcrypto_byte_buf_t output, size_t *output_bytes_written,
+    hardened_bool_t *sideloaded) {
+  // Restore the AES-GCM context object and load the key if needed.
+  aes_gcm_context_t internal_ctx;
+  gcm_context_restore(ctx, &internal_ctx);
+  // Reject an invalid sideload flag. No key is loaded yet, so skip the
+  // sideload clear.
+  if (launder32(internal_ctx.key.sideload) != kHardenedBoolTrue &&
+      launder32(internal_ctx.key.sideload) != kHardenedBoolFalse) {
+    *sideloaded = kHardenedBoolFalse;
+    return OTCRYPTO_BAD_ARGS;
+  }
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(internal_ctx.key.sideload) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(internal_ctx.key.sideload, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+  HARDENED_CHECK_EQ(*sideloaded, internal_ctx.key.sideload);
+  HARDENED_TRY(load_key_if_sideloaded(internal_ctx.key));
+  // Remask the key if it is not sideloaded.
+  HARDENED_TRY(gcm_remask_key(&internal_ctx));
+
+  // The output buffer must be long enough to hold all full blocks that will
+  // exist after `input` is added.
+  size_t partial_block_len = internal_ctx.input_len % kAesBlockNumBytes;
+  if (input.len > UINT32_MAX - partial_block_len) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  size_t min_output_blocks =
+      (partial_block_len + input.len) / kAesBlockNumBytes;
+  size_t min_output_len = min_output_blocks * kAesBlockNumBytes;
+  if (output.len < min_output_len) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
+  // Call the internal update operation.
+  HARDENED_TRY(aes_gcm_update_encrypted_data(
+      &internal_ctx, input.len, input.data, output_bytes_written, output.data));
+
+  // Save the context.
+  gcm_context_save(&internal_ctx, ctx);
 
   return OTCRYPTO_OK;
 }
@@ -582,36 +891,80 @@ otcrypto_status_t otcrypto_aes_gcm_update_encrypted_data(
   hardened_bool_t icache_saved_state;
   HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
 
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = aes_gcm_update_encrypted_data_impl(
+      ctx, input, output, output_bytes_written, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
+
+  // Enable the iCache if it was previously enabled.
+  ibex_restore_icache(icache_saved_state);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
+}
+
+/**
+ * Perform the final step of `otcrypto_aes_gcm_encrypt_final()`.
+ *
+ * The caller must check the arguments and the entropy complex, disable the
+ * iCache, and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param ctx Context object for the operation.
+ * @param[out] ciphertext Output data.
+ * @param[out] ciphertext_bytes_written Number of bytes written to `ciphertext`.
+ * @param[out] auth_tag Authentication tag.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_encrypt_final_impl(
+    otcrypto_aes_gcm_context_t *ctx, otcrypto_byte_buf_t ciphertext,
+    size_t *ciphertext_bytes_written, otcrypto_word32_buf_t auth_tag,
+    hardened_bool_t *sideloaded) {
   // Restore the AES-GCM context object and load the key if needed.
   aes_gcm_context_t internal_ctx;
   gcm_context_restore(ctx, &internal_ctx);
+  // Reject an invalid sideload flag. No key is loaded yet, so skip the
+  // sideload clear.
+  if (launder32(internal_ctx.key.sideload) != kHardenedBoolTrue &&
+      launder32(internal_ctx.key.sideload) != kHardenedBoolFalse) {
+    *sideloaded = kHardenedBoolFalse;
+    return OTCRYPTO_BAD_ARGS;
+  }
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(internal_ctx.key.sideload) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(internal_ctx.key.sideload, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
+  if (launder32(internal_ctx.is_encrypt) != kHardenedBoolTrue) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  HARDENED_CHECK_EQ(internal_ctx.is_encrypt, kHardenedBoolTrue);
+  HARDENED_CHECK_EQ(*sideloaded, internal_ctx.key.sideload);
   HARDENED_TRY(load_key_if_sideloaded(internal_ctx.key));
   // Remask the key if it is not sideloaded.
   HARDENED_TRY(gcm_remask_key(&internal_ctx));
 
-  // The output buffer must be long enough to hold all full blocks that will
-  // exist after `input` is added.
+  // If the partial block is nonempty, the output must be at least as long as
+  // the partial block.
   size_t partial_block_len = internal_ctx.input_len % kAesBlockNumBytes;
-  if (input.len > UINT32_MAX - partial_block_len) {
-    return OTCRYPTO_BAD_ARGS;
-  }
-  size_t min_output_blocks =
-      (partial_block_len + input.len) / kAesBlockNumBytes;
-  size_t min_output_len = min_output_blocks * kAesBlockNumBytes;
-  if (output.len < min_output_len) {
+  if (ciphertext.len < partial_block_len) {
     return OTCRYPTO_BAD_ARGS;
   }
 
-  // Call the internal update operation.
-  HARDENED_TRY(aes_gcm_update_encrypted_data(
-      &internal_ctx, input.len, input.data, output_bytes_written, output.data));
+  // Call the internal final operation.
+  HARDENED_TRY(aes_gcm_encrypt_final(&internal_ctx, auth_tag.len, auth_tag.data,
+                                     ciphertext_bytes_written,
+                                     ciphertext.data));
 
-  // Save the context and clear the key if needed.
-  gcm_context_save(&internal_ctx, ctx);
-  HARDENED_TRY(clear_key_if_sideloaded(internal_ctx.key));
-
-  // Enable the iCache if it was previously enabled.
-  ibex_restore_icache(icache_saved_state);
+  // Clear the context.
+  hardened_memshred(ctx->data, ARRAYSIZE(ctx->data));
 
   return OTCRYPTO_OK;
 }
@@ -632,77 +985,70 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt_final(
   // Ensure entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
 
+  // Check the tag length.
+  HARDENED_TRY(aes_gcm_check_tag_length(auth_tag.len, tag_len));
+
   // Store the iCache state (on or off) and disable it when it is on.
   hardened_bool_t icache_saved_state;
   HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
 
-  // Check the tag length.
-  HARDENED_TRY(aes_gcm_check_tag_length(auth_tag.len, tag_len));
-
-  // Restore the AES-GCM context object and load the key if needed.
-  aes_gcm_context_t internal_ctx;
-  gcm_context_restore(ctx, &internal_ctx);
-  if (launder32(internal_ctx.is_encrypt) != kHardenedBoolTrue) {
-    return OTCRYPTO_BAD_ARGS;
-  }
-  HARDENED_CHECK_EQ(internal_ctx.is_encrypt, kHardenedBoolTrue);
-  HARDENED_TRY(load_key_if_sideloaded(internal_ctx.key));
-  // Remask the key if it is not sideloaded.
-  HARDENED_TRY(gcm_remask_key(&internal_ctx));
-
-  // If the partial block is nonempty, the output must be at least as long as
-  // the partial block.
-  size_t partial_block_len = internal_ctx.input_len % kAesBlockNumBytes;
-  if (ciphertext.len < partial_block_len) {
-    return OTCRYPTO_BAD_ARGS;
-  }
-
-  // Call the internal final operation.
-  HARDENED_TRY(aes_gcm_encrypt_final(&internal_ctx, auth_tag.len, auth_tag.data,
-                                     ciphertext_bytes_written,
-                                     ciphertext.data));
-
-  // Clear the context and the key if needed.
-  hardened_memshred(ctx->data, ARRAYSIZE(ctx->data));
-  HARDENED_TRY(clear_key_if_sideloaded(internal_ctx.key));
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = aes_gcm_encrypt_final_impl(
+      ctx, ciphertext, ciphertext_bytes_written, auth_tag, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
 
   // Enable the iCache if it was previously enabled.
   ibex_restore_icache(icache_saved_state);
 
-  return OTCRYPTO_OK;
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
 }
 
-otcrypto_status_t otcrypto_aes_gcm_decrypt_final(
+/**
+ * Perform the final step of `otcrypto_aes_gcm_decrypt_final()`.
+ *
+ * The caller must check the arguments and the entropy complex, disable the
+ * iCache, and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param ctx Context object for the operation.
+ * @param auth_tag Authentication tag.
+ * @param[out] plaintext Output data.
+ * @param[out] plaintext_bytes_written Number of bytes written to `plaintext`.
+ * @param[out] success Whether the tag is valid.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_gcm_decrypt_final_impl(
     otcrypto_aes_gcm_context_t *ctx, otcrypto_const_word32_buf_t auth_tag,
-    otcrypto_aes_gcm_tag_len_t tag_len, otcrypto_byte_buf_t plaintext,
-    size_t *plaintext_bytes_written, hardened_bool_t *success) {
-  if (ctx == NULL || plaintext_bytes_written == NULL || auth_tag.data == NULL ||
-      success == NULL) {
-    return OTCRYPTO_BAD_ARGS;
-  }
-  if (plaintext.len != 0 && plaintext.data == NULL) {
-    return OTCRYPTO_BAD_ARGS;
-  }
-  *plaintext_bytes_written = 0;
-  *success = kHardenedBoolFalse;
-
-  // Entropy complex needs to be initialized for `memshred`.
-  HARDENED_TRY(entropy_complex_check());
-
-  // Store the iCache state (on or off) and disable it when it is on.
-  hardened_bool_t icache_saved_state;
-  HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
-
-  // Check the tag length.
-  HARDENED_TRY(aes_gcm_check_tag_length(auth_tag.len, tag_len));
-
+    otcrypto_byte_buf_t plaintext, size_t *plaintext_bytes_written,
+    hardened_bool_t *success, hardened_bool_t *sideloaded) {
   // Restore the AES-GCM context object and load the key if needed.
   aes_gcm_context_t internal_ctx;
   gcm_context_restore(ctx, &internal_ctx);
+  // Reject an invalid sideload flag. No key is loaded yet, so skip the
+  // sideload clear.
+  if (launder32(internal_ctx.key.sideload) != kHardenedBoolTrue &&
+      launder32(internal_ctx.key.sideload) != kHardenedBoolFalse) {
+    *sideloaded = kHardenedBoolFalse;
+    return OTCRYPTO_BAD_ARGS;
+  }
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(internal_ctx.key.sideload) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(internal_ctx.key.sideload, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
   if (launder32(internal_ctx.is_encrypt) != kHardenedBoolFalse) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(internal_ctx.is_encrypt, kHardenedBoolFalse);
+  HARDENED_CHECK_EQ(*sideloaded, internal_ctx.key.sideload);
   HARDENED_TRY(load_key_if_sideloaded(internal_ctx.key));
   // Remask the key if it is not sideloaded.
   HARDENED_TRY(gcm_remask_key(&internal_ctx));
@@ -719,12 +1065,64 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt_final(
                                      plaintext_bytes_written, plaintext.data,
                                      success));
 
-  // Clear the context and the key if needed.
+  // Clear the context.
   hardened_memshred(ctx->data, ARRAYSIZE(ctx->data));
-  HARDENED_TRY(clear_key_if_sideloaded(internal_ctx.key));
+
+  return OTCRYPTO_OK;
+}
+
+otcrypto_status_t otcrypto_aes_gcm_decrypt_final(
+    otcrypto_aes_gcm_context_t *ctx, otcrypto_const_word32_buf_t auth_tag,
+    otcrypto_aes_gcm_tag_len_t tag_len, otcrypto_byte_buf_t plaintext,
+    size_t *plaintext_bytes_written, hardened_bool_t *success) {
+  if (ctx == NULL || plaintext_bytes_written == NULL || auth_tag.data == NULL ||
+      success == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *success = kHardenedBoolFalse;
+  if (plaintext.len != 0 && plaintext.data == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *plaintext_bytes_written = 0;
+
+  // Entropy complex needs to be initialized for `memshred`.
+  HARDENED_TRY(entropy_complex_check());
+
+  // Check the tag length.
+  HARDENED_TRY(aes_gcm_check_tag_length(auth_tag.len, tag_len));
+
+  // Store the iCache state (on or off) and disable it when it is on.
+  hardened_bool_t icache_saved_state;
+  HARDENED_TRY(ibex_disable_icache(&icache_saved_state));
+
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result = aes_gcm_decrypt_final_impl(
+      ctx, auth_tag, plaintext, plaintext_bytes_written, success, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
 
   // Enable the iCache if it was previously enabled.
   ibex_restore_icache(icache_saved_state);
 
+  // Never report a valid tag on an error return.
+  if (launder32(OT_UNSIGNED(result.value)) != kHardenedBoolTrue ||
+      launder32(OT_UNSIGNED(cleanup_result.value)) != kHardenedBoolTrue) {
+    *success = kHardenedBoolFalse;
+  }
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+
+  // If the cleanup failed, also zero the plaintext.
+  if (launder32(OT_UNSIGNED(cleanup_result.value)) != kHardenedBoolTrue) {
+    if (*plaintext_bytes_written > 0) {
+      memset_explicit(plaintext.data, 0, *plaintext_bytes_written);
+    }
+    *plaintext_bytes_written = 0;
+    return cleanup_result;
+  }
+  HARDENED_CHECK_EQ(cleanup_result.value, kHardenedBoolTrue);
   return OTCRYPTO_OK;
 }

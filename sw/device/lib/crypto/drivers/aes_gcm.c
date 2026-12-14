@@ -534,8 +534,10 @@ status_t aes_gcm_hw_end(void) {
   // Remember idle_result, clear in any case, then return idle_result.
   status_t idle_result = spin_until(AES_STATUS_IDLE_BIT);
   status_t result = aes_end(NULL);
+  status_t clear_result = aes_clear();
   HARDENED_TRY(idle_result);
-  return result;
+  HARDENED_TRY(result);
+  return clear_result;
 }
 
 /**

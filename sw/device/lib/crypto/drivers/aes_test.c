@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -115,7 +116,11 @@ OTTF_DEFINE_TEST_CONFIG();
 
 bool test_main(void) {
   CHECK_STATUS_OK(entropy_complex_init());
-  CHECK_STATUS_OK(run_aes_test());
+  status_t result = run_aes_test();
+  // Clear the AES block on every exit of the test.
+  status_t clear_result = aes_clear();
+  CHECK_STATUS_OK(result);
+  CHECK_STATUS_OK(clear_result);
 
   return true;
 }
