@@ -41,6 +41,7 @@ for f in "$@"; do
   # compare before and after Hjson values to see if only docs affected
   # ignore doc-only fields of descriptions and feature lists
   if [ -n "$(echo $f | grep -E '.*\.hjson$')" ]; then
+    if [ -n "$(echo $f | grep '_testplan.hjson')" ]; then continue; fi
     if [ -z "$BASE_REF" ]; then
       echo "ERROR: need base git ref to determine if Hjson changes are doc-only ($f)"
       exit 1
