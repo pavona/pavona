@@ -28,9 +28,9 @@
         "type": "integer"
       },
       "algorithm": {
-        "description": "Should be ed25519",
+        "description": "The ACVP algorithm the test came from",
         "type": "string",
-        "enum": ["ed25519"]
+        "enum": ["EDDSA"]
       },
       "operation": {
         "description": "Ed25519 operation",
