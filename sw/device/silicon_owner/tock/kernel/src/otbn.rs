@@ -7,38 +7,38 @@
 //! Usage
 //! -----
 //! ```rust
-//!     let _mux_acc = crate::acc::AccelMuxComponent::new(&peripherals.acc)
-//!         .finalize(acc_mux_component_static!());
+//!     let _mux_otbn = crate::otbn::AccelMuxComponent::new(&peripherals.otbn)
+//!         .finalize(otbn_mux_component_static!());
 //!
-//!     peripherals.acc.initialise(
+//!     peripherals.otbn.initialise(
 //!         dynamic_deferred_caller
-//!             .register(&peripherals.acc)
+//!             .register(&peripherals.otbn)
 //!             .unwrap(), // Unwrap fail = dynamic deferred caller out of slots
 //!     );
 //! ```
 
 use core::mem::MaybeUninit;
 use kernel::component::Component;
-use lowrisc::acc::Acc;
-use lowrisc::virtual_acc::{MuxAccel, VirtualMuxAccel};
+use lowrisc::otbn::Otbn;
+use lowrisc::virtual_otbn::{MuxAccel, VirtualMuxAccel};
 
 #[macro_export]
-macro_rules! acc_mux_component_static {
-    () => {{ kernel::static_buf!(lowrisc::virtual_acc::MuxAccel<'static>) }};
+macro_rules! otbn_mux_component_static {
+    () => {{ kernel::static_buf!(lowrisc::virtual_otbn::MuxAccel<'static>) }};
 }
 
 #[macro_export]
-macro_rules! acc_component_static {
-    () => {{ kernel::static_buf!(lowrisc::virtual_acc::VirtualMuxAccel<'static>) }};
+macro_rules! otbn_component_static {
+    () => {{ kernel::static_buf!(lowrisc::virtual_otbn::VirtualMuxAccel<'static>) }};
 }
 
 pub struct AccelMuxComponent {
-    acc: &'static Acc<'static>,
+    otbn: &'static Otbn<'static>,
 }
 
 impl AccelMuxComponent {
-    pub fn new(acc: &'static Acc<'static>) -> AccelMuxComponent {
-        AccelMuxComponent { acc }
+    pub fn new(otbn: &'static Otbn<'static>) -> AccelMuxComponent {
+        AccelMuxComponent { otbn }
     }
 }
 
@@ -47,29 +47,29 @@ impl Component for AccelMuxComponent {
     type Output = &'static MuxAccel<'static>;
 
     fn finalize(self, s: Self::StaticInput) -> Self::Output {
-        s.write(MuxAccel::new(self.acc))
+        s.write(MuxAccel::new(self.otbn))
     }
 }
 
-pub struct AccComponent {
-    mux_acc: &'static MuxAccel<'static>,
+pub struct OtbnComponent {
+    mux_otbn: &'static MuxAccel<'static>,
 }
 
-impl AccComponent {
-    pub fn new(mux_acc: &'static MuxAccel<'static>) -> AccComponent {
-        AccComponent { mux_acc }
+impl OtbnComponent {
+    pub fn new(mux_otbn: &'static MuxAccel<'static>) -> OtbnComponent {
+        OtbnComponent { mux_otbn }
     }
 }
 
-impl Component for AccComponent {
+impl Component for OtbnComponent {
     type StaticInput = &'static mut MaybeUninit<VirtualMuxAccel<'static>>;
 
     type Output = &'static VirtualMuxAccel<'static>;
 
     fn finalize(self, s: Self::StaticInput) -> Self::Output {
-        let virtual_acc_user = s.write(VirtualMuxAccel::new(self.mux_acc));
+        let virtual_otbn_user = s.write(VirtualMuxAccel::new(self.mux_otbn));
 
-        virtual_acc_user
+        virtual_otbn_user
     }
 }
 

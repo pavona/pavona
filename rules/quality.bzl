@@ -6,6 +6,8 @@
 """Quality check rules for OpenTitan.
 """
 
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("@rules_cc//cc:action_names.bzl", "ACTION_NAMES")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("//rules:rv.bzl", "rv_rule")
@@ -238,7 +240,6 @@ def _make_clang_tidy_aspect(enable_fix, **kwargs):
             "_output_group_name": attr.string(default = "clang_tidy"),
             "_output_file_suffix": attr.string(default = "clang-tidy.out"),
         },
-        incompatible_use_toolchain_transition = True,
         fragments = ["cpp"],
         host_fragments = ["cpp"],
         toolchains = ["@rules_cc//cc:toolchain_type"],
@@ -287,7 +288,6 @@ audit_sec_mmio_calls_aspect = aspect(
         "_output_group_name": attr.string(default = "audit_sec_mmio"),
         "_output_file_suffix": attr.string(default = "clang-audit.out"),
     },
-    incompatible_use_toolchain_transition = True,
     fragments = ["cpp"],
     host_fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],

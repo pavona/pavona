@@ -5,6 +5,8 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("//rules:rv.bzl", "rv_rule")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 
@@ -123,6 +125,7 @@ def _acc_binary(ctx, additional_srcs = []):
             ctx.executable._riscv32_as,
             ctx.executable._riscv32_clang,
             ctx.executable._riscv32_ld,
+            ctx.executable._riscv32_objcopy,
         ]),
         env = {
             "RV32_TOOL_AS": ctx.executable._riscv32_as.path,
@@ -422,7 +425,6 @@ acc_library = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_binary = rv_rule(
@@ -479,7 +481,6 @@ acc_binary = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_sim_test = rv_rule(
@@ -553,7 +554,6 @@ acc_sim_test = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_autogen_sim_test = rv_rule(
@@ -630,7 +630,6 @@ acc_autogen_sim_test = rv_rule(
     },
     fragments = ["cpp"],
     toolchains = ["@rules_cc//cc:toolchain_type"],
-    incompatible_use_toolchain_transition = True,
 )
 
 acc_consttime_test = rule(

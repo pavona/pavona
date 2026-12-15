@@ -30,6 +30,7 @@ load(
     "@bazel_skylib//lib:dicts.bzl",
     "dicts",
 )
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//hw/top:defs.bzl", "pavona_select_top")
 load("//hw/top_dragonfly/data/otp:defs.bzl", "DRAGONFLY_STD_OTP_OVERLAYS_WITHOUT_SECRET_PARTITIONS")
 load("//hw/top_egret/data/otp:defs.bzl", "EGRET_STD_OTP_OVERLAYS_WITHOUT_SECRET_PARTITIONS")

@@ -1,0 +1,12 @@
+diff --git a/cc/private/rules_impl/cc_toolchain.bzl b/cc/private/rules_impl/cc_toolchain.bzl
+--- a/cc/private/rules_impl/cc_toolchain.bzl
++++ b/cc/private/rules_impl/cc_toolchain.bzl
+@@ -130,7 +130,7 @@ def _attributes(ctx):
+                 if action in toolchain_config_info.files
+             ])
+ 
+-        all_files = depset(transitive = legacy_file_groups.values())
++        all_files = depset(transitive = toolchain_config_info.files.values())
+         legacy_file_groups["coverage_files"] = legacy_file_groups["coverage_files"] or all_files
+         linker_files = legacy_file_groups.pop("linker_files")
+ 

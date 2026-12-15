@@ -2,6 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_rust//rust:defs.bzl", "rust_binary")
 load("//rules:linker.bzl", "ld_library")
 load("//rules/pavona:legacy.bzl", "obj_transform")
@@ -25,9 +26,13 @@ cc_library(
 rust_binary(
     name = "kernel",
     srcs = [
-        "src/acc.rs",
         "src/io.rs",
         "src/main.rs",
+        "src/otbn.rs",
+    ],
+    link_deps = [
+        ":layout",
+        ":nostartfiles",
     ],
     rustc_flags = [
         "-g",
@@ -43,8 +48,6 @@ rust_binary(
     # CPU because tock does not support an x86_64 target.
     target_compatible_with = [PAVONA_CPU],
     deps = [
-        ":layout",
-        ":nostartfiles",
         "@tock//arch/rv32i",
         "@tock//boards/components",
         "@tock//capsules/aes_gcm:capsules-aes-gcm",

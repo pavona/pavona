@@ -7,6 +7,7 @@
 # Egret silicon. Some of the countermeasures in the ROM are disabled to
 # de-risk bring-up and provisioning tests.
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load(
     "//rules:const.bzl",
     "CONST",

@@ -2,6 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_rust//rust:defs.bzl", "rust_binary")
 load("//rules:linker.bzl", "ld_library")
 load("//rules/pavona:defs.bzl", "PAVONA_CPU")
@@ -28,6 +29,10 @@ rust_binary(
         "@tock//boards/opentitan/earlgrey-cw310:kernel_srcs",
     ],
     crate_features = ["fpga_cw310"],
+    link_deps = [
+        ":layout",
+        ":nostartfiles",
+    ],
     rustc_flags = [
         "-g",
         # TODO(lowrisc/opentitan#19491): determine the appropriate set of linker flags.
@@ -42,8 +47,6 @@ rust_binary(
     # CPU because tock does not support an x86_64 target.
     target_compatible_with = [PAVONA_CPU],
     deps = [
-        ":layout",
-        ":nostartfiles",
         "@tock//arch/rv32i",
         "@tock//boards/components",
         "@tock//capsules/aes_gcm:capsules-aes-gcm",

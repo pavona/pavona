@@ -2,6 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
+load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 load("@bazel_skylib//lib:types.bzl", "types")
 load("@nonhermetic//:env.bzl", "BIN_PATHS")
 load("@pavona_pavona//rules/pavona:providers.bzl", "OpenTitanBinaryInfo")

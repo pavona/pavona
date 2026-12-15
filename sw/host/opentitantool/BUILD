@@ -42,6 +42,9 @@ rust_binary(
         "src/command/xmodem.rs",
         "src/main.rs",
     ],
+    link_deps = [
+        "//util:bfv_decoder",
+    ],
     proc_macro_deps = [
         "//sw/host/opentitanlib/opentitantool_derive",
     ],
@@ -57,7 +60,6 @@ rust_binary(
         "//sw/host/ot_transports/chipwhisperer",
         "//sw/host/ot_transports/verilator",
         "//sw/host/sphincsplus",
-        "//util:bfv_decoder",
         "@crate_index//:anyhow",
         "@crate_index//:clap",
         "@crate_index//:directories",

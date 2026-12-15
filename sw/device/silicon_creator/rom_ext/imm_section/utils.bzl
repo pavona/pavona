@@ -2,12 +2,14 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("@rules_cc//cc:action_names.bzl", "OBJ_COPY_ACTION_NAME")
 load(
     "//rules/pavona:providers.bzl",
     "SiliconBinaryInfo",
     "get_one_binary_file",
 )
+load("@rules_cc//cc:action_names.bzl", "OBJ_COPY_ACTION_NAME")
+load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
+load("@rules_cc//cc:cc_import.bzl", "cc_import")
 load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain")
 load("@pavona_pavona//rules:rv.bzl", "rv_rule")
 load(
@@ -79,7 +81,7 @@ def create_imm_section_targets(name, src):
         name = object_target_name,
         src = src,
     )
-    native.cc_import(
+    cc_import(
         name = name,
         objects = [object_target_name],
         data = [object_target_name],

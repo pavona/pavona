@@ -6,6 +6,7 @@
 # PLEASE DO NOT HAND-EDIT THIS FILE. IT HAS BEEN AUTO-GENERATED WITH THE FOLLOWING COMMAND:
 # util/gen_top_sw.py -t hw/top_scafi_deprecated/data/autogen/top_scafi_deprecated.gen.hjson
 
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("//rules:linker.bzl", "ld_library")
 load("//hw/top:defs.bzl", "pavona_require_top")
 
