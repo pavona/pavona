@@ -66,15 +66,13 @@
     }
   ]
 
-  // Add default run opt
-  run_opts: ["+flash_rand_delay_en=1"]
+  // Add default run opt, enable cdc instrumentation.
+  run_opts: ["+flash_rand_delay_en=1",
+             "+cdc_instrumentation_enabled=1"]
 
   // Default UVM test and seq class name.
   uvm_test: flash_ctrl_base_test
   uvm_test_seq: flash_ctrl_base_vseq
-
-  // Enable cdc instrumentation.
-  run_opts: ["+cdc_instrumentation_enabled=1"]
 
   // List of test specifications.
   tests: [
