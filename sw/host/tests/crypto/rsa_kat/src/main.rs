@@ -248,8 +248,12 @@ fn run_rsa_testcase(
             // provided signature. Instead, we use a known-good implementation to check that we can
             // verify the returned signature.
             let signature = CryptotestRsaSignature::recv(spi_console, opts.timeout, false, false)?;
-            let signature = BigUint::from_bytes_le(&signature.signature[..signature.signature_len])
-                .to_bytes_be();
+            // Convert signature to big-endian
+            let signature: Vec<u8> = signature.signature[..signature.signature_len]
+                .iter()
+                .rev()
+                .copied()
+                .collect();
             let public = RsaPublicKey::new(
                 n_bigint
                     .to_biguint()
