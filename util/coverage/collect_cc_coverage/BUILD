@@ -20,6 +20,7 @@ rust_library(
         "@crate_index//:rand",
         "@crate_index//:zerocopy",
     ],
+    edition = "2021",
 )
 
 rust_binary(
