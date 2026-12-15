@@ -142,15 +142,8 @@ status_t sigverify_ecdsa_process_command(ujson_t *uj) {
       return INVALID_ARGUMENT();
   }
 
-  hmac_digest_t digest_be;
-  memset(digest_be.digest, 0, kHmacDigestNumWords * sizeof(uint32_t));
-  memcpy(digest_be.digest, uj_message.input, uj_message.input_len);
-
   hmac_digest_t digest;
-  for (size_t i = 0; launder32(i) < kHmacDigestNumWords; i++) {
-    digest.digest[i] =
-        __builtin_bswap32(digest_be.digest[kHmacDigestNumWords - 1 - i]);
-  }
+  hmac_sha256(uj_message.input, uj_message.input_len, &digest);
 
   switch (uj_op) {
     case kCryptotestEcdsaOperationVerify: {
