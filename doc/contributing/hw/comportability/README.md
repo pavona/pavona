@@ -417,7 +417,7 @@ The annotated example below puts all of these fields together.
 #### Annotated Example
 
 ```hjson
-// Copyright Pavona contributors.
+// Copyright Organization/Name.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 {
