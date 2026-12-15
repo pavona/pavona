@@ -42,6 +42,9 @@ single_version_override(
     module_name = "rules_cc",
     patch_strip = 1,
     patches = [
+        # On Bazel 9, `cc_toolchain.all_files` omits the tools for custom action
+        # types, such as `objdump` in `//toolchain:tool_map`.
+        "@pavona_pavona//third_party/cc/patches:all_files_custom_actions.patch",
         "@pavona_pavona//third_party/cc/patches:remove_gold.patch",
     ],
     version = "0.2.29",
