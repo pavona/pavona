@@ -123,7 +123,7 @@ For more information, consult the [GitHub notes](./doc/contributing/github_notes
 
 Copyrights are indicated via comments in individual files:
 ```
-    // Copyright CONTRIBUTOR NAME HERE.
+    // Copyright Organization/Name.
     // Licensed under the Apache License, Version 2.0, see LICENSE for details.
     // SPDX-License-Identifier: Apache-2.0
 ```
