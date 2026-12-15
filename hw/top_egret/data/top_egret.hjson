@@ -1222,8 +1222,6 @@
       'pwrmgr_aon.fetch_en'     : ['rv_core_ibex.pwrmgr_cpu_en'],
       'rom_ctrl.pwrmgr_data'    : ['pwrmgr_aon.rom_ctrl'],
       'rom_ctrl.keymgr_data'    : ['keymgr.rom_digest'],
-      'flash_ctrl.keymgr'       : ['keymgr.flash'],
-      'alert_handler.crashdump' : ['rstmgr_aon.alert_dump'],
 
       // LC RMA req/ack interface: LC --> Flash -> LC
       //                              |-> ACC  -> LC
