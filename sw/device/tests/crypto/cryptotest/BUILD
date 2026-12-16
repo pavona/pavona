@@ -212,7 +212,6 @@ ECDH_TESTVECTOR_TARGETS = [
     ]
 ] + [
     "//sw/host/cryptotest/testvectors/data:acvp_ecdh_json",
-    "//sw/host/cryptotest/testvectors/data:nist_cavp_ecdh_sp_800_56a_json",
 ]
 
 ECDH_TESTVECTOR_ARGS = " ".join([

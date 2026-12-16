@@ -1319,35 +1319,6 @@
         ]
       }
     },
-    "//third_party/nist_cavp_testvectors:extensions.bzl%nist_cavp": {
-      "general": {
-        "bzlTransitiveDigest": "N9mfV9hNo0/bWxOehFokWApYOb0PuBiX6bHTMNbtS/Q=",
-        "usagesDigest": "f6mPFM6d+dHnuIkZ3FGerWh8KSqwNQRb6aC5YdgoiUM=",
-        "recordedFileInputs": {},
-        "recordedDirentsInputs": {},
-        "envVariables": {},
-        "generatedRepoSpecs": {
-          "nist_cavp_ecdh_sp_800_56a": {
-            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
-            "attributes": {
-              "build_file": "@@//third_party/nist_cavp_testvectors:BUILD.nist_cavp_common.bazel",
-              "sha256": "5fff092551f2d72e89a3d9362711878708f9a14b502f0dfae819649105b0ea39",
-              "urls": [
-                "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/components/ecccdhtestvectors.zip",
-                "https://storage.googleapis.com/ot-crypto-test-vectors/nist/ecccdhtestvectors.zip"
-              ]
-            }
-          }
-        },
-        "recordedRepoMappingEntries": [
-          [
-            "",
-            "bazel_tools",
-            "bazel_tools"
-          ]
-        ]
-      }
-    },
     "//third_party/open-dice:extensions.bzl%open_dice": {
       "general": {
         "bzlTransitiveDigest": "kjJufprYPQ1WnDExKaCYKxpkQlUbp6qE9JyZzlmD7cc=",
