@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -570,9 +571,16 @@ inline uintptr_t ct_cmovw(ct_boolw_t c, uintptr_t a, uintptr_t b) {
 #define HARDENED_CHECK_INV_LE_ "bgtu"
 #define HARDENED_CHECK_INV_GE_ "bltu"
 
+#define HARDENED_CHECK_CMP_EQ_ ==
+#define HARDENED_CHECK_CMP_NE_ !=
+#define HARDENED_CHECK_CMP_LT_ <
+#define HARDENED_CHECK_CMP_GT_ >
+#define HARDENED_CHECK_CMP_LE_ <=
+#define HARDENED_CHECK_CMP_GE_ >=
+
 #ifndef OT_DISABLE_HARDENING
 // clang-format off
-#define HARDENED_CHECK_(op_, a_, b_)                                  \
+#define HARDENED_CHECK_ASM_(op_, a_, b_)                              \
   asm volatile(                                                       \
       OT_CAT(HARDENED_CHECK_OP_, op_) " %0, %1, .L_HARDENED_OK_%=;"   \
       ".L_HARDENED_BAD_%=:;"                                          \
@@ -580,6 +588,28 @@ inline uintptr_t ct_cmovw(ct_boolw_t c, uintptr_t a, uintptr_t b) {
       ".L_HARDENED_OK_%=:;"                                           \
       OT_CAT(HARDENED_CHECK_INV_, op_) " %0, %1, .L_HARDENED_BAD_%=;" \
       ::"r"((uint32_t)(a_)), "r"((uint32_t)(b_)))
+
+// Skip the detection for static analysis to reduce false positives.
+#if OT_BUILD_FOR_STATIC_ANALYZER
+#define HARDENED_CHECK_(op_, a_, b_) HARDENED_CHECK_ASM_(op_, a_, b_)
+#else
+#define HARDENED_CHECK_(op_, a_, b_)                                      \
+  do {                                                                    \
+    /* Fail the build if the compiler knows the outcome of the check. It  \
+     * can then fold the check, which makes it ineffective. This is       \
+     * usually fixed by laundering the value where the compiler learns    \
+     * it, e.g., in an earlier comparison. See `launder32()`. */          \
+    if (__builtin_constant_p((uint32_t)(a_)                               \
+            OT_CAT(HARDENED_CHECK_CMP_, op_) (uint32_t)(b_))) {           \
+      /* Use inline assembly to report the error, as the outcome is only  \
+       * known after optimization. A static assertion would miss most     \
+       * cases. */                                                        \
+      asm volatile(".error \"" __FILE__ ":" OT_STRINGIFY(__LINE__)        \
+                   ": HARDENED_CHECK outcome known at compile time\"");   \
+    }                                                                     \
+    HARDENED_CHECK_ASM_(op_, a_, b_);                                     \
+  } while (0)
+#endif
 // clang-format on
 
 // When we're building for static analysis, use a trap the analyzer knows does
