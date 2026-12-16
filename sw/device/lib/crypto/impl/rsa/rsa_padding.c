@@ -259,7 +259,7 @@ static status_t digest_wordlen_get(otcrypto_hash_mode_t hash_mode,
     default:
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_GT(num_words, 0);
+  HARDENED_CHECK_GT(launderw(*num_words), 0);
 
   return OTCRYPTO_OK;
 }
