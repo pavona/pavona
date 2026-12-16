@@ -35,7 +35,7 @@
       "operation": {
         "description": "ECDH operation",
         "type": "string",
-        "enum": ["derive"]
+        "enum": ["derive", "keygen_derive"]
       },
       "curve": {
         "description": "Curve type",

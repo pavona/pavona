@@ -34,6 +34,10 @@ enum {
 // Scratch memory for ECDH tests.
 typedef struct ecdh_test_scratch {
   union {
+    p256_point_t p256;
+    p384_point_t p384;
+  } pk;
+  union {
     p256_masked_scalar_t p256;
     p384_masked_scalar_t p384;
   } sk;
@@ -43,6 +47,7 @@ typedef struct ecdh_test_scratch {
   } peer_pk;
   uint32_t ss[kP384SharedSecretWords * 2];
   union {
+    cryptotest_ecdh_keygen_derive_output_t keygen_derive_out;
     cryptotest_ecdh_derive_output_t derive_out;
   } work;
 } ecdh_test_scratch_t;

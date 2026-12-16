@@ -84,6 +84,13 @@ fn run_ecdh_testcase(
 
     CryptotestCommand::Ecdh.send(spi_console)?;
 
+    let operation = match test_case.operation.as_str() {
+        "derive" => CryptotestEcdhOperation::Derive,
+        "keygen_derive" => CryptotestEcdhOperation::KeygenDerive,
+        _ => panic!("Unsupported ECDH operation"),
+    };
+    operation.send(spi_console)?;
+
     let (curve, d0, d1) = match test_case.curve.as_str() {
         "p256" => {
             assert!(
