@@ -111,7 +111,7 @@ static status_t keymgr_wait_until_done(void) {
   // be possible.
   // The `IDLE` status is left unhandled because the keymgr should never be
   // idle after an operation has been started by the caller.
-  switch (status) {
+  switch (launder32(status)) {
     case KEYMGR_OP_STATUS_STATUS_VALUE_DONE_SUCCESS:
       HARDENED_CHECK_EQ(status, KEYMGR_OP_STATUS_STATUS_VALUE_DONE_SUCCESS);
       return OTCRYPTO_OK;

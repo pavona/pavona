@@ -63,7 +63,7 @@ static status_t spin_until(uint32_t bit) {
  */
 OT_WARN_UNUSED_RESULT
 static status_t write_key(const aes_key_t key) {
-  if (key.sideload != kHardenedBoolFalse) {
+  if (launder32(key.sideload) != kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
     // Nothing to be done; key must be separately loaded from keymgr.
     return OTCRYPTO_OK;

@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -341,7 +342,7 @@ void rescue_state_init(rescue_state_t *state, boot_data_t *bootdata,
   state->config = config;
   state->default_mode = kRescueModeFirmware;
 
-  if (config == (const owner_rescue_config_t *)kHardenedBoolFalse) {
+  if (launderw((uintptr_t)config) == kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(config,
                       (const owner_rescue_config_t *)kHardenedBoolFalse);
     // If there is no rescue config, then the rescue region starts immediately

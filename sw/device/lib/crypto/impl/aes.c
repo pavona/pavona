@@ -211,7 +211,7 @@ static status_t num_padded_blocks_get(size_t plaintext_len,
                                       size_t *num_blocks) {
   size_t num_full_blocks = plaintext_len / kAesBlockNumBytes;
 
-  if (padding == kOtcryptoAesPaddingNull) {
+  if (launder32(padding) == kOtcryptoAesPaddingNull) {
     // If no padding mode is given, the last block must be full.
     if (num_full_blocks * kAesBlockNumBytes != plaintext_len) {
       return OTCRYPTO_BAD_ARGS;

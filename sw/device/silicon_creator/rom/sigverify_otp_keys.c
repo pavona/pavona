@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -279,7 +280,7 @@ rom_error_t sigverify_otp_keys_get(sigverify_otp_keys_get_params_t params,
        ++iter_cnt, --r_iter_cnt) {
     const sigverify_rom_key_header_t *k =
         array_get_generic(params.key_array, params.key_size, i);
-    if (k->key_id == params.key_id) {
+    if (launder32(k->key_id) == launder32(params.key_id)) {
       HARDENED_CHECK_EQ(k->key_id, params.key_id);
 #ifdef DISCRETE_OTP_MMAP
       bool valid_auth_state =
