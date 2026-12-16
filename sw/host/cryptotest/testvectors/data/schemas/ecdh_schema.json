@@ -28,9 +28,9 @@
         "type": "integer"
       },
       "algorithm": {
-        "description": "Should be ecdh for Wycheproof, or KAS-ECC-SSC for ACVP",
+        "description": "Should be KAS-ECC-SSC for ACVP",
         "type": "string",
-        "enum": ["ecdh", "KAS-ECC-SSC"]
+        "enum": ["KAS-ECC-SSC"]
       },
       "revision": {
         "description": "ACVP algorithm revision the test came from",

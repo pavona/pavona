@@ -50,7 +50,6 @@ def parse_test_vectors(raw_data):
             test_vec = {
                 "vendor": "wycheproof",
                 "test_case_id": test['tcId'],
-                "algorithm": "ecdh",
                 "operation": "derive",
                 "curve": EC_NAME_MAPPING[group["curve"]],
                 "d": list(bytes.fromhex(test["private"])),
