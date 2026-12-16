@@ -560,7 +560,6 @@ void flash_ctrl_data_region_protect(flash_ctrl_region_index_t region,
                                     flash_ctrl_cfg_t cfg,
                                     hardened_bool_t lock) {
   const uint32_t kBase = flash_ctrl_core_base();
-  HARDENED_CHECK_GE(region, 0);
   HARDENED_CHECK_LT(region, 8);
   region *= sizeof(uint32_t);
 
