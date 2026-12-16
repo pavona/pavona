@@ -535,6 +535,27 @@ def _deploy_from_cache(args) -> None:
     logger.info(f"Deployed from the software cache:\n{files_str}\n")
 
 
+def _built_labels(build_events: Path) -> set[str]:
+    """Return the labels that a Bazel build event file reports as built.
+
+    Bazel writes the label of a target in another repository in its canonical
+    form, which is not the form it was requested in, so the requested label of
+    such a target is never in the result.
+    """
+    built = set()
+    # Bazel can fail before it writes the file, and has then built nothing.
+    if not build_events.exists():
+        return built
+    for line in build_events.read_text().splitlines():
+        event = json.loads(line)
+        target = event["id"].get("targetCompleted")
+        # The aspects of a target complete as events of their own, and can
+        # succeed when the target itself does not.
+        if target and "aspect" not in target and event.get("completed", {}).get("success"):
+            built.add(target["label"])
+    return built
+
+
 def _prebuild(manifest: Path, cache_dir: Path) -> None:
     """Build the software of many tests at once, into the cache they copy from.
 
@@ -583,7 +604,16 @@ def _prebuild(manifest: Path, cache_dir: Path) -> None:
         # Image strings that differ only in their flags resolve to the same label.
         labels = sorted({query.label for query in query_of_image.values()})
         logger.info(f"Building {len(labels)} label(s)...")
-        if not bazel_runner.build(labels, ["--keep_going"], check=False):
+        build_events = cache_dir / "build_events.json"
+        # Delete the file left by the previous configuration. Bazel can stop
+        # before writing a new one, and the old file would then be read as
+        # the result of this build and then misidentify a failure as built.
+        build_events.unlink(missing_ok=True)
+        built_labels = set(labels)
+        if not bazel_runner.build(
+            labels, ["--keep_going", f"--build_event_json_file={build_events}"], check=False
+        ):
+            built_labels = _built_labels(build_events)
             logger.warning(
                 "Some software did not build (see above). The tests that need it "
                 "will build it themselves and report why."
@@ -596,6 +626,19 @@ def _prebuild(manifest: Path, cache_dir: Path) -> None:
             # A rerun on the same cache directory finds the entries it filled before.
             if (entry_dir / CACHE_ENTRY_COMPLETE).exists():
                 deployed += 1
+                continue
+            # When a build fails, Bazel leaves in place the files that an
+            # earlier build made at the same paths. A label that did not build
+            # can therefore still have files to copy, made from older runs.
+            not_built = [
+                image for image in image_set.sw_images
+                if image not in query_of_image
+                or query_of_image[image].label not in built_labels
+            ]
+            if not_built:
+                logger.error(
+                    f"Did not build {' '.join(not_built)}, its tests will build it themselves."
+                )
                 continue
             shutil.rmtree(entry_dir, ignore_errors=True)
             entry_dir.mkdir()
