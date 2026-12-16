@@ -345,8 +345,8 @@ static status_t private_key_structural_check(
     default:
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_NE(key_length, 0);
-  HARDENED_CHECK_NE(keyblob_length, 0);
+  HARDENED_CHECK_NE(launderw(key_length), 0);
+  HARDENED_CHECK_NE(launderw(keyblob_length), 0);
 
   if (private_key->config.key_length != key_length ||
       private_key->keyblob_length != keyblob_length) {

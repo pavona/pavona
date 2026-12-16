@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -517,7 +518,7 @@ static rom_error_t boot_data_default_get(lifecycle_state_t lc_state,
   uint32_t allowed_in_prod = otp_read32(
       OTP_CTRL_PARAM_CREATOR_SW_CFG_DEFAULT_BOOT_DATA_IN_PROD_EN_OFFSET);
 #else
-  uint32_t allowed_in_prod = kHardenedBoolFalse;
+  uint32_t allowed_in_prod = launder32(kHardenedBoolFalse);
 #endif
   rom_error_t res = lc_state ^ launder32(kErrorBootDataNotFound);
   barrier32(res);

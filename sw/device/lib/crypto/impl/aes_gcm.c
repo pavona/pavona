@@ -258,8 +258,8 @@ static status_t aes_gcm_check_tag_length(size_t word_len,
       // Invalid tag length.
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_GT(bit_len, 0);
-  HARDENED_CHECK_EQ(bit_len % 32, 0);
+  HARDENED_CHECK_GT(launderw(bit_len), 0);
+  HARDENED_CHECK_EQ(launderw(bit_len) % 32, 0);
 
   if (launderw(word_len) != bit_len / 32) {
     return OTCRYPTO_BAD_ARGS;

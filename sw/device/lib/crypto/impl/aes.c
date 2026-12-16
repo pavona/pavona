@@ -192,7 +192,7 @@ static status_t aes_padding_apply(otcrypto_aes_padding_t padding_mode,
       // Unrecognized padding mode.
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_EQ(padding_written, kHardenedBoolTrue);
+  HARDENED_CHECK_EQ(launder32(padding_written), kHardenedBoolTrue);
 
   return OTCRYPTO_OK;
 }

@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -97,7 +98,7 @@ rom_error_t rnd_health_config_check(lifecycle_state_t lc_state) {
   rom_error_t res = crc32;
 
   if (launder32(lc_state) == kLcStateTest) {
-    res ^= crc32 ^ kErrorOk;
+    res ^= launder32(crc32) ^ kErrorOk;
     HARDENED_CHECK_EQ(res, kErrorOk);
     HARDENED_CHECK_EQ(lc_state, kLcStateTest);
     return res;

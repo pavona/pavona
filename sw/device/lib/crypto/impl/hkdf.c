@@ -46,7 +46,7 @@ static status_t digest_num_words_from_key_mode(otcrypto_key_mode_t key_mode,
     default:
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_NE(*digest_words, 0);
+  HARDENED_CHECK_NE(launderw(*digest_words), 0);
   return OTCRYPTO_OK;
 }
 
