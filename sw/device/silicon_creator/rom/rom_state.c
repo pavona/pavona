@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -19,7 +20,8 @@ static OT_WARN_UNUSED_RESULT rom_error_t rom_state_get_state_cb(
     HARDENED_CHECK_EQ(state_callbacks[idx].state, state);
 
     *state_cb = &state_callbacks[idx];
-    HARDENED_CHECK_EQ(*state_cb, &state_callbacks[idx]);
+    HARDENED_CHECK_EQ(launderw((uintptr_t)*state_cb),
+                      (uintptr_t)&state_callbacks[idx]);
 
     return kErrorOk;
   }

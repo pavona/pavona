@@ -240,7 +240,7 @@ static rom_error_t rom_init(void) {
           OTP_CTRL_PARAM_OWNER_SW_CFG_ROM_RESET_REASON_CHECK_VALUE_OFFSET) >>
       16;
 #else
-  check_val = kHardenedBoolTrue;
+  check_val = launder32(kHardenedBoolTrue);
 #endif
   if (launder32(check_val) != kHardenedBoolFalse) {
     // Double-check the reset reason.

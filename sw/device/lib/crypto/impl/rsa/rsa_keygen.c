@@ -412,7 +412,7 @@ status_t rsa_key_check_2048_finalize(const rsa_2048_public_key_t *public_key,
 
   // Defensively set the key to invalid unless we show otherwise later.
   *key_valid = kHardenedBoolFalse;
-  HARDENED_CHECK_EQ(*key_valid, kHardenedBoolFalse);
+  HARDENED_CHECK_EQ(launder32(*key_valid), kHardenedBoolFalse);
 
   // Check the session token matches the expected one.
   // If this check fails, either the cryptolib client's logic is broken and
@@ -557,7 +557,7 @@ status_t rsa_key_check_3072_finalize(const rsa_3072_public_key_t *public_key,
 
   // Defensively set the key to invalid unless we show otherwise later.
   *key_valid = kHardenedBoolFalse;
-  HARDENED_CHECK_EQ(*key_valid, kHardenedBoolFalse);
+  HARDENED_CHECK_EQ(launder32(*key_valid), kHardenedBoolFalse);
 
   // Check the session token matches the expected one.
   // If this check fails, either the cryptolib client's logic is broken and
@@ -702,7 +702,7 @@ status_t rsa_key_check_4096_finalize(const rsa_4096_public_key_t *public_key,
 
   // Defensively set the key to invalid unless we show otherwise later.
   *key_valid = kHardenedBoolFalse;
-  HARDENED_CHECK_EQ(*key_valid, kHardenedBoolFalse);
+  HARDENED_CHECK_EQ(launder32(*key_valid), kHardenedBoolFalse);
 
   // Spin here waiting for ACC to complete.
   ACC_WIPE_IF_ERROR(acc_busy_wait_for_done());

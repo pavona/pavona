@@ -472,7 +472,7 @@ static status_t csrng_send_app_cmd(uint32_t base_address,
     default:
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_NE(cmd_reg, 0);
+  HARDENED_CHECK_NE(launder32(cmd_reg), 0);
   cmd_reg =
       bitfield_field32_write(cmd_reg, kAppCmdFieldCmdLen, (uint32_t)cmd_len);
   cmd_reg = bitfield_field32_write(cmd_reg, kAppCmdFieldGlen, cmd.generate_len);
@@ -764,7 +764,7 @@ static status_t entropy_src_configure(const entropy_src_config_t *config) {
     // Bypassing the conditioner is not supported.
     return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_EQ(config->bypass_conditioner, kMultiBitBool4False);
+  HARDENED_CHECK_EQ(launder32(config->bypass_conditioner), kMultiBitBool4False);
 
   // Control register configuration.
   uint32_t reg = bitfield_field32_write(

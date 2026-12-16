@@ -52,7 +52,7 @@ static status_t digest_check(const otcrypto_hash_digest_t digest) {
     default:
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_GT(num_words, 0);
+  HARDENED_CHECK_GT(launderw(num_words), 0);
 
   if (num_words != digest.len) {
     return OTCRYPTO_BAD_ARGS;

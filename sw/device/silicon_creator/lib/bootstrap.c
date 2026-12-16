@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -351,6 +352,7 @@ rom_error_t enter_bootstrap(void) {
   bootstrap_state_t state = kBootstrapStateErase;
   rom_error_t error = kErrorUnknown;
   while (true) {
+    state = launder32(state);
     switch (launder32(state)) {
       case kBootstrapStateErase:
         HARDENED_CHECK_EQ(state, kBootstrapStateErase);
