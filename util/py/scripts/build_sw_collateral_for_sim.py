@@ -111,6 +111,11 @@ BAZEL_COMMON_CQUERY_FLAGS = ["--ui_event_filters=-info", "--noshow_progress"]
 BAZEL_RETRYABLE_ERROR = "BUILD file not found in directory '' of external repository"
 BAZEL_RETRY_DELAY_SECS = 30
 
+# Name of the empty file that marks a cache entry as usable. It is written
+# after the last file of the entry has been copied, so an entry that is still
+# being filled, or whose copy stopped halfway, does not have it.
+CACHE_ENTRY_COMPLETE = ".complete"
+
 # Query files (passed via --starlark:file)
 BAZEL_STARLARK_FILE_DATA_RUNFILES_FILES_QUERY = (
     Path(__file__).parent / "queries" / "DATA_RUNFILES_FILES_QUERY.cquery"
@@ -325,6 +330,19 @@ class ImageQuery:
     kind: str
 
 
+@dataclass
+class ImageSet:
+    """The software that one or more tests need: one item of the prebuild manifest.
+
+    The fields have the names of the command-line arguments of a single test,
+    so the functions that take those arguments take an image set as well.
+    """
+
+    sw_images: list[str]
+    sw_build_opts: list[str]
+    sw_build_device: str
+
+
 def _make_bazel_runner(args) -> BazelRunner:
     """Set up the Bazel invocations for the build options in args."""
 
@@ -503,14 +521,14 @@ def _deploy_from_cache(args) -> None:
     when the cfg prebuilds nothing, or when the prebuild could not build
     these particular images.
     """
-    entry = args.cache_dir / _cache_key(args)
-    complete = entry / ".complete"
+    entry_dir = args.cache_dir / _cache_key(args)
+    complete = entry_dir / CACHE_ENTRY_COMPLETE
     if not complete.exists():
-        logger.info(f"No prebuilt software in {entry}, building it here.")
+        logger.info(f"No prebuilt software in {entry_dir}, building it here.")
         _deploy_software_collateral(args)
         return
 
-    files = [f for f in entry.iterdir() if f != complete]
+    files = [f for f in entry_dir.iterdir() if f != complete]
     for f in files:
         shutil.copyfile(f, args.run_dir / f.name)
     files_str = "\n".join(str(f) for f in files)
@@ -520,41 +538,50 @@ def _deploy_from_cache(args) -> None:
 def _prebuild(manifest: Path, cache_dir: Path) -> None:
     """Build the software of many tests at once, into the cache they copy from.
 
-    An entry that could not be built or deployed is left out. The tests that
-    need it build it themselves, as without a prebuild, and fail with the reason.
+    An image set that could not be built or deployed gets no cache entry. The
+    tests that need it build it themselves, as without a prebuild, and fail
+    with the reason.
     """
-    entries = [
-        argparse.Namespace(
-            sw_images=_space_sep_str(e["sw_images"]),
-            sw_build_opts=_space_sep_str(e["sw_build_opts"]),
-            sw_build_device=e["sw_build_device"],
+    image_sets = [
+        ImageSet(
+            sw_images=_space_sep_str(item["sw_images"]),
+            sw_build_opts=_space_sep_str(item["sw_build_opts"]),
+            sw_build_device=item["sw_build_device"],
         )
-        for e in json.loads(manifest.read_text())
+        for item in json.loads(manifest.read_text())
     ]
-    logger.info(f"Prebuilding the software of {len(entries)} set(s) of images into {cache_dir}")
+    logger.info(f"Prebuilding the software of {len(image_sets)} set(s) of images into {cache_dir}")
 
-    # Create scratch cache
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    # Bazel builds one configuration per invocation
-    groups: dict[tuple, list] = {}
-    for e in entries:
-        groups.setdefault((tuple(e.sw_build_opts), e.sw_build_device), []).append(e)
+    # One Bazel invocation applies the same options to everything it builds,
+    # so the image sets are built one configuration at a time.
+    sets_by_config: dict[tuple, list[ImageSet]] = {}
+    for image_set in image_sets:
+        config = (tuple(image_set.sw_build_opts), image_set.sw_build_device)
+        sets_by_config.setdefault(config, []).append(image_set)
 
     deployed = 0
-    for (opts, device), group in groups.items():
-        logger.info(f"Building {len(group)} set(s) of images with {list(opts)} for {device}")
-        bazel_runner = _make_bazel_runner(group[0])
+    for (build_opts, device), config_sets in sets_by_config.items():
+        logger.info(
+            f"Building {len(config_sets)} set(s) of images with {list(build_opts)} for {device}"
+        )
+        # Every image set of a configuration has the same options and device,
+        # so any one of them configures Bazel for all of them.
+        config_args = config_sets[0]
+        bazel_runner = _make_bazel_runner(config_args)
 
-        queries = {}
-        for image in dict.fromkeys(i for e in group for i in e.sw_images):
+        # Tests share images such as the ROM, so each image is resolved once.
+        images = sorted({image for image_set in config_sets for image in image_set.sw_images})
+        query_of_image: dict[str, ImageQuery] = {}
+        for image in images:
             try:
-                # Get real Bazel label
-                queries[image] = _image_query(image, group[0], bazel_runner)
+                query_of_image[image] = _image_query(image, config_args, bazel_runner)
             except SystemExit as err:
                 logger.error(f"Cannot resolve {image}, its tests will build it themselves: {err}")
 
-        labels = list(dict.fromkeys(q.label for q in queries.values()))
+        # Image strings that differ only in their flags resolve to the same label.
+        labels = sorted({query.label for query in query_of_image.values()})
         logger.info(f"Building {len(labels)} label(s)...")
         if not bazel_runner.build(labels, ["--keep_going"], check=False):
             logger.warning(
@@ -563,32 +590,33 @@ def _prebuild(manifest: Path, cache_dir: Path) -> None:
             )
         exec_root = _exec_root(bazel_runner)
 
-        runfiles = {}
-        for e in group:
-            key = _cache_key(e)
-            entry = cache_dir / key
-            # If complete exists, then it has been deployed already
-            if (entry / ".complete").exists():
+        files_of_image: dict[str, list[str]] = {}
+        for image_set in config_sets:
+            entry_dir = cache_dir / _cache_key(image_set)
+            # A rerun on the same cache directory finds the entries it filled before.
+            if (entry_dir / CACHE_ENTRY_COMPLETE).exists():
                 deployed += 1
                 continue
-            shutil.rmtree(entry, ignore_errors=True)
-            entry.mkdir()
+            shutil.rmtree(entry_dir, ignore_errors=True)
+            entry_dir.mkdir()
             try:
-                for image in e.sw_images:
-                    if image not in runfiles:
-                        runfiles[image] = _image_runfiles(queries[image], e, bazel_runner)
-                    _copy_files_to_run_dir(runfiles[image], entry, exec_root)
+                for image in image_set.sw_images:
+                    if image not in files_of_image:
+                        files_of_image[image] = _image_runfiles(
+                            query_of_image[image], image_set, bazel_runner
+                        )
+                    _copy_files_to_run_dir(files_of_image[image], entry_dir, exec_root)
             except (SystemExit, KeyError, OSError) as err:
-                shutil.rmtree(entry, ignore_errors=True)
+                shutil.rmtree(entry_dir, ignore_errors=True)
                 logger.error(
-                    f"Cannot deploy {' '.join(e.sw_images)}, its tests will build "
+                    f"Cannot deploy {' '.join(image_set.sw_images)}, its tests will build "
                     f"it themselves: {err!r}"
                 )
                 continue
-            (entry / ".complete").touch()
+            (entry_dir / CACHE_ENTRY_COMPLETE).touch()
             deployed += 1
 
-    logger.info(f"Prebuilt {deployed} of {len(entries)} set(s) of images.")
+    logger.info(f"Prebuilt {deployed} of {len(image_sets)} set(s) of images.")
 
 
 def _get_image_runfiles(iq: ImageQuery, bazel_runner: BazelRunner) -> list[str]:
