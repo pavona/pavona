@@ -760,7 +760,7 @@ static void entropy_complex_stop_all(void) {
  */
 OT_WARN_UNUSED_RESULT
 static status_t entropy_src_configure(const entropy_src_config_t *config) {
-  if (config->bypass_conditioner != kMultiBitBool4False) {
+  if (launder32(config->bypass_conditioner) != kMultiBitBool4False) {
     // Bypassing the conditioner is not supported.
     return OTCRYPTO_BAD_ARGS;
   }
@@ -1105,7 +1105,7 @@ status_t entropy_csrng_generate_data_get(uint32_t *buf, size_t len,
   size_t nblocks = ceil_div(len, 4);
   size_t block_idx = 0;
   hardened_bool_t fail = kHardenedBoolFalse;
-  for (; block_idx < nblocks; ++block_idx) {
+  for (; launderw(block_idx) < nblocks; ++block_idx) {
     // Block until there is more data available in the genbits buffer. CSRNG
     // generates data in 128bit chunks (i.e. 4 words).
     uint32_t reg;
@@ -1139,7 +1139,7 @@ status_t entropy_csrng_generate_data_get(uint32_t *buf, size_t len,
   }
   HARDENED_CHECK_EQ(block_idx, nblocks);
 
-  if (fail == kHardenedBoolFalse) {
+  if (launder32(fail) == kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(fail, kHardenedBoolFalse);
     csrng_verify();
     return (status_t){.value = (int32_t)(~res)};

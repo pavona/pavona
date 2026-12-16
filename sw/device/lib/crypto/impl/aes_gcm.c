@@ -294,7 +294,7 @@ OT_WARN_UNUSED_RESULT
 static status_t load_key_if_sideloaded(const aes_key_t key) {
   if (launder32(key.sideload) == kHardenedBoolFalse) {
     return OTCRYPTO_OK;
-  } else if (key.sideload != kHardenedBoolTrue) {
+  } else if (launder32(key.sideload) != kHardenedBoolTrue) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
@@ -642,7 +642,7 @@ otcrypto_status_t otcrypto_aes_gcm_encrypt_final(
   // Restore the AES-GCM context object and load the key if needed.
   aes_gcm_context_t internal_ctx;
   gcm_context_restore(ctx, &internal_ctx);
-  if (internal_ctx.is_encrypt != kHardenedBoolTrue) {
+  if (launder32(internal_ctx.is_encrypt) != kHardenedBoolTrue) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(internal_ctx.is_encrypt, kHardenedBoolTrue);
@@ -699,7 +699,7 @@ otcrypto_status_t otcrypto_aes_gcm_decrypt_final(
   // Restore the AES-GCM context object and load the key if needed.
   aes_gcm_context_t internal_ctx;
   gcm_context_restore(ctx, &internal_ctx);
-  if (internal_ctx.is_encrypt != kHardenedBoolFalse) {
+  if (launder32(internal_ctx.is_encrypt) != kHardenedBoolFalse) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(internal_ctx.is_encrypt, kHardenedBoolFalse);

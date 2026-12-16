@@ -359,13 +359,14 @@ status_t acc_set_ctrl_software_errs_fatal(bool enable) {
 OT_WARN_UNUSED_RESULT
 static status_t check_app_address_ranges(const acc_app_t *app) {
   // IMEM must not be backwards or empty.
-  if (app->imem_end <= app->imem_start) {
+  if (launderw((uintptr_t)app->imem_end) <= (uintptr_t)app->imem_start) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_LT(app->imem_start, app->imem_end);
 
   // DMEM data section must not be backwards.
-  if (app->dmem_data_end < app->dmem_data_start) {
+  if (launderw((uintptr_t)app->dmem_data_end) <
+      (uintptr_t)app->dmem_data_start) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_LE(app->dmem_data_start, app->dmem_data_end);
