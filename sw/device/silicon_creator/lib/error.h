@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -306,13 +307,13 @@ typedef enum rom_error { DEFINE_ERRORS(ERROR_ENUM_INIT) } rom_error_t;
  *
  * @param expr_ An expression which results in a `rom_error_t`.
  */
-#define HARDENED_RETURN_IF_ERROR(expr_)  \
-  do {                                   \
-    rom_error_t error_ = expr_;          \
-    if (launder32(error_) != kErrorOk) { \
-      return error_;                     \
-    }                                    \
-    HARDENED_CHECK_EQ(error_, kErrorOk); \
+#define HARDENED_RETURN_IF_ERROR(expr_)             \
+  do {                                              \
+    rom_error_t error_ = expr_;                     \
+    if (launder32(error_) != kErrorOk) {            \
+      return error_;                                \
+    }                                               \
+    HARDENED_CHECK_EQ(launder32(error_), kErrorOk); \
   } while (false)
 
 #ifdef __cplusplus

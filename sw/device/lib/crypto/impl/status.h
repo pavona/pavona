@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -84,7 +85,8 @@ extern "C" {
       return (status_t){                                                \
           .value = (int32_t)(OT_UNSIGNED(status_.value) | 0x80000000)}; \
     }                                                                   \
-    HARDENED_CHECK_EQ(status_.value, kHardenedBoolTrue);                \
+    HARDENED_CHECK_EQ(launder32(OT_UNSIGNED(status_.value)),            \
+                      kHardenedBoolTrue);                               \
   } while (false)
 
 #else  // OT_DISABLE_HARDENING
