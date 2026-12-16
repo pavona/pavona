@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -14,34 +15,36 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
+// The tests launder one operand of each check. Otherwise, the compiler knows
+// the outcome and can fold the check.
 status_t good_eq_test(void) {
-  uint32_t a = 100, b = 100;
+  uint32_t a = launder32(100), b = 100;
   HARDENED_CHECK_EQ(a, b);
   return OK_STATUS();
 }
 status_t good_ne_test(void) {
-  uint32_t a = 100, b = 150;
+  uint32_t a = launder32(100), b = 150;
   HARDENED_CHECK_NE(a, b);
   return OK_STATUS();
 }
 status_t good_lt_test(void) {
-  uint32_t a = 100, b = 150;
+  uint32_t a = launder32(100), b = 150;
   HARDENED_CHECK_LT(a, b);
   return OK_STATUS();
 }
 status_t good_gt_test(void) {
-  uint32_t a = 150, b = 100;
+  uint32_t a = launder32(150), b = 100;
   HARDENED_CHECK_GT(a, b);
   return OK_STATUS();
 }
 status_t good_le_test(void) {
-  uint32_t a = 100, b = 100;
+  uint32_t a = launder32(100), b = 100;
   HARDENED_CHECK_LE(a, b);
   HARDENED_CHECK_LE(a, b + 1);
   return OK_STATUS();
 }
 status_t good_ge_test(void) {
-  uint32_t a = 100, b = 100;
+  uint32_t a = launder32(100), b = 100;
   HARDENED_CHECK_GE(a, b);
   HARDENED_CHECK_GE(a + 1, b);
   return OK_STATUS();
@@ -81,37 +84,37 @@ void ottf_illegal_instr_fault_handler(uint32_t *exc_info) {
 }
 
 status_t bad_eq_test(void) {
-  uint32_t a = 100, b = 199;
+  uint32_t a = launder32(100), b = 199;
   exc_seen = 0;
   HARDENED_CHECK_EQ(a, b);
   return exc_seen == 2 ? OK_STATUS() : UNKNOWN();
 }
 status_t bad_ne_test(void) {
-  uint32_t a = 100, b = 100;
+  uint32_t a = launder32(100), b = 100;
   exc_seen = 0;
   HARDENED_CHECK_NE(a, b);
   return exc_seen == 2 ? OK_STATUS() : UNKNOWN();
 }
 status_t bad_lt_test(void) {
-  uint32_t a = 199, b = 100;
+  uint32_t a = launder32(199), b = 100;
   exc_seen = 0;
   HARDENED_CHECK_LT(a, b);
   return exc_seen == 2 ? OK_STATUS() : UNKNOWN();
 }
 status_t bad_gt_test(void) {
-  uint32_t a = 100, b = 199;
+  uint32_t a = launder32(100), b = 199;
   exc_seen = 0;
   HARDENED_CHECK_GT(a, b);
   return exc_seen == 2 ? OK_STATUS() : UNKNOWN();
 }
 status_t bad_le_test(void) {
-  uint32_t a = 199, b = 100;
+  uint32_t a = launder32(199), b = 100;
   exc_seen = 0;
   HARDENED_CHECK_LE(a, b);
   return exc_seen == 2 ? OK_STATUS() : UNKNOWN();
 }
 status_t bad_ge_test(void) {
-  uint32_t a = 100, b = 199;
+  uint32_t a = launder32(100), b = 199;
   exc_seen = 0;
   HARDENED_CHECK_GE(a, b);
   return exc_seen == 2 ? OK_STATUS() : UNKNOWN();
