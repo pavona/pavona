@@ -92,6 +92,15 @@ py_binary(
 )
 
 py_binary(
+    name = "nist_acvp_ecdh_parser",
+    srcs = ["nist_acvp_ecdh_parser.py"],
+    deps = [
+        ":acvp_util",
+        requirement("jsonschema"),
+    ],
+)
+
+py_binary(
     name = "nist_cavp_ecdh_parser",
     srcs = ["nist_cavp_ecdh_parser.py"],
     deps = [

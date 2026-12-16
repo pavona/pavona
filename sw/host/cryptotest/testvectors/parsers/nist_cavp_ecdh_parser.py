@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright lowRISC contributors (OpenTitan project).
+# Cpoyright zeroRISC Inc.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
@@ -35,6 +36,7 @@ def parse_testcases(args) -> None:
             "vendor": "nist",
             "test_case_id": int(test_vec["COUNT"]),
             "algorithm": "ecdh",
+            "operation": "derive",
             "curve": EC_NAME_MAPPING[test_vec["section_name"]],
             # 'CAVS' here stands for the NIST Cryptographic Algorithm
             # Validation System. In other words, the test harness is

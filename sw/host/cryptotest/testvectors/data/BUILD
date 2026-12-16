@@ -406,6 +406,29 @@ run_binary(
     ]
 ]
 
+run_binary(
+    name = "acvp_ecdh_json",
+    srcs = [
+        "//sw/host/cryptotest/testvectors/data/schemas:ecdh_schema.json",
+        "@acvp_vectors//:ecdh/expectedResults.json",
+        "@acvp_vectors//:ecdh/prompt.json",
+    ],
+    outs = [":acvp_ecdh.json"],
+    args = [
+        "--src",
+        "$(location @acvp_vectors//:ecdh/prompt.json)",
+        "--dst",
+        "$(location :acvp_ecdh.json)",
+        "--schema",
+        "$(location //sw/host/cryptotest/testvectors/data/schemas:ecdh_schema.json)",
+        "--expected",
+        "$(location @acvp_vectors//:ecdh/expectedResults.json)",
+        "--test-type",
+        "ecdh",
+    ],
+    tool = "//sw/host/cryptotest/testvectors/parsers:nist_acvp_ecdh_parser",
+)
+
 [
     run_binary(
         name = "acvp_hmac_sha2_{}_json".format(digest_len),
