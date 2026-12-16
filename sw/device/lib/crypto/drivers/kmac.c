@@ -174,7 +174,7 @@ static_assert(KMAC_KEY_LEN_LEN_OFFSET == 0,
               "Code assumes that length field is at offset 0.");
 OT_WARN_UNUSED_RESULT
 static status_t key_len_reg_get(size_t key_len, uint32_t *key_len_reg) {
-  *key_len_reg = 0;
+  *key_len_reg = UINT32_MAX;
   switch (launderw(key_len)) {
     case 128 / 8:
       HARDENED_CHECK_EQ(key_len * 8, 128);
@@ -199,7 +199,7 @@ static status_t key_len_reg_get(size_t key_len, uint32_t *key_len_reg) {
     default:
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_NE(key_len_reg, 0);
+  HARDENED_CHECK_NE(launder32(*key_len_reg), UINT32_MAX);
   return OTCRYPTO_OK;
 }
 
