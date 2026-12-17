@@ -505,6 +505,11 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
     return OTCRYPTO_BAD_ARGS;
   }
 
+  if (aes_operation != kOtcryptoAesOperationEncrypt &&
+      aes_operation != kOtcryptoAesOperationDecrypt) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Reject an invalid `hw_backed` before any hardware access, so that the
   // sideload slot is cleared only for a hardware-backed key.
   if (launder32(key->config.hw_backed) != kHardenedBoolTrue &&
