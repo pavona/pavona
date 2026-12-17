@@ -35,14 +35,54 @@ enum {
 };
 
 /**
+ * Reset `AES_CTRL_SHADOWED` to its safe manual-operation state.
+ * Before calling this function, ensure AES is idle. Also wait for idle
+ * after calling this function before using the AES block.
+ */
+static void aes_ctrl_reset(void) {
+  // Read `AES_CTRL_SHADOWED` first to clear the shadow register write phase.
+  (void)abs_mmio_read32(aes_base() + AES_CTRL_SHADOWED_REG_OFFSET);
+  uint32_t ctrl_reg =
+      bitfield_bit32_write(AES_CTRL_SHADOWED_REG_RESVAL,
+                           AES_CTRL_SHADOWED_MANUAL_OPERATION_BIT, true);
+  abs_mmio_write32_shadowed(aes_base() + AES_CTRL_SHADOWED_REG_OFFSET,
+                            ctrl_reg);
+}
+
+/**
+ * Drain any stalled output and wait for the AES control FSM to become idle.
+ */
+OT_WARN_UNUSED_RESULT
+static status_t aes_ensure_idle(void) {
+  uint32_t reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
+  while (!bitfield_bit32_read(reg, AES_STATUS_IDLE_BIT)) {
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+      return OTCRYPTO_FATAL_ERR;
+    }
+    if (bitfield_bit32_read(reg, AES_STATUS_STALL_BIT)) {
+      for (size_t i = 0; i < AES_PARAM_NUM_REGS_DATA; ++i) {
+        (void)abs_mmio_read32(aes_base() + AES_DATA_OUT_0_REG_OFFSET +
+                              (uint32_t)(i * sizeof(uint32_t)));
+      }
+    }
+    reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
+  }
+  return OTCRYPTO_OK;
+}
+
+/**
  * Spins until the AES hardware reports a specific status bit.
  */
 OT_WARN_UNUSED_RESULT
 static status_t spin_until(uint32_t bit) {
   while (true) {
     uint32_t reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
-    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT) ||
-        bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+      return OTCRYPTO_FATAL_ERR;
+    }
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT)) {
+      HARDENED_TRY(aes_ensure_idle());
+      aes_ctrl_reset();
       return OTCRYPTO_RECOV_ERR;
     }
     if (bitfield_bit32_read(reg, bit)) {
@@ -298,10 +338,16 @@ static status_t aes_begin(aes_key_t key, const aes_block_t *iv,
   if (!bitfield_bit32_read(launder32(status), AES_STATUS_INPUT_READY_BIT)) {
     return OTCRYPTO_RECOV_ERR;
   }
+  uint32_t status_check = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
   HARDENED_CHECK_EQ(
-      bitfield_bit32_read(abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET),
-                          AES_STATUS_INPUT_READY_BIT),
-      true);
+      bitfield_bit32_read(status_check, AES_STATUS_INPUT_READY_BIT), true);
+  HARDENED_CHECK_EQ(
+      bitfield_bit32_read(status_check,
+                          AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT),
+      false);
+  HARDENED_CHECK_EQ(
+      bitfield_bit32_read(status_check, AES_STATUS_ALERT_FATAL_FAULT_BIT),
+      false);
 
   return OTCRYPTO_OK;
 }
@@ -357,16 +403,30 @@ status_t aes_end(aes_block_t *iv) {
 
   // Update the control register. This may clear the key, IV and input data
   // registers.
-  uint32_t ctrl_reg = AES_CTRL_SHADOWED_REG_RESVAL;
-  ctrl_reg = bitfield_bit32_write(ctrl_reg,
-                                  AES_CTRL_SHADOWED_MANUAL_OPERATION_BIT, true);
-  abs_mmio_write32_shadowed(aes_base() + AES_CTRL_SHADOWED_REG_OFFSET,
-                            ctrl_reg);
+  aes_ctrl_reset();
 
   return spin_until(AES_STATUS_IDLE_BIT);
 }
 
 status_t aes_clear(void) {
+  // Drain any stalled output and wait for idle.
+  // When idle, aes_ctrl_reset is allowed to write to the control register.
+  // aes_ensure_idle only fails on a fatal fault, which locks AES until reset.
+  HARDENED_TRY(aes_ensure_idle());
+
+  // Reset the control register to its safe manual-operation state.
+  aes_ctrl_reset();
+
+  // After the control register write, wait for idle again. On a control update
+  // error, spin_until writes the control register and returns an error without
+  // waiting for idle again.
+  status_t reset_result = spin_until(AES_STATUS_IDLE_BIT);
+
+  // The clear trigger write below requires AES to be idle, so wait for idle.
+  status_t idle_result = aes_ensure_idle();
+
+  // Clear the key, IV and data registers.
+  // Write the trigger even after a reset error.
   uint32_t trigger_reg = 0;
   trigger_reg = bitfield_bit32_write(
       trigger_reg, AES_TRIGGER_KEY_IV_DATA_IN_CLEAR_BIT, true);
@@ -374,5 +434,11 @@ status_t aes_clear(void) {
       bitfield_bit32_write(trigger_reg, AES_TRIGGER_DATA_OUT_CLEAR_BIT, true);
   abs_mmio_write32(aes_base() + AES_TRIGGER_REG_OFFSET, trigger_reg);
 
-  return spin_until(AES_STATUS_IDLE_BIT);
+  // Wait for the clear to finish.
+  status_t clear_result = spin_until(AES_STATUS_IDLE_BIT);
+
+  // Return the first error.
+  HARDENED_TRY(reset_result);
+  HARDENED_TRY(idle_result);
+  return clear_result;
 }
