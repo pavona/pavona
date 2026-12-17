@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -40,8 +41,10 @@ OT_WARN_UNUSED_RESULT
 static status_t aes_spin_until(uint32_t bit) {
   while (true) {
     uint32_t reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
-    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT) ||
-        bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+      return OTCRYPTO_FATAL_ERR;
+    }
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT)) {
       return OTCRYPTO_RECOV_ERR;
     }
     if (bitfield_bit32_read(reg, bit)) {

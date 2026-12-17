@@ -35,14 +35,54 @@ enum {
 };
 
 /**
+ * Reset `AES_CTRL_SHADOWED` to its safe manual-operation state.
+ * Before calling this function, ensure AES is idle. Also wait for idle
+ * after calling this function before using the AES block.
+ */
+static void aes_ctrl_reset(void) {
+  // Read `AES_CTRL_SHADOWED` first to clear the shadow register write phase.
+  (void)abs_mmio_read32(aes_base() + AES_CTRL_SHADOWED_REG_OFFSET);
+  uint32_t ctrl_reg =
+      bitfield_bit32_write(AES_CTRL_SHADOWED_REG_RESVAL,
+                           AES_CTRL_SHADOWED_MANUAL_OPERATION_BIT, true);
+  abs_mmio_write32_shadowed(aes_base() + AES_CTRL_SHADOWED_REG_OFFSET,
+                            ctrl_reg);
+}
+
+/**
+ * Drain any stalled output and wait for the AES control FSM to become idle.
+ */
+OT_WARN_UNUSED_RESULT
+static status_t aes_ensure_idle(void) {
+  uint32_t reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
+  while (!bitfield_bit32_read(reg, AES_STATUS_IDLE_BIT)) {
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+      return OTCRYPTO_FATAL_ERR;
+    }
+    if (bitfield_bit32_read(reg, AES_STATUS_STALL_BIT)) {
+      for (size_t i = 0; i < AES_PARAM_NUM_REGS_DATA; ++i) {
+        (void)abs_mmio_read32(aes_base() + AES_DATA_OUT_0_REG_OFFSET +
+                              (uint32_t)(i * sizeof(uint32_t)));
+      }
+    }
+    reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
+  }
+  return OTCRYPTO_OK;
+}
+
+/**
  * Spins until the AES hardware reports a specific status bit.
  */
 OT_WARN_UNUSED_RESULT
 static status_t spin_until(uint32_t bit) {
   while (true) {
     uint32_t reg = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
-    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT) ||
-        bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_FATAL_FAULT_BIT)) {
+      return OTCRYPTO_FATAL_ERR;
+    }
+    if (bitfield_bit32_read(reg, AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT)) {
+      HARDENED_TRY(aes_ensure_idle());
+      aes_ctrl_reset();
       return OTCRYPTO_RECOV_ERR;
     }
     if (bitfield_bit32_read(reg, bit)) {
@@ -377,10 +417,16 @@ static status_t gcm_begin(const aes_key_t key, const aes_block_t *iv,
   if (!bitfield_bit32_read(launder32(status), AES_STATUS_INPUT_READY_BIT)) {
     return OTCRYPTO_RECOV_ERR;
   }
+  uint32_t status_check = abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET);
   HARDENED_CHECK_EQ(
-      bitfield_bit32_read(abs_mmio_read32(aes_base() + AES_STATUS_REG_OFFSET),
-                          AES_STATUS_INPUT_READY_BIT),
-      true);
+      bitfield_bit32_read(status_check, AES_STATUS_INPUT_READY_BIT), true);
+  HARDENED_CHECK_EQ(
+      bitfield_bit32_read(status_check,
+                          AES_STATUS_ALERT_RECOV_CTRL_UPDATE_ERR_BIT),
+      false);
+  HARDENED_CHECK_EQ(
+      bitfield_bit32_read(status_check, AES_STATUS_ALERT_FATAL_FAULT_BIT),
+      false);
 
   return OTCRYPTO_OK;
 }
