@@ -223,7 +223,11 @@ cc_test(
     name = "key_transport_unittest",
     srcs = ["key_transport_unittest.cc"],
     deps = [
+        ":integrity",
         ":key_transport",
+        "//hw/top:aes_c_regs",
+        "//hw/top/dt:aes",
+        "//sw/device/lib/base:abs_mmio",
         "@googletest//:gtest_main",
     ],
 )
