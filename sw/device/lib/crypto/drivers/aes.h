@@ -199,6 +199,9 @@ status_t aes_end(aes_block_t *iv);
 /**
  * Clears the key, IV, input data and output data registers of the AES block.
  *
+ * Waits for the AES block to become idle, discarding any stalled output, and
+ * resets the control register to manual operation before the clear.
+ *
  * Call it on every exit after `aes_encrypt_begin()` or `aes_decrypt_begin()`,
  * including error returns. It does not clear a sideloaded key in the key
  * manager; use `keymgr_sideload_clear_aes()` for that.
