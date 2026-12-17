@@ -150,38 +150,6 @@ module pwrmgr
     .esc_tx_i(esc_rst_tx_i)
   );
 
-  // These assertions use formal or simulation to prove that once esc_rst_req is latched, we expect
-  // to see the lc reset requests in pwr_rst_o. The one exception is when escalation requests are
-  // canceled while the CPU fetch is disabled, meaning the fast fsm is inactive.
-`ifdef SIMULATION
-  // In simulation mode, the prim_cdc_rand_delay module inserts a random one cycle delay to the
-  // two flop synchronizers. There are two CDCs in the path from escalation reset to the fast fsm
-  // receiving it, one to the slow clock, and one back to the fast one. And there are additional
-  // cycles in the fast fsm to generate outputs. However, esc_rst_req_q can be dropped due to
-  // rst_lc_n, which will cause slow_peri_reqs_masked.rstreqs[ResetEscIdx] to drop.
-  `ASSERT(PwrmgrSecCmEscToSlowResetReq_A,
-          esc_rst_req_q |-> ##[1:5] !esc_rst_req_q || slow_peri_reqs_masked.rstreqs[ResetEscIdx],
-          clk_slow_i, !rst_slow_ni)
-  `ASSERT(PwrmgrSecCmFsmEscToResetReq_A,
-          slow_peri_reqs_masked.rstreqs[ResetEscIdx] |->
-          ##[1:4] !slow_peri_reqs_masked.rstreqs[ResetEscIdx] ||
-          u_fast_fsm.reset_reqs_i[ResetEscIdx],
-          clk_i, !rst_ni)
-`else
-  `ASSERT(PwrmgrSecCmEscToSlowResetReq_A,
-          esc_rst_req_d |-> ##[2:3] (
-              (!esc_rst_req_d && lc_ctrl_pkg::lc_tx_test_false_loose(fetch_en_o)) ||
-              slow_peri_reqs_masked.rstreqs[ResetEscIdx]
-          ), clk_slow_i, !rst_slow_ni)
-  `ASSERT(PwrmgrSlowResetReqToFsmResetReq_A,
-          slow_peri_reqs_masked.rstreqs[ResetEscIdx] |-> ##1 u_fast_fsm.reset_reqs_i[ResetEscIdx],
-          clk_i, !rst_ni)
-`endif
-
-  `ASSERT(PwrmgrSecCmEscToLCReset_A, u_fast_fsm.reset_reqs_i[ResetEscIdx] &&
-          u_fast_fsm.state_q == FastPwrStateActive |-> ##4 pwr_rst_o.rst_lc_req == 2'b11,
-          clk_i, !rst_ni)
-
   always_ff @(posedge clk_lc or negedge rst_lc_n) begin
     if (!rst_lc_n) begin
       esc_rst_req_q <= '0;
@@ -729,6 +697,38 @@ module pwrmgr
   `ASSERT_KNOWN(OtpKnownO_A,       pwr_otp_o        )
   `ASSERT_KNOWN(LcKnownO_A,        pwr_lc_o         )
   `ASSERT_KNOWN(IntrKnownO_A,      intr_wakeup_o    )
+
+  // These assertions use formal or simulation to prove that once esc_rst_req is latched, we expect
+  // to see the lc reset requests in pwr_rst_o. The one exception is when escalation requests are
+  // canceled while the CPU fetch is disabled, meaning the fast fsm is inactive.
+`ifdef SIMULATION
+  // In simulation mode, the prim_cdc_rand_delay module inserts a random one cycle delay to the
+  // two flop synchronizers. There are two CDCs in the path from escalation reset to the fast fsm
+  // receiving it, one to the slow clock, and one back to the fast one. And there are additional
+  // cycles in the fast fsm to generate outputs. However, esc_rst_req_q can be dropped due to
+  // rst_lc_n, which will cause slow_peri_reqs_masked.rstreqs[ResetEscIdx] to drop.
+  `ASSERT(PwrmgrSecCmEscToSlowResetReq_A,
+          esc_rst_req_q |-> ##[1:5] !esc_rst_req_q || slow_peri_reqs_masked.rstreqs[ResetEscIdx],
+          clk_slow_i, !rst_slow_ni)
+  `ASSERT(PwrmgrSecCmFsmEscToResetReq_A,
+          slow_peri_reqs_masked.rstreqs[ResetEscIdx] |->
+          ##[1:4] !slow_peri_reqs_masked.rstreqs[ResetEscIdx] ||
+          u_fast_fsm.reset_reqs_i[ResetEscIdx],
+          clk_i, !rst_ni)
+`else
+  `ASSERT(PwrmgrSecCmEscToSlowResetReq_A,
+          esc_rst_req_d |-> ##[2:3] (
+              (!esc_rst_req_d && lc_ctrl_pkg::lc_tx_test_false_loose(fetch_en_o)) ||
+              slow_peri_reqs_masked.rstreqs[ResetEscIdx]
+          ), clk_slow_i, !rst_slow_ni)
+  `ASSERT(PwrmgrSlowResetReqToFsmResetReq_A,
+          slow_peri_reqs_masked.rstreqs[ResetEscIdx] |-> ##1 u_fast_fsm.reset_reqs_i[ResetEscIdx],
+          clk_i, !rst_ni)
+`endif
+
+  `ASSERT(PwrmgrSecCmEscToLCReset_A, u_fast_fsm.reset_reqs_i[ResetEscIdx] &&
+          u_fast_fsm.state_q == FastPwrStateActive |-> ##4 pwr_rst_o.rst_lc_req == 2'b11,
+          clk_i, !rst_ni)
 
   // EscTimeOutCnt also sets the required clock ratios between escalator and local clock
   // Ie, clk_lc cannot be so slow that the timeout count is reached
