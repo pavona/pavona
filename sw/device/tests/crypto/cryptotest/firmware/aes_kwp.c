@@ -53,6 +53,7 @@ status_t handle_aes_kwp(ujson_t *uj) {
       .key_len = kek_words,
       .key_shares = {kek_share0, kKeyMask},
   };
+  kek.checksum = aes_key_integrity_checksum(&kek);
 
   // Word-align the input buffer.
   size_t input_num_words =

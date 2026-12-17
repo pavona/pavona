@@ -88,6 +88,7 @@ static status_t run_aes_test(void) {
       .key_len = 4,
       .key_shares = {share0, share1},
   };
+  key.checksum = aes_key_integrity_checksum(&key);
   TRY(aes_encrypt_begin(key, &kIv));
 
   aes_block_t ciphertext[ARRAYSIZE(kCiphertext)] = {0};

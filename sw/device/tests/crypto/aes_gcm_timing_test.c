@@ -56,6 +56,7 @@ static status_t test_decrypt_timing(void) {
       .key_len = current_test->key_len,
       .key_shares = {current_test->key, dummy_share},
   };
+  aes_key.checksum = aes_key_integrity_checksum(&aes_key);
 
   // Copy IV and tag into word-aligned buffers.
   size_t iv_num_words = current_test->iv_len / sizeof(uint32_t);

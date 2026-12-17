@@ -40,12 +40,14 @@ static aes_key_t make_key(const aes_gcm_hw_test_vector_t *v,
     share0[i] = i < v->key_len ? ~v->key[i] : 0;
     share1[i] = i < v->key_len ? UINT32_MAX : 0;
   }
-  return (aes_key_t){
+  aes_key_t key = {
       .mode = kAesCipherModeCtr,
       .sideload = kHardenedBoolFalse,
       .key_len = v->key_len,
       .key_shares = {share0, share1},
   };
+  key.checksum = aes_key_integrity_checksum(&key);
+  return key;
 }
 
 /**
@@ -250,6 +252,7 @@ static status_t bad_key_mode_test(void) {
   uint32_t share1[kAesGcmHwTestMaxKeyWords];
   aes_key_t key = make_key(v, share0, share1);
   key.mode = kAesCipherModeEcb;
+  key.checksum = aes_key_integrity_checksum(&key);
   aes_block_t iv = make_iv(v);
 
   uint8_t ciphertext[kAesGcmHwTestMaxDataBytes];
