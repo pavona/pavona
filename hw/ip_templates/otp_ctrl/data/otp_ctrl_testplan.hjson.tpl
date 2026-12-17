@@ -108,8 +108,9 @@
             **Checks**:
             - the corresponding alerts are triggered
             - the error_code register is set correctly
-            Note that due to limited simulation time, for background checks, this test only write
-            random value that is less than 20 to the check period.
+
+            Note that due to limited simulation time, for background checks, this test only writes
+            random values that are less than 20 to the check period.
             '''
       stage: V2
       tests: ["otp_ctrl_check_fail", "otp_ctrl_background_chks"]
