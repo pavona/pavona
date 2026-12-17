@@ -9,13 +9,21 @@
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
+#include "hw/top/dt/aes.h"
+#include "sw/device/lib/base/mock_abs_mmio.h"
+#include "sw/device/lib/crypto/impl/integrity.h"
 #include "sw/device/lib/crypto/impl/keyblob.h"
 #include "sw/device/lib/crypto/impl/status.h"
 #include "sw/device/lib/crypto/include/datatypes.h"
 
+#include "hw/top/aes_regs.h"  // Generated.
+
 namespace key_transport_unittest {
 namespace {
 using ::testing::ElementsAreArray;
+
+#define EXPECT_OK(status_) EXPECT_EQ(status_.value, OTCRYPTO_OK.value)
+#define EXPECT_NOT_OK(status_) EXPECT_NE(status_.value, OTCRYPTO_OK.value)
 
 // Key configuration for testing (128-bit AES-CTR hardware-backed key).
 constexpr otcrypto_key_config_t kConfigHwBackedAesCtr128 = {
@@ -55,6 +63,17 @@ constexpr otcrypto_key_config_t kConfigNonExportableAesCtr128 = {
     .version = kOtcryptoLibVersion1,
     .key_mode = kOtcryptoKeyModeAesCtr,
     .key_length = 128 / 8,
+    .hw_backed = kHardenedBoolFalse,
+    .exportable = kHardenedBoolFalse,
+    .cdi = kOtcryptoKeyCdiSealing,
+    .security_level = kOtcryptoKeySecurityLevelPassiveRemote,
+};
+
+// Key configuration for testing (256-bit AES-KWP key).
+constexpr otcrypto_key_config_t kConfigAesKwp256 = {
+    .version = kOtcryptoLibVersion1,
+    .key_mode = kOtcryptoKeyModeAesKwp,
+    .key_length = 256 / 8,
     .hw_backed = kHardenedBoolFalse,
     .exportable = kHardenedBoolFalse,
     .cdi = kOtcryptoKeyCdiSealing,
@@ -339,6 +358,127 @@ TEST(KeyTransport, BlindedKeyExportNotExportable) {
   EXPECT_EQ(status_ok(otcrypto_export_blinded_key(&blinded_key, share0_buf,
                                                   share1_buf)),
             false);
+}
+
+TEST(KeyTransport, KeyWrapUnwrapNegative) {
+  // The error returns after the argument checks clear the AES block. The
+  // KEKs are software keys, so the sideload slot is not cleared.
+  rom_test::NiceMockAbsMmio mmio;
+  EXPECT_CALL(mmio, Write32(testing::_, testing::_)).Times(0);
+  const uint32_t aes_base = dt_aes_primary_reg_block(kDtAes);
+  ON_CALL(mmio, Read32(aes_base + AES_STATUS_REG_OFFSET))
+      .WillByDefault(testing::Return(1 << AES_STATUS_IDLE_BIT));
+  const uint32_t aes_trigger_clear =
+      (1 << AES_TRIGGER_KEY_IV_DATA_IN_CLEAR_BIT) |
+      (1 << AES_TRIGGER_DATA_OUT_CLEAR_BIT);
+
+  uint32_t target_keyblob[8] = {0};
+  otcrypto_blinded_key_t target_key = {
+      .config = kConfigNonExportableAesCtr128,
+      .keyblob_length = sizeof(target_keyblob),
+      .keyblob = target_keyblob,
+      .checksum = 0,
+  };
+  target_key.checksum = integrity_blinded_checksum(&target_key);
+
+  uint32_t kek_keyblob[16] = {0};
+  otcrypto_blinded_key_t kek_key = {
+      .config = kConfigAesKwp256,
+      .keyblob_length = sizeof(kek_keyblob),
+      .keyblob = kek_keyblob,
+      .checksum = 0,
+  };
+  kek_key.checksum = integrity_blinded_checksum(&kek_key);
+
+  // The wrapped key buffer must have the exact length, or the bad KEK mode case
+  // fails on the length check instead.
+  size_t wrapped_len = 0;
+  ASSERT_EQ(otcrypto_wrapped_key_len(target_key.config, &wrapped_len).value,
+            OTCRYPTO_OK.value);
+  ASSERT_GT(wrapped_len, 0u);
+  uint32_t wrapped_data[64] = {0};
+  ASSERT_LE(wrapped_len, sizeof(wrapped_data) / sizeof(uint32_t));
+  otcrypto_word32_buf_t wrapped_buf = {
+      .data = wrapped_data,
+      .len = wrapped_len,
+  };
+  otcrypto_const_word32_buf_t const_wrapped_buf = {
+      .data = wrapped_data,
+      .len = wrapped_len,
+  };
+
+  uint32_t work_data[64] = {0};
+  otcrypto_word32_buf_t work_buf = {
+      .data = work_data,
+      .len = sizeof(work_data) / sizeof(uint32_t),
+  };
+
+  hardened_bool_t success = kHardenedBoolTrue;
+
+  // Wrap negative tests
+  EXPECT_NOT_OK(otcrypto_key_wrap(nullptr, &kek_key, wrapped_buf));
+  EXPECT_NOT_OK(otcrypto_key_wrap(&target_key, nullptr, wrapped_buf));
+
+  otcrypto_word32_buf_t wrapped_buf_null = {.data = nullptr,
+                                            .len = wrapped_len};
+  EXPECT_NOT_OK(otcrypto_key_wrap(&target_key, &kek_key, wrapped_buf_null));
+
+  // Bad KEK mode
+  otcrypto_blinded_key_t bad_kek_mode = {
+      .config = kConfigNonExportableAesCtr128,
+      .keyblob_length = sizeof(kek_keyblob),
+      .keyblob = kek_keyblob,
+      .checksum = 0,
+  };
+  bad_kek_mode.checksum = integrity_blinded_checksum(&bad_kek_mode);
+  EXPECT_CALL(mmio,
+              Write32(aes_base + AES_TRIGGER_REG_OFFSET, aes_trigger_clear));
+  EXPECT_NOT_OK(otcrypto_key_wrap(&target_key, &bad_kek_mode, wrapped_buf));
+
+  // Target key checksum error
+  otcrypto_blinded_key_t bad_target_chk = target_key;
+  bad_target_chk.checksum ^= 0xFFFFFFFF;
+  EXPECT_CALL(mmio,
+              Write32(aes_base + AES_TRIGGER_REG_OFFSET, aes_trigger_clear));
+  EXPECT_NOT_OK(otcrypto_key_wrap(&bad_target_chk, &kek_key, wrapped_buf));
+
+  // Unwrap negative tests
+  otcrypto_const_word32_buf_t const_wrapped_buf_null = {.data = nullptr,
+                                                        .len = wrapped_len};
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf_null, &kek_key, &success,
+                                    &target_key, work_buf));
+  EXPECT_EQ(success, kHardenedBoolFalse);
+  success = kHardenedBoolTrue;
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf, nullptr, &success,
+                                    &target_key, work_buf));
+  EXPECT_EQ(success, kHardenedBoolFalse);
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf, &kek_key, nullptr,
+                                    &target_key, work_buf));
+  success = kHardenedBoolTrue;
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf, &kek_key, &success,
+                                    nullptr, work_buf));
+  EXPECT_EQ(success, kHardenedBoolFalse);
+
+  // Bad work buffer
+  otcrypto_word32_buf_t work_buf_null = {.data = nullptr, .len = work_buf.len};
+  success = kHardenedBoolTrue;
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf, &kek_key, &success,
+                                    &target_key, work_buf_null));
+  EXPECT_EQ(success, kHardenedBoolFalse);
+  otcrypto_word32_buf_t work_buf_short = {.data = work_data,
+                                          .len = wrapped_len - 1};
+  success = kHardenedBoolTrue;
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf, &kek_key, &success,
+                                    &target_key, work_buf_short));
+  EXPECT_EQ(success, kHardenedBoolFalse);
+
+  // Bad KEK mode
+  EXPECT_CALL(mmio,
+              Write32(aes_base + AES_TRIGGER_REG_OFFSET, aes_trigger_clear));
+  success = kHardenedBoolTrue;
+  EXPECT_NOT_OK(otcrypto_key_unwrap(const_wrapped_buf, &bad_kek_mode, &success,
+                                    &target_key, work_buf));
+  EXPECT_EQ(success, kHardenedBoolFalse);
 }
 
 }  // namespace
