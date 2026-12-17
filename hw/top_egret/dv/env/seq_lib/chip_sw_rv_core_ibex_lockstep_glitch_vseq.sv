@@ -621,9 +621,11 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     `DV_CHECK_FATAL(uvm_hdl_force(enable_cmp_path, glitched_val_cmp));
     `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", enable_cmp_path, glitched_val_cmp),
               UVM_LOW)
-    cfg.chip_vif.cpu_clk_rst_if.wait_n_clks(1);
 
-    // Force the glitched value onto the port for one cycle, then release it again.
+    // Force the glitched value onto the port for one cycle, then release it again. This has to
+    // happen in the clock cycle in which the glitched value was computed and the use of the input
+    // was decided. One cycle later the port can hold a different value and the core can have
+    // stopped using it.
     `DV_CHECK_FATAL(uvm_hdl_force(glitch_path, glitched_val));
     `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", glitch_path, glitched_val), UVM_LOW)
 
