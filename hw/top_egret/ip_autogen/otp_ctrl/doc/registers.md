@@ -62,7 +62,7 @@
 | otp_ctrl.[`SECRET1_DIGEST_1`](#secret1_digest)                                         | 0xd8     |        4 | Integrity digest for the SECRET1 partition.                                                                                                |
 | otp_ctrl.[`SECRET2_DIGEST_0`](#secret2_digest)                                         | 0xdc     |        4 | Integrity digest for the SECRET2 partition.                                                                                                |
 | otp_ctrl.[`SECRET2_DIGEST_1`](#secret2_digest)                                         | 0xe0     |        4 | Integrity digest for the SECRET2 partition.                                                                                                |
-| otp_ctrl.[`SW_CFG_WINDOW`](#sw_cfg_window)                                             | 0x800    |     2048 | Any read to this window directly maps to the corresponding offset in the creator and owner software                                        |
+| otp_ctrl.[`SW_CFG_WINDOW`](#sw_cfg_window)                                             | 0x800    |     2048 | Any read to this window maps to the corresponding offset in an unbuffered partition.                                                       |
 
 ## INTR_STATE
 Interrupt State Register
@@ -862,9 +862,10 @@ After a reset, the digest then becomes visible in this CSR, and the correspondin
 |  31:0  |   ro   |   0x0   | SECRET2_DIGEST |               |
 
 ## SW_CFG_WINDOW
-Any read to this window directly maps to the corresponding offset in the creator and owner software
-config partitions, and triggers an OTP readout of the bytes requested. Note that the transaction
-will block until OTP readout has completed.
+Any read to this window maps to the corresponding offset in an unbuffered partition.
+It triggers an OTP readout of the bytes requested, and the transaction will block until the
+OTP readout has completed.
+Any other read returns a bus error without changing any status or error register.
 
 - Word Aligned Offset Range: `0x800`to`0xffc`
 - Size (words): `512`

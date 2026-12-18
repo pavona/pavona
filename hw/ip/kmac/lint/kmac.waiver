@@ -42,3 +42,7 @@ waive -rules TWO_STATE_TYPE -location {kmac_pkg.sv} \
 waive -rules TWO_STATE_TYPE -location {kmac_pkg.sv} \
       -regexp {'app_config_t' is of type struct which contains two state type field} \
       -comment "Struct fields waived separately. OK to be two state"
+
+waive -rules {ONE_BIT_MEM_WIDTH} -location {kmac_app.sv} \
+    -regexp {Memory 'arb_data' has word width which is single bit wide} \
+    -comment "Tie-off of the arbiter's unused, one bit wide data port."
