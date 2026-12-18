@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -15,6 +16,14 @@
 #ifdef __cplusplus
 extern "C" {
 #endif  // __cplusplus
+
+/**
+ * Note for both functions: they leave the key encryption key and the data in
+ * the AES block. aes_end() does not clear them. The caller must call
+ * aes_clear() on every exit, including error returns. otcrypto_key_wrap() and
+ * otcrypto_key_unwrap() in impl/key_transport.c do this in their public
+ * wrappers.
+ */
 
 /**
  * AES Key Wrapping with Padding (KWP) authenticated encryption.

@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -66,6 +67,15 @@ typedef struct aes_gcm_context {
    */
   ghash_context_t ghash_ctx;
 } __attribute__((aligned(sizeof(uint32_t)))) aes_gcm_context_t;
+
+/**
+ * Note for all functions in this header: these internal aes_gcm_*() functions
+ * leave the key and the data (e.g. the hash subkey or the tag in the output
+ * register) in the AES block. aes_end() does not clear them. The caller must
+ * call aes_clear() on every exit, including error returns. The public
+ * otcrypto_aes_gcm_*() functions in impl/aes_gcm.c, which call them, do this in
+ * their wrappers.
+ */
 
 /**
  * AES-GCM authenticated encryption as defined in NIST SP800-38D, algorithm 4.
@@ -297,6 +307,17 @@ OT_WARN_UNUSED_RESULT
 status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
                                const uint32_t *tag, size_t *output_len,
                                uint8_t *output, hardened_bool_t *success);
+
+/**
+ * Overwrite an AES-GCM context with random data.
+ *
+ * The context holds the GHASH table derived from the hash subkey, so it must
+ * not outlive the operation. Meant to be used as a cleanup guard on
+ * stack-allocated contexts.
+ *
+ * @param ctx AES-GCM context object.
+ */
+void aes_gcm_context_shred(aes_gcm_context_t *ctx);
 
 #ifdef __cplusplus
 }  // extern "C"

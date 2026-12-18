@@ -1,9 +1,11 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
 #include "sw/device/lib/crypto/impl/aes_gcm/ghash.h"
 
+#include "sw/device/lib/base/hardened_memory.h"
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/memory.h"
 
@@ -143,6 +145,15 @@ static uint8_t reverse_bits(uint8_t byte) {
   return out;
 }
 
+/**
+ * Overwrite a GHASH block with random data; used as a cleanup guard.
+ *
+ * @param block GHASH block to shred.
+ */
+OT_USED static void ghash_block_shred(ghash_block_t *block) {
+  hardened_memshred(block->data, kGhashBlockNumWords);
+}
+
 void ghash_init_subkey(const uint32_t *hash_subkey, ghash_context_t *ctx) {
   // Initialize 0 * H = 0.
   memset(ctx->tbl[0].data, 0, kGhashBlockNumBytes);
@@ -182,12 +193,15 @@ void ghash_init(ghash_context_t *ctx) {
  * This operation corresponds to multiplication in the Galois field with order
  * 2^128, modulo the polynomial x^128 +  x^8 + x^2 + x + 1
  *
+ * The product is copied into the state, so it is as sensitive as the state.
+ * It is kept in a scratch block that the caller shreds once per update.
+ *
  * @param ctx GHASH context, updated in place.
+ * @param[out] result Scratch block for the product.
  */
-static void galois_mul_state_key(ghash_context_t *ctx) {
+static void galois_mul_state_key(ghash_context_t *ctx, ghash_block_t *result) {
   // Initialize the multiplication result to 0.
-  ghash_block_t result;
-  memset(result.data, 0, kGhashBlockNumBytes);
+  memset(result->data, 0, kGhashBlockNumBytes);
 
   // To compute the product, we iterate through the bytes of the input block,
   // considering the most significant (in polynomial terms) first. For each
@@ -201,17 +215,16 @@ static void galois_mul_state_key(ghash_context_t *ctx) {
   for (size_t i = 0; i < kNumWindows; ++i) {
     if (i != 0) {
       // Save the most significant half-byte of `result` before shifting.
-      uint8_t overflow =
-          block_byte_get(&result, kGhashBlockNumBytes - 1) & 0x0f;
+      uint8_t overflow = block_byte_get(result, kGhashBlockNumBytes - 1) & 0x0f;
       // Shift `result` to the right, discarding high bits.
-      block_shiftr(&result, 4);
+      block_shiftr(result, 4);
       // Look up the product of `overflow` and the low terms of the modulus in
       // the precomputed table.
       uint16_t reduce_term = kGFReduceTable[overflow];
       // Add (xor) this product to the low bits to complete modular reduction.
       // This works because (low + x^128 * high) is equivalent to (low + (x^128
       // - modulus) * high).
-      result.data[0] ^= reduce_term;
+      result->data[0] ^= reduce_term;
     }
 
     // Add the product of the next window and H to `result`. We process the
@@ -227,10 +240,10 @@ static void galois_mul_state_key(ghash_context_t *ctx) {
     } else {
       tbl_index &= 0x0f;
     }
-    block_xor(&result, &ctx->tbl[tbl_index], &result);
+    block_xor(result, &ctx->tbl[tbl_index], result);
   }
 
-  memcpy(ctx->state.data, result.data, kGhashBlockNumBytes);
+  memcpy(ctx->state.data, result->data, kGhashBlockNumBytes);
 }
 
 /**
@@ -238,12 +251,15 @@ static void galois_mul_state_key(ghash_context_t *ctx) {
  *
  * @param ctx GHASH context.
  * @param block Block to incorporate.
+ * @param[out] scratch Scratch block for the multiplication; see
+ * `galois_mul_state_key`.
  */
-static void ghash_process_block(ghash_context_t *ctx, ghash_block_t *block) {
+static void ghash_process_block(ghash_context_t *ctx, ghash_block_t *block,
+                                ghash_block_t *scratch) {
   // XOR `state` with the next input block.
   block_xor(&ctx->state, block, &ctx->state);
   // Multiply state by H in-place.
-  galois_mul_state_key(ctx);
+  galois_mul_state_key(ctx, scratch);
 }
 
 void ghash_process_full_blocks(ghash_context_t *ctx, size_t partial_len,
@@ -262,12 +278,13 @@ void ghash_process_full_blocks(ghash_context_t *ctx, size_t partial_len,
     input_len -= kGhashBlockNumBytes - partial_len;
 
     // Process the block.
-    ghash_process_block(ctx, partial);
+    ghash_block_t scratch __attribute__((cleanup(ghash_block_shred)));
+    ghash_process_block(ctx, partial, &scratch);
 
     // Process any remaining full blocks of input.
     while (input_len >= kGhashBlockNumBytes) {
       memcpy(partial->data, input, kGhashBlockNumBytes);
-      ghash_process_block(ctx, partial);
+      ghash_process_block(ctx, partial, &scratch);
       input += kGhashBlockNumBytes;
       input_len -= kGhashBlockNumBytes;
     }
@@ -289,7 +306,8 @@ void ghash_update(ghash_context_t *ctx, size_t input_len,
   if (partial_len != 0) {
     unsigned char *partial_bytes = (unsigned char *)partial.data;
     memset(partial_bytes + partial_len, 0, kGhashBlockNumBytes - partial_len);
-    ghash_process_block(ctx, &partial);
+    ghash_block_t scratch __attribute__((cleanup(ghash_block_shred)));
+    ghash_process_block(ctx, &partial, &scratch);
   }
 }
 

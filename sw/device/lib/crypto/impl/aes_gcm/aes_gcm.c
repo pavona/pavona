@@ -31,6 +31,8 @@ enum {
 };
 static_assert(kAesBlockNumBytes == (1 << kAesBlockLog2NumBytes),
               "kAesBlockLog2NumBytes does not match kAesBlockNumBytes");
+static_assert(kAesGcmMaxTagWords <= kAesBlockNumWords,
+              "An AES-GCM tag must fit into one AES block");
 
 /**
  * Increment a 32-bit big-endian word.
@@ -60,6 +62,15 @@ static inline void block_inc32(aes_block_t *block) {
   // Set the last word to the incremented value.
   block->data[kAesBlockNumWords - 1] =
       word_inc32(block->data[kAesBlockNumWords - 1]);
+}
+
+/**
+ * Overwrite an AES block with random data; used as a cleanup guard.
+ *
+ * @param block AES block to shred.
+ */
+OT_USED static void aes_block_shred(aes_block_t *block) {
+  hardened_memshred(block->data, kAesBlockNumWords);
 }
 
 /**
@@ -191,13 +202,11 @@ static status_t aes_gcm_hash_subkey(const aes_key_t key, ghash_context_t *ctx) {
   // AES-CTR's final XOR with the plaintext does nothing.
   aes_block_t zero;
   memset(zero.data, 0, kAesBlockNumBytes);
-  aes_block_t hash_subkey;
+  aes_block_t hash_subkey __attribute__((cleanup(aes_block_shred)));
   HARDENED_TRY(aes_encrypt_block(key, &zero, &zero, &hash_subkey));
 
   // Set the key for the GHASH context.
   ghash_init_subkey(hash_subkey.data, ctx);
-
-  hardened_memshred(hash_subkey.data, ARRAYSIZE(hash_subkey.data));
 
   return OTCRYPTO_OK;
 }
@@ -263,17 +272,17 @@ static status_t aes_gcm_get_tag(aes_gcm_context_t *ctx, size_t tag_len,
 
   // Finish computing S by appending (len64(A) || len64(C)).
   ghash_update(&ctx->ghash_ctx, kAesBlockNumBytes, (unsigned char *)last_block);
-  aes_block_t s;
+  aes_block_t s __attribute__((cleanup(aes_block_shred)));
   ghash_final(&ctx->ghash_ctx, s.data);
 
   // Compute the tag T = GCTR(K, J0, S).
-  uint32_t full_tag[kAesBlockNumWords];
+  aes_block_t full_tag __attribute__((cleanup(aes_block_shred)));
   size_t full_tag_len;
   aes_block_t empty = {.data = {0}};
   HARDENED_TRY(aes_gcm_gctr(ctx->key, &ctx->initial_counter_block,
                             /*partial_len=*/0, &empty, kAesBlockNumBytes,
                             (unsigned char *)s.data, &full_tag_len,
-                            (unsigned char *)full_tag));
+                            (unsigned char *)full_tag.data));
 
   // Sanity check.
   if (full_tag_len != kAesBlockNumBytes) {
@@ -283,7 +292,7 @@ static status_t aes_gcm_get_tag(aes_gcm_context_t *ctx, size_t tag_len,
   // Truncate the tag if needed. NIST requires we take the most significant
   // bits in big-endian representation, which corresponds to the least
   // significant bits in Ibex's little-endian representation.
-  hardened_memcpy(tag, full_tag, tag_len);
+  hardened_memcpy(tag, full_tag.data, tag_len);
   return OTCRYPTO_OK;
 }
 
@@ -292,7 +301,7 @@ status_t aes_gcm_encrypt(const aes_key_t key, const size_t iv_len,
                          const uint8_t *plaintext, const size_t aad_len,
                          const uint8_t *aad, const size_t tag_len,
                          uint32_t *tag, uint8_t *ciphertext) {
-  aes_gcm_context_t ctx;
+  aes_gcm_context_t ctx __attribute__((cleanup(aes_gcm_context_shred)));
   HARDENED_TRY(aes_gcm_encrypt_init(key, iv_len, iv, &ctx));
   HARDENED_TRY(aes_gcm_update_aad(&ctx, aad_len, aad));
   size_t ciphertext_bytes_written;
@@ -535,7 +544,7 @@ status_t aes_gcm_decrypt(const aes_key_t key, const size_t iv_len,
                          const uint32_t *tag, uint8_t *plaintext,
                          hardened_bool_t *success) {
   *success = kHardenedBoolFalse;
-  aes_gcm_context_t ctx;
+  aes_gcm_context_t ctx __attribute__((cleanup(aes_gcm_context_shred)));
   HARDENED_TRY(aes_gcm_decrypt_init(key, iv_len, iv, &ctx));
   HARDENED_TRY(aes_gcm_update_aad(&ctx, aad_len, aad));
   uint8_t *plaintext_base = plaintext;
@@ -570,14 +579,14 @@ status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
   if (tag_len > kAesGcmMaxTagWords) {
     return OTCRYPTO_BAD_ARGS;
   }
-  uint32_t expected_tag[kAesGcmMaxTagWords];
+  aes_block_t expected_tag __attribute__((cleanup(aes_block_shred)));
   size_t bytes_written;
   HARDENED_TRY(
-      aes_gcm_final(ctx, tag_len, expected_tag, &bytes_written, output));
+      aes_gcm_final(ctx, tag_len, expected_tag.data, &bytes_written, output));
   *output_len = bytes_written;
 
   // Compare the expected tag to the actual tag (in constant time).
-  *success = hardened_memeq(expected_tag, tag, tag_len);
+  *success = hardened_memeq(expected_tag.data, tag, tag_len);
   if (launder32(*success) != kHardenedBoolTrue) {
     // If authentication fails, zero the plaintext so that the caller does not
     // use the unauthenticated decrypted data. We still use `OTCRYPTO_OK`
@@ -588,4 +597,9 @@ status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
   }
   HARDENED_CHECK_EQ(*success, kHardenedBoolTrue);
   return OTCRYPTO_OK;
+}
+
+void aes_gcm_context_shred(aes_gcm_context_t *ctx) {
+  hardened_memshred((uint32_t *)ctx,
+                    sizeof(aes_gcm_context_t) / sizeof(uint32_t));
 }

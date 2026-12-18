@@ -5,6 +5,7 @@
 
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/memory.h"
+#include "sw/device/lib/crypto/drivers/aes.h"
 #include "sw/device/lib/crypto/drivers/entropy.h"
 #include "sw/device/lib/crypto/drivers/rv_core_ibex.h"
 #include "sw/device/lib/crypto/impl/aes_gcm/aes_gcm.h"
@@ -42,7 +43,7 @@ enum {
  * It's OK if decryption takes a different amount of time with a correct tag
  * than with an incorrect one.
  */
-static status_t test_decrypt_timing(void) {
+static status_t decrypt_timing_check(void) {
   size_t tag_num_words = current_test->tag_len / sizeof(uint32_t);
   TRY_CHECK(tag_num_words * sizeof(uint32_t) == current_test->tag_len,
             "Tag length %d is not a multiple of the word size (%d).",
@@ -111,6 +112,17 @@ static status_t test_decrypt_timing(void) {
   TRY_CHECK(
       cycles[1] == cycles[2],
       "AES-GCM decryption was not constant-time for different invalid tags");
+  return OK_STATUS();
+}
+
+/**
+ * Run `decrypt_timing_check()` and clear the AES block on every exit.
+ */
+static status_t test_decrypt_timing(void) {
+  status_t result = decrypt_timing_check();
+  status_t clear_result = aes_clear();
+  TRY(result);
+  TRY(clear_result);
   return OK_STATUS();
 }
 

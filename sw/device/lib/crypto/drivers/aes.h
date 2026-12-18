@@ -120,6 +120,9 @@ status_t aes_verify_ctrl_aux_reg(void);
  * If the selected mode requires an IV, then `iv` must not be null. Otherwise
  * (e.g. for ECB mode), `iv` is ignored and may be null.
  *
+ * After this call, the caller must call `aes_clear()` on every exit, including
+ * error returns, so no key, IV or data stays in the AES block.
+ *
  * @param key Encryption key.
  * @param iv IV to use for non-ECB modes, 128 bits.
  * @return The result of the operation.
@@ -136,6 +139,9 @@ status_t aes_encrypt_begin(const aes_key_t key, const aes_block_t *iv);
  *
  * If the selected mode requires an IV, then `iv` must not be null. Otherwise
  * (e.g. for ECB mode), `iv` is ignored and may be null.
+ *
+ * After this call, the caller must call `aes_clear()` on every exit, including
+ * error returns, so no key, IV or data stays in the AES block.
  *
  * @param key Encryption key.
  * @param iv IV to use for non-ECB modes, 128 bits.
@@ -166,6 +172,7 @@ status_t aes_decrypt_begin(const aes_key_t key, const aes_block_t *iv);
  * aes_update(output(N-1), inputN);
  * aes_update(outputN, NULL);
  * aes_end(...);
+ * aes_clear();
  * ```
  *
  * @param dest The output block.
@@ -176,16 +183,33 @@ OT_WARN_UNUSED_RESULT
 status_t aes_update(aes_block_t *dest, const aes_block_t *src);
 
 /**
- * Completes an AES session by clearing control settings and key material.
+ * Completes an AES session by resetting the control settings.
  *
  * If `iv` is non-null, reads back the final IV block and returns it to the
  * caller.
+ *
+ * Call `aes_clear()` afterwards to clear the key, IV and data registers.
  *
  * @param[out] iv Buffer for the final IV (may be null).
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
 status_t aes_end(aes_block_t *iv);
+
+/**
+ * Clears the key, IV, input data and output data registers of the AES block.
+ *
+ * Waits for the AES block to become idle, discarding any stalled output, and
+ * resets the control register to manual operation before the clear.
+ *
+ * Call it on every exit after `aes_encrypt_begin()` or `aes_decrypt_begin()`,
+ * including error returns. It does not clear a sideloaded key in the key
+ * manager; use `keymgr_sideload_clear_aes()` for that.
+ *
+ * @return The result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+status_t aes_clear(void);
 
 #ifdef __cplusplus
 }

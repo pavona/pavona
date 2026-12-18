@@ -44,12 +44,15 @@ OT_ASSERT_ENUM_VALUE(kAesCipherModeCtr, (uint32_t)kOtcryptoAesModeCtr);
  *
  * @param blinded_key Blinded key struct.
  * @param aes_mode Block cipher mode.
+ * @param sideloaded Whether the caller clears the sideload slot; must be
+ *   `kHardenedBoolTrue` for a hardware-backed key.
  * @param[out] aes_key Destination AES key struct.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
 static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
                                   const otcrypto_aes_mode_t aes_mode,
+                                  hardened_bool_t sideloaded,
                                   aes_key_t *aes_key) {
   // Key integrity check.
   if (launder32(integrity_blinded_key_check(blinded_key)) !=
@@ -59,7 +62,11 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
   HARDENED_CHECK_EQ(integrity_blinded_key_check(blinded_key),
                     kHardenedBoolTrue);
 
-  if (blinded_key->config.hw_backed == kHardenedBoolTrue) {
+  if (launder32(blinded_key->config.hw_backed) == kHardenedBoolTrue) {
+    HARDENED_CHECK_EQ(blinded_key->config.hw_backed, kHardenedBoolTrue);
+    // Never sideload a key that the caller would not clear.
+    HARDENED_CHECK_EQ(sideloaded, kHardenedBoolTrue);
+
     // Call keymgr to sideload the key into AES.
     keymgr_diversification_t diversification;
     HARDENED_TRY(
@@ -92,7 +99,9 @@ static status_t aes_key_construct(otcrypto_blinded_key_t *blinded_key,
     }
     aes_key->key_shares[0] = NULL;
     aes_key->key_shares[1] = NULL;
-  } else if (blinded_key->config.hw_backed == kHardenedBoolFalse) {
+  } else if (launder32(blinded_key->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(blinded_key->config.hw_backed, kHardenedBoolFalse);
+
     // Remask the key.
     HARDENED_TRY(keyblob_remask(blinded_key));
 
@@ -287,22 +296,58 @@ otcrypto_status_t otcrypto_aes_padded_plaintext_length(
   return OTCRYPTO_OK;
 }
 
-otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
-                               otcrypto_word32_buf_t iv,
-                               otcrypto_aes_mode_t aes_mode,
-                               otcrypto_aes_operation_t aes_operation,
-                               otcrypto_const_byte_buf_t cipher_input,
-                               otcrypto_aes_padding_t aes_padding,
-                               otcrypto_byte_buf_t cipher_output) {
-  // Check for NULL pointers in input pointers and data buffers.
-  if (key == NULL || key->keyblob == NULL ||
-      (aes_mode != kOtcryptoAesModeEcb && iv.data == NULL) ||
-      cipher_input.data == NULL || cipher_output.data == NULL) {
-    return OTCRYPTO_BAD_ARGS;
+/**
+ * Clear the AES block and, unless the key is a software key, the sideload slot.
+ *
+ * Runs both clears regardless of errors and returns the first error. Any value
+ * of `sideloaded` other than `kHardenedBoolFalse` clears the slot, so a
+ * corrupted flag does not skip the clear.
+ *
+ * @param sideloaded `kHardenedBoolFalse` only if the key is a software key.
+ * @return Result of the operation (OK or error).
+ */
+OT_WARN_UNUSED_RESULT
+static status_t hw_cleanup(hardened_bool_t sideloaded) {
+  status_t aes_result = aes_clear();
+  status_t sideload_result = OTCRYPTO_OK;
+  if (launder32(sideloaded) != kHardenedBoolFalse) {
+    sideload_result = keymgr_sideload_clear_aes();
+  } else {
+    HARDENED_CHECK_EQ(sideloaded, kHardenedBoolFalse);
   }
+  HARDENED_TRY(aes_result);
+  return sideload_result;
+}
 
-  // Ensure the entropy complex is initialized.
-  HARDENED_TRY(entropy_complex_check());
+/**
+ * Perform the AES operation of `otcrypto_aes()`.
+ *
+ * The caller must check the pointers, `hw_backed` and the entropy complex,
+ * and run `hw_cleanup()` with `sideloaded` on every exit.
+ *
+ * @param key Blinded key struct.
+ * @param iv IV (ignored in ECB mode).
+ * @param aes_mode Block cipher mode.
+ * @param aes_operation Encryption or decryption.
+ * @param cipher_input Input data.
+ * @param aes_padding Padding scheme.
+ * @param[out] cipher_output Output data.
+ * @param[in,out] sideloaded Starts as `kHardenedBoolTrue`; set to
+ *   `kHardenedBoolFalse` for a software key.
+ * @return Result of the operation.
+ */
+OT_WARN_UNUSED_RESULT
+static otcrypto_status_t aes_impl(
+    otcrypto_blinded_key_t *key, otcrypto_word32_buf_t iv,
+    otcrypto_aes_mode_t aes_mode, otcrypto_aes_operation_t aes_operation,
+    otcrypto_const_byte_buf_t cipher_input, otcrypto_aes_padding_t aes_padding,
+    otcrypto_byte_buf_t cipher_output, hardened_bool_t *sideloaded) {
+  // Only a software key skips the sideload clear. Decide it before anything
+  // can fail.
+  if (launder32(key->config.hw_backed) == kHardenedBoolFalse) {
+    HARDENED_CHECK_EQ(key->config.hw_backed, kHardenedBoolFalse);
+    *sideloaded = kHardenedBoolFalse;
+  }
 
   // Calculate the number of blocks for the input, including the padding for
   // encryption.
@@ -347,7 +392,8 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
 
   // Parse the AES key.
   aes_key_t aes_key;
-  HARDENED_TRY(aes_key_construct(key, aes_mode, &aes_key));
+  HARDENED_TRY(aes_key_construct(key, aes_mode, *sideloaded, &aes_key));
+  HARDENED_CHECK_EQ(*sideloaded, aes_key.sideload);
 
   // Start the operation (encryption or decryption).
   switch (aes_operation) {
@@ -442,6 +488,48 @@ otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
     hardened_memcpy(iv.data, aes_iv.data, kAesBlockNumWords);
   }
 
-  // In case the key was sideloaded, clear it.
-  return keymgr_sideload_clear_aes();
+  return OTCRYPTO_OK;
+}
+
+otcrypto_status_t otcrypto_aes(otcrypto_blinded_key_t *key,
+                               otcrypto_word32_buf_t iv,
+                               otcrypto_aes_mode_t aes_mode,
+                               otcrypto_aes_operation_t aes_operation,
+                               otcrypto_const_byte_buf_t cipher_input,
+                               otcrypto_aes_padding_t aes_padding,
+                               otcrypto_byte_buf_t cipher_output) {
+  // Check for NULL pointers in input pointers and data buffers.
+  if (key == NULL || key->keyblob == NULL ||
+      (aes_mode != kOtcryptoAesModeEcb && iv.data == NULL) ||
+      cipher_input.data == NULL || cipher_output.data == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
+  if (aes_operation != kOtcryptoAesOperationEncrypt &&
+      aes_operation != kOtcryptoAesOperationDecrypt) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
+  // Reject an invalid `hw_backed` before any hardware access, so that the
+  // sideload slot is cleared only for a hardware-backed key.
+  if (launder32(key->config.hw_backed) != kHardenedBoolTrue &&
+      launder32(key->config.hw_backed) != kHardenedBoolFalse) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
+  // Ensure the entropy complex is initialized.
+  HARDENED_TRY(entropy_complex_check());
+
+  // Clear the hardware on every exit after the `_impl()` call. The exits above
+  // return before the AES block or the sideload slot is used.
+  hardened_bool_t sideloaded = kHardenedBoolTrue;
+  otcrypto_status_t result =
+      aes_impl(key, iv, aes_mode, aes_operation, cipher_input, aes_padding,
+               cipher_output, &sideloaded);
+  status_t cleanup_result = hw_cleanup(sideloaded);
+
+  // On a failed call, return its error (the first one) even if the cleanup
+  // failed too.
+  HARDENED_TRY(result);
+  return cleanup_result;
 }
