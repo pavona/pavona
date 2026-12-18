@@ -579,6 +579,8 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         "data_wdata_o": begin
           $assertoff(0,
               "tb.dut.top_dragonfly.u_xbar_main.tlul_assert_host_rv_core_ibex__cored.gen_device");
+          // The scoreboard cannot predict the response to a transfer that the glitch created.
+          cfg.en_scb_tl_err_chk = 1'b0;
         end
         // The RF read data obtained on Port b may feed into data_wdata_o even if Ibex isn't doing
         // a store.
@@ -595,6 +597,15 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         end
         default: ;
       endcase
+
+      // A glitched transaction on the data interface because of a glitch cannot be predicted; the
+      // assertion would not make sense for something we are testing.
+      if (port_name inside {"data_req_o", "data_gnt_i"}) begin
+        $assertoff(0,
+            "tb.dut.top_dragonfly.u_rv_core_ibex.u_core.u_ibex_core.NoMemResponseWithoutPendingAccess");
+        $assertoff(0,
+            "tb.dut.top_dragonfly.u_rv_core_ibex.u_core.gen_lockstep.u_ibex_lockstep.u_shadow_core.NoMemResponseWithoutPendingAccess");
+      end
     end
 
     // Path to the alert_major_internal signal inside the lockstep.
