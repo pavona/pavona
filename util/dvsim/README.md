@@ -161,6 +161,7 @@ Inside it, a simulation flow lays out:
 | `{index}.{test}/{timestamp}/` | Earlier runs of the same test, kept as a backup.                    |
 | `reports/latest/report.html`  | The full report for this invocation.                                |
 | `reports/latest/report.json`  | The same results as machine-readable data, one entry per seed.      |
+| `sw_cache/{timestamp}/`       | The [test software](#test-software) of one invocation. `sw_prebuild.log` is the log of its build. |
 | `dispatched/`, `passed/`, `failed/`, `killed/` | Symbolic links to job directories by outcome.      |
 
 The `dispatched`, `passed`, `failed` and `killed` directories are the fastest way to reach a failing run: the link is created as soon as the job retires, so it is there while the rest of the regression is still going.
@@ -202,6 +203,23 @@ To process the results with a script, read `report.json`, which holds two views 
 Alongside these, the top level names the block, variant, tool, timestamp, git revision and branch, and the build seed when one was used.
 
 For simulations, `--map-full-testplan` annotates the complete testplan with the results, rather than only the testpoints touched by this run.
+
+## Test software
+
+A test that runs software (i.e. `.c` files) on the DUT collects all of these images in `sw_images`.
+These are images built by Bazel and then copied over to the `scratch/` directory.
+This process is done in two steps:
+
+1. The software prebuild job, `sw_prebuild`, runs in the build stage, alongside the builds of the simulation executables.
+   This job builds the software of every selected test in one Bazel invocation, and copies the images of each test into an entry of `sw_cache/{timestamp}/` (existing under the scratch directory).
+2. The `sw_build` step of each run copies the images of its test from that entry into the run directory, before the simulation starts.
+
+The prebuild runs on every invocation (including those with `--run-only`, since `--run-only` skips only the builds of the simulation executables).
+A test with no entry builds its software itself, in its `sw_build` step (i.e. at the run stage).
+Note that for failed builds, the files in `bazel-out` are not copied over, thus having no entry in `sw_cache` and forcing Bazel to be run again and fail in the `sw_build` step.
+In that case, `sw_prebuild.log` will show the images that were not built.
+
+A cfg that sets `sw_prebuild_cmd` to `[]` has no prebuild job, and each run then builds its own software.
 
 ## Seeds and reseeding
 
