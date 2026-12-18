@@ -337,6 +337,7 @@ jobs:
       - quick_lint
       - slow_lint
       - sw_build_test
+      - test_filter
       - verible_lint
       - verilator_dragonfly
       - verilator_egret
