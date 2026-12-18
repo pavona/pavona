@@ -23,9 +23,6 @@
   // Default iterations for all tests - each test entry can override this.
   reseed: 50
 
-  // Enable cdc instrumentation
-  run_opts: ["+cdc_instrumentation_enabled=1"]
-
   // Add PRIM_LSFR specific exclusion files.
   vcs_cov_excl_files: ["{proj_root}/hw/ip/prim/dv/prim_lfsr/data/prim_lfsr_cov_excl.el"]
 
@@ -59,7 +56,8 @@
   // For this block level, the DefaultSeed is ignored and a random value is picked instead. This is
   // facilitated by the plusarg below. At the chip level, this plusarg is not set, so prim_lfsr
   // randomly picks between the DefaultSeed value and a random value.
-  run_opts: ["+prim_lfsr_use_default_seed=0"]
+  run_opts: ["+prim_lfsr_use_default_seed=0",
+             "+cdc_instrumentation_enabled=1"]           // Enable cdc instrumentation
 
   // dw_8 is only used for "smoke" sims, so coverage collection is not needed.
   prim_lfsr_dw_8_gal_vcs_cov_cfg_file: "-cm_hier {proj_root}/hw/ip/prim/dv/prim_lfsr/data/prim_lfsr_cover.cfg"

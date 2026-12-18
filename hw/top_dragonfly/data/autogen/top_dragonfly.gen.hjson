@@ -7147,10 +7147,10 @@
         {
           label: rom0
           swaccess: ro
-          data_intg_passthru: True
           exec: True
           byte_write: False
           size: 0x8000
+          data_intg_passthru: True
         }
       }
       param_decl:
@@ -7328,10 +7328,10 @@
         {
           label: rom1
           swaccess: ro
-          data_intg_passthru: True
           exec: True
           byte_write: False
           size: 0x10000
+          data_intg_passthru: True
         }
       }
       param_decl:

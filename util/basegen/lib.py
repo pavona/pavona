@@ -168,6 +168,17 @@ def cast_hjson_values(hjson_inp: Any) -> Any | dict[str, Any]:
     raise TypeError(f"Item of unknown type {type(hjson_inp)} found in HJSON.")
 
 
+def _get_duplicate_keys(key_val_pairs: list[tuple[str, Any]]) -> set[str]:
+    all_keys = set()
+    duplicates = set()
+    for k, _ in key_val_pairs:
+        if k in all_keys:
+            duplicates.add(k)
+        else:
+            all_keys.add(k)
+    return duplicates
+
+
 def import_hjson(file: Path | str, no_casting: bool = False) -> dict[str, Any]:
     """Import an Hjson file into an OrderedDict.
 
@@ -175,7 +186,18 @@ def import_hjson(file: Path | str, no_casting: bool = False) -> dict[str, Any]:
     strings to other types).
     """
     file = Path(file).resolve()
-    raw_hjson = hjson.loads(file.read_text())
+
+    def _object_pairs_hook(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        duplicates = _get_duplicate_keys(pairs)
+        if duplicates:
+            raise hjson.HjsonDecodeError(
+                msg=f"Found duplicate object keys in {file}: {duplicates}",
+                doc=str(file),
+                pos=-1)
+        return dict(pairs)
+
+    raw_hjson = hjson.loads(file.read_text(),
+                            object_pairs_hook=_object_pairs_hook)
     if no_casting:
         return raw_hjson  # type: ignore
     return cast_hjson_values(raw_hjson)
