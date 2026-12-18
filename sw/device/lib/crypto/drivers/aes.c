@@ -103,48 +103,48 @@ static status_t compute_ctrl_reg(aes_key_t key, hardened_bool_t encrypt,
   *ctrl_reg = AES_CTRL_SHADOWED_REG_RESVAL;
 
   // Set the operation (encrypt or decrypt).
-  hardened_bool_t operation_written = kHardenedBoolFalse;
   switch (launder32(encrypt)) {
     case kHardenedBoolTrue:
       HARDENED_CHECK_EQ(encrypt, kHardenedBoolTrue);
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_OPERATION_FIELD,
                                  AES_CTRL_SHADOWED_OPERATION_VALUE_AES_ENC);
-      operation_written = launder32(kHardenedBoolTrue);
       break;
     case kHardenedBoolFalse:
       HARDENED_CHECK_EQ(encrypt, kHardenedBoolFalse);
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_OPERATION_FIELD,
                                  AES_CTRL_SHADOWED_OPERATION_VALUE_AES_DEC);
-      operation_written = launder32(kHardenedBoolTrue);
       break;
     default:
       // Invalid value.
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_EQ(operation_written, kHardenedBoolTrue);
+  HARDENED_CHECK_EQ(bitfield_field32_read(launder32(*ctrl_reg),
+                                          AES_CTRL_SHADOWED_OPERATION_FIELD),
+                    launder32(encrypt) == kHardenedBoolTrue
+                        ? AES_CTRL_SHADOWED_OPERATION_VALUE_AES_ENC
+                        : AES_CTRL_SHADOWED_OPERATION_VALUE_AES_DEC);
 
   // Indicate whether the key will be sideloaded.
-  hardened_bool_t sideload_written = kHardenedBoolFalse;
   switch (launder32(key.sideload)) {
     case kHardenedBoolTrue:
       HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
       *ctrl_reg =
           bitfield_bit32_write(*ctrl_reg, AES_CTRL_SHADOWED_SIDELOAD_BIT, true);
-      sideload_written = launder32(kHardenedBoolTrue);
       break;
     case kHardenedBoolFalse:
       HARDENED_CHECK_EQ(key.sideload, kHardenedBoolFalse);
       *ctrl_reg = bitfield_bit32_write(*ctrl_reg,
                                        AES_CTRL_SHADOWED_SIDELOAD_BIT, false);
-      sideload_written = launder32(kHardenedBoolTrue);
       break;
     default:
       // Invalid value.
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_EQ(sideload_written, kHardenedBoolTrue);
+  HARDENED_CHECK_EQ(
+      bitfield_bit32_read(launder32(*ctrl_reg), AES_CTRL_SHADOWED_SIDELOAD_BIT),
+      launder32(key.sideload) == kHardenedBoolTrue);
 
   // Translate the cipher mode to the hardware-encoding value and write the
   // control reg field.
@@ -188,34 +188,41 @@ static status_t compute_ctrl_reg(aes_key_t key, hardened_bool_t encrypt,
 
   // Translate the key length to the hardware-encoding value and write the
   // control reg field.
-  hardened_bool_t len_written = kHardenedBoolFalse;
+  uint32_t len_written;
+  uint32_t len_value_written;
   switch (launderw(key.key_len)) {
     case kAesKeyWordLen128:
       HARDENED_CHECK_EQ(key.key_len, kAesKeyWordLen128);
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_KEY_LEN_FIELD,
                                  AES_CTRL_SHADOWED_KEY_LEN_VALUE_AES_128);
-      len_written = launder32(kHardenedBoolTrue);
+      len_written = launder32(kAesKeyWordLen128);
+      len_value_written = launder32(AES_CTRL_SHADOWED_KEY_LEN_VALUE_AES_128);
       break;
     case kAesKeyWordLen192:
       HARDENED_CHECK_EQ(key.key_len, kAesKeyWordLen192);
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_KEY_LEN_FIELD,
                                  AES_CTRL_SHADOWED_KEY_LEN_VALUE_AES_192);
-      len_written = launder32(kHardenedBoolTrue);
+      len_written = launder32(kAesKeyWordLen192);
+      len_value_written = launder32(AES_CTRL_SHADOWED_KEY_LEN_VALUE_AES_192);
       break;
     case kAesKeyWordLen256:
       HARDENED_CHECK_EQ(key.key_len, kAesKeyWordLen256);
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_KEY_LEN_FIELD,
                                  AES_CTRL_SHADOWED_KEY_LEN_VALUE_AES_256);
-      len_written = launder32(kHardenedBoolTrue);
+      len_written = launder32(kAesKeyWordLen256);
+      len_value_written = launder32(AES_CTRL_SHADOWED_KEY_LEN_VALUE_AES_256);
       break;
     default:
       // Invalid value.
       return OTCRYPTO_BAD_ARGS;
   }
-  HARDENED_CHECK_EQ(len_written, kHardenedBoolTrue);
+  HARDENED_CHECK_EQ(len_written, key.key_len);
+  HARDENED_CHECK_EQ(bitfield_field32_read(launder32(*ctrl_reg),
+                                          AES_CTRL_SHADOWED_KEY_LEN_FIELD),
+                    len_value_written);
 
   // Never enable manual operation.
   *ctrl_reg = bitfield_bit32_write(
