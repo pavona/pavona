@@ -559,9 +559,32 @@ def _built_labels(build_events: Path) -> set[str]:
 def _prebuild(manifest: Path, cache_dir: Path) -> None:
     """Build the software of many tests at once, into the cache they copy from.
 
-    An image set that could not be built or deployed gets no cache entry. The
-    tests that need it build it themselves, as without a prebuild, and fail
-    with the reason.
+    The steps are:
+
+    1. Read sw_cache/{timestamp}/manifest.json, which dvsim writes under its
+       scratch directory before this job runs. Each item is an image set: the
+       images that one or more tests need, with their build options and
+       device.
+    2. Group the image sets by build options and device, and build each group
+       with one Bazel command. With --keep_going, Bazel builds as many labels
+       as it can when one of them fails.
+    3. Copy the files of each image set from the bazel-out directory of the
+       repository into sw_cache/{timestamp}/{key}/, where {key} is the
+       _cache_key of the image set. Then create the empty file
+       sw_cache/{timestamp}/{key}/.complete to mark the copy as finished.
+
+    If any label of an image set failed to build, its files are not copied and
+    sw_cache/{timestamp}/{key}/ is not created. The new sw_cache/{timestamp}/
+    thus has only the image sets that were built, with the failed ones missing.
+    bazel-out can still contain those, however.
+
+    To know which labels failed, Bazel writes a log of the build to
+    sw_cache/{timestamp}/build_events.json, which says for each label whether
+    it was built.
+
+    An image set that was not copied, or whose copy failed, has no .complete
+    file. The tests that need it build it themselves, as without a prebuild,
+    and fail with the reason.
     """
     image_sets = [
         ImageSet(
