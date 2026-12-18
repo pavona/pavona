@@ -149,42 +149,51 @@ static status_t compute_ctrl_reg(aes_key_t key, hardened_bool_t encrypt,
   // Translate the cipher mode to the hardware-encoding value and write the
   // control reg field.
   aes_cipher_mode_t mode_written;
+  uint32_t mode_value_written;
   switch (launder32(key.mode)) {
     case kAesCipherModeEcb:
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_MODE_FIELD,
                                  AES_CTRL_SHADOWED_MODE_VALUE_AES_ECB);
       mode_written = launder32(kAesCipherModeEcb);
+      mode_value_written = launder32(AES_CTRL_SHADOWED_MODE_VALUE_AES_ECB);
       break;
     case kAesCipherModeCbc:
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_MODE_FIELD,
                                  AES_CTRL_SHADOWED_MODE_VALUE_AES_CBC);
       mode_written = launder32(kAesCipherModeCbc);
+      mode_value_written = launder32(AES_CTRL_SHADOWED_MODE_VALUE_AES_CBC);
       break;
     case kAesCipherModeCfb:
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_MODE_FIELD,
                                  AES_CTRL_SHADOWED_MODE_VALUE_AES_CFB);
       mode_written = launder32(kAesCipherModeCfb);
+      mode_value_written = launder32(AES_CTRL_SHADOWED_MODE_VALUE_AES_CFB);
       break;
     case kAesCipherModeOfb:
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_MODE_FIELD,
                                  AES_CTRL_SHADOWED_MODE_VALUE_AES_OFB);
       mode_written = launder32(kAesCipherModeOfb);
+      mode_value_written = launder32(AES_CTRL_SHADOWED_MODE_VALUE_AES_OFB);
       break;
     case kAesCipherModeCtr:
       *ctrl_reg =
           bitfield_field32_write(*ctrl_reg, AES_CTRL_SHADOWED_MODE_FIELD,
                                  AES_CTRL_SHADOWED_MODE_VALUE_AES_CTR);
       mode_written = launder32(kAesCipherModeCtr);
+      mode_value_written = launder32(AES_CTRL_SHADOWED_MODE_VALUE_AES_CTR);
       break;
     default:
       // Invalid value.
       return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(mode_written, key.mode);
+  HARDENED_CHECK_EQ(
+      bitfield_field32_read(launder32(*ctrl_reg), AES_CTRL_SHADOWED_MODE_FIELD),
+      mode_value_written);
 
   // Translate the key length to the hardware-encoding value and write the
   // control reg field.
