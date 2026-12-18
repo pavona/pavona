@@ -85,6 +85,16 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     return used;
   endfunction
 
+  // Returns the name of the `ibex_lockstep` input that receives the same signal as the given input
+  // of the main core.
+  function automatic string lockstep_inp_name(string core_inp_name);
+    case (core_inp_name)
+      "rf_rdata_a_ecc_i": return "rf_rdata_a_i";
+      "rf_rdata_b_ecc_i": return "rf_rdata_b_i";
+      default: return core_inp_name;
+    endcase
+  endfunction
+
   function automatic bit core_ic_scr_key_used(bit lockstep_core);
     logic [1:0] inval_state = hdl_read_core_signal("if_stage_i.gen_icache.icache_i.inval_state_q",
                                                    lockstep_core, 2);
@@ -208,7 +218,6 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     // List of all ports and their bit widths (or the name of the parameter that defines the width
     // and/or the unpacked dimension). The fourth field allows enabling an offset from where the
     // fault will be injected.
-    ports = new[45];
     ports = '{
       // `hart_id_i` and `boot_addr_i` are not glitch-protected by the lockstep core.
       // '{"hart_id_i",               1, "", 0, 0},
@@ -265,41 +274,31 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
       // '{"alert_minor_o",           1, "", 0, 0},
       // '{"alert_major_internal_o",  1, "", 0, 0},
       // '{"alert_major_bus_o",       1, "", 0, 0},
-      '{"core_busy_o",             1, "", 0, 0}
+      '{"core_busy_o",             1, "", 0, 0},
+      // The lockstep only compares the 32 data bits of `rf_wdata_wb_ecc_o`.
+      '{"rf_wdata_wb_ecc_o",      32, "", 0, 0},
+      '{"rf_rdata_a_ecc_i",        0, "RegFileDataWidth", 0, 0},
+      '{"rf_rdata_b_ecc_i",        0, "RegFileDataWidth", 0, 0}
     };
 
     glitch_lockstep_core = $urandom_range(1);
-    // The main core uses a register file data width of RegFileDataWidth and the
-    // shadow core uses RegFileDataEccWidth. Assemble the ports array
-    // accordingly.
-    if (glitch_lockstep_core) begin
-      // Although the shadow core drives all RegFileDataEccWidth bits of rf_wdata_wb_ecc_o, only
-      // bits RegFileDataEccWidth-1:RegFileDataWidth are forwarded to the shadow register file.
-      // As a fault in the lower bits have no effect, use an offset of RegFileDataWidth.
-      ports[42] = '{"rf_wdata_wb_ecc_o",       0, "RegFileDataEccWidth", 0, "RegFileDataWidth"};
-      ports[43] = '{"rf_rdata_a_ecc_i",        0, "RegFileDataEccWidth", 0, 0};
-      ports[44] = '{"rf_rdata_b_ecc_i",        0, "RegFileDataEccWidth", 0, 0};
-    end else begin
-      ports[42] = '{"rf_wdata_wb_ecc_o",       0, "RegFileDataWidth", 0, 0};
-      ports[43] = '{"rf_rdata_a_ecc_i",        0, "RegFileDataWidth", 0, 0};
-      ports[44] = '{"rf_rdata_b_ecc_i",        0, "RegFileDataWidth", 0, 0};
-    end
-
     // Randomly pick a port (of either the lockstep core or the regular core) to glitch.
     port_idx = $urandom_range(ports.size() - 1);
+    glitch_core_path = glitch_lockstep_core ? lockstep_core_path : core_path;
     if (ports[port_idx].width > 0) begin
       port_width = ports[port_idx].width;
     end else begin
+      // The width is read from the glitched core because the two cores differ in the width of
+      // their register file data.
       port_width = hdl_read_int_unsigned($sformatf("%s.%s",
-                                                   core_path,
+                                                   glitch_core_path,
                                                    ports[port_idx].width_parameter_name),
                                          "Could not obtain port width from parameter value.");
       `DV_CHECK_FATAL(port_width > 0, "Read zero port width from parameter value.")
     end
-    glitch_core_path = glitch_lockstep_core ? lockstep_core_path : core_path;
     port_name = ports[port_idx].name;
     glitch_path = $sformatf("%s.%s", glitch_core_path, port_name);
-    glitch_path_lockstep = $sformatf("%s.%s", lockstep_path, port_name);
+    glitch_path_lockstep = $sformatf("%s.%s", lockstep_path, lockstep_inp_name(port_name));
     glitched_port_is_inp = (uvm_re_match("*_i", port_name) == 0);
 
     // If the port is an unpacked array, pick an index of the unpacked dimension to glitch and apply
