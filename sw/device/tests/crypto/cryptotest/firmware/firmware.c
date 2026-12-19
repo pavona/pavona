@@ -56,6 +56,7 @@
 static union {
   aes_test_scratch_t aes;
   aes_gcm_test_scratch_t aes_gcm;
+  ecdh_test_scratch_t ecdh;
   ecdsa_test_scratch_t ecdsa;
   hash_test_scratch_t hash;
   hkdf_test_scratch_t hkdf;
@@ -92,7 +93,7 @@ static status_t process_cmd(ujson_t *uj) {
         RESP_ERR(uj, handle_ecdsa(uj, &cryptotest_scratch.ecdsa));
         break;
       case kCryptotestCommandEcdh:
-        RESP_ERR(uj, handle_ecdh(uj));
+        RESP_ERR(uj, handle_ecdh(uj, &cryptotest_scratch.ecdh));
         break;
       case kCryptotestCommandHash:
         RESP_ERR(uj, handle_hash(uj, &cryptotest_scratch.hash));

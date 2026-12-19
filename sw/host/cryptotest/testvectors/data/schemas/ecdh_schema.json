@@ -28,14 +28,30 @@
         "type": "integer"
       },
       "algorithm": {
-        "description": "Should be ecdh",
+        "description": "Should be KAS-ECC-SSC for ACVP",
         "type": "string",
-        "enum": ["ecdh"]
+        "enum": ["KAS-ECC-SSC"]
+      },
+      "revision": {
+        "description": "ACVP algorithm revision the test came from",
+        "type": "string"
+      },
+      "is_sample": {
+        "description": "Whether the ACVP vector set is a sample",
+        "type": "boolean"
+      },
+      "vs_id": {
+        "description": "ACVP vector set ID the test came from",
+        "type": "integer"
+      },
+      "tg_id": {
+        "description": "ACVP test group ID the test came from",
+        "type": "integer"
       },
       "operation": {
         "description": "ECDH operation",
         "type": "string",
-        "enum": ["derive"]
+        "enum": ["derive", "keygen_derive"]
       },
       "curve": {
         "description": "Curve type",
