@@ -537,6 +537,28 @@ status_t aes_gcm_encrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
   return aes_gcm_final(ctx, tag_len, tag, output_len, output);
 }
 
+/**
+ * Perform the AES-GCM decryption of `aes_gcm_decrypt()`.
+ *
+ * Takes the same arguments. The caller zeroes the plaintext on failure.
+ */
+OT_WARN_UNUSED_RESULT
+static status_t aes_gcm_decrypt_impl(
+    const aes_key_t key, const size_t iv_len, const uint32_t *iv,
+    const size_t ciphertext_len, const uint8_t *ciphertext,
+    const size_t aad_len, const uint8_t *aad, const size_t tag_len,
+    const uint32_t *tag, uint8_t *plaintext, hardened_bool_t *success) {
+  aes_gcm_context_t ctx __attribute__((cleanup(aes_gcm_context_shred)));
+  HARDENED_TRY(aes_gcm_decrypt_init(key, iv_len, iv, &ctx));
+  HARDENED_TRY(aes_gcm_update_aad(&ctx, aad_len, aad));
+  size_t plaintext_bytes_written;
+  HARDENED_TRY(aes_gcm_update_encrypted_data(
+      &ctx, ciphertext_len, ciphertext, &plaintext_bytes_written, plaintext));
+  plaintext += plaintext_bytes_written;
+  return aes_gcm_decrypt_final(&ctx, tag_len, tag, &plaintext_bytes_written,
+                               plaintext, success);
+}
+
 status_t aes_gcm_decrypt(const aes_key_t key, const size_t iv_len,
                          const uint32_t *iv, const size_t ciphertext_len,
                          const uint8_t *ciphertext, const size_t aad_len,
@@ -544,24 +566,20 @@ status_t aes_gcm_decrypt(const aes_key_t key, const size_t iv_len,
                          const uint32_t *tag, uint8_t *plaintext,
                          hardened_bool_t *success) {
   *success = kHardenedBoolFalse;
-  aes_gcm_context_t ctx __attribute__((cleanup(aes_gcm_context_shred)));
-  HARDENED_TRY(aes_gcm_decrypt_init(key, iv_len, iv, &ctx));
-  HARDENED_TRY(aes_gcm_update_aad(&ctx, aad_len, aad));
-  uint8_t *plaintext_base = plaintext;
-  size_t plaintext_bytes_written;
-  HARDENED_TRY(aes_gcm_update_encrypted_data(
-      &ctx, ciphertext_len, ciphertext, &plaintext_bytes_written, plaintext));
-  plaintext += plaintext_bytes_written;
-  status_t result = aes_gcm_decrypt_final(
-      &ctx, tag_len, tag, &plaintext_bytes_written, plaintext, success);
-  if (launder32(*success) != kHardenedBoolTrue) {
+  status_t result =
+      aes_gcm_decrypt_impl(key, iv_len, iv, ciphertext_len, ciphertext, aad_len,
+                           aad, tag_len, tag, plaintext, success);
+  if (launder32(OT_UNSIGNED(result.value)) != kHardenedBoolTrue ||
+      launder32(*success) != kHardenedBoolTrue) {
     // Zero the whole plaintext so that the caller does not use unauthenticated
     // data.
+    *success = kHardenedBoolFalse;
     if (ciphertext_len > 0) {
-      memset_explicit(plaintext_base, 0, ciphertext_len);
+      memset_explicit(plaintext, 0, ciphertext_len);
     }
     return result;
   }
+  HARDENED_CHECK_EQ(result.value, kHardenedBoolTrue);
   HARDENED_CHECK_EQ(*success, kHardenedBoolTrue);
   return result;
 }
@@ -575,14 +593,30 @@ status_t aes_gcm_decrypt_init(const aes_key_t key, const size_t iv_len,
 status_t aes_gcm_decrypt_final(aes_gcm_context_t *ctx, size_t tag_len,
                                const uint32_t *tag, size_t *output_len,
                                uint8_t *output, hardened_bool_t *success) {
+  *success = kHardenedBoolFalse;
+  if (ctx == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+
   // Get the expected authentication tag.
   if (tag_len > kAesGcmMaxTagWords) {
     return OTCRYPTO_BAD_ARGS;
   }
   aes_block_t expected_tag __attribute__((cleanup(aes_block_shred)));
   size_t bytes_written;
-  HARDENED_TRY(
-      aes_gcm_final(ctx, tag_len, expected_tag.data, &bytes_written, output));
+  size_t partial_len = ctx->input_len % kAesBlockNumBytes;
+  status_t result =
+      aes_gcm_final(ctx, tag_len, expected_tag.data, &bytes_written, output);
+  if (launder32(OT_UNSIGNED(result.value)) != kHardenedBoolTrue) {
+    // Zero the partial output so that the caller does not use unauthenticated
+    // data.
+    *success = kHardenedBoolFalse;
+    if (partial_len > 0) {
+      memset_explicit(output, 0, partial_len);
+    }
+    return result;
+  }
+  HARDENED_CHECK_EQ(result.value, kHardenedBoolTrue);
   *output_len = bytes_written;
 
   // Compare the expected tag to the actual tag (in constant time).
