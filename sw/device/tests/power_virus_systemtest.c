@@ -1503,21 +1503,24 @@ bool test_main(void) {
   configure_adc_ctrl_to_continuously_sample();
   configure_entropy_complex();
   configure_acc();
+  configure_i2c(&i2c_0, kI2c0DeviceAddress0, kI2c0DeviceAddress1);
+  configure_spi_host(&spi_host_0, /*enable=*/false);
+#if defined(OPENTITAN_IS_EGRET)
+  configure_spi_host(&spi_host_1, /*enable=*/true);
+  // We don't enable SPI host 1 just yet, as we want to pre-load its FIFO with
+  // data before enabling it at the last moment, to initiate max power draw.
+  CHECK_STATUS_OK(spi_device_testutils_configure_passthrough(
+      &spi_device, /*filters=*/0,
+      /*upload_write_commands=*/false));
   configure_uart(&uart_1);
   configure_uart(&uart_2);
   configure_uart(&uart_3);
   configure_i2c(&i2c_0, kI2c0DeviceAddress0, kI2c0DeviceAddress1);
   configure_i2c(&i2c_1, kI2c1DeviceAddress0, kI2c1DeviceAddress1);
   configure_i2c(&i2c_2, kI2c2DeviceAddress0, kI2c2DeviceAddress1);
-  configure_spi_host(&spi_host_0, /*enable=*/true);
-  // We don't enable SPI host 1 just yet, as we want to pre-load its FIFO with
-  // data before enabling it at the last moment, to initiate max power draw.
-  configure_spi_host(&spi_host_1, /*enable=*/false);
-  CHECK_STATUS_OK(spi_device_testutils_configure_passthrough(
-      &spi_device, /*filters=*/0,
-      /*upload_write_commands=*/false));
   configure_pattgen();
   configure_pwm();
+#endif
   LOG_INFO("All IPs configured.");
 
   // ***************************************************************************
