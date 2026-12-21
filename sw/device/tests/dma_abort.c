@@ -33,11 +33,11 @@ enum {
 // This location will be update from SV
 static volatile const uint8_t kSoftwareBarrier = 0;
 
-// Expected digest value gets backdoor'ed from the hardware
-// Although not used, we need to keep it here as the shared vseq
-// wants to write it.
-static volatile uint32_t kShaDigestExpData[16];
-static volatile uint8_t kShaMode;
+// Expected digest and SHA mode, written by the testbench through the backdoor.
+// The digest does not read back intact when it is written to the scrambled
+// main SRAM.
+static volatile const uint32_t kShaDigestExpData[16];
+static volatile const uint8_t kShaMode;
 
 uint32_t digest[16];
 uint8_t received_data[TX_SIZE] __attribute__((aligned(4)));
@@ -65,9 +65,6 @@ bool test_main(void) {
   // DV sync message
   LOG_INFO("spi host configuration complete");
 
-  // Dummy assignment to avoid any unused variable warnings
-  kShaDigestExpData[0] = 0;
-
   setup_spi_dma_transaction(&spi_host, &dma, &received_data[0], CHUNK_SIZE,
                             TX_SIZE);
 
@@ -82,6 +79,10 @@ bool test_main(void) {
   CHECK_DIF_OK(dif_dma_status_get(&dma, &status));
 
   CHECK(status & kDifDmaStatusAborted, "Abort bit not set");
+
+  // If the first transfer completed before the abort, the done bit is still
+  // set. Clear it so that the test waits for the second transfer.
+  CHECK_DIF_OK(dif_dma_status_clear(&dma));
 
   // Reset and re-init the SPI
   init_spi_host(&spi_host, (uint32_t)kClockFreqHiSpeedPeripheralHz,
