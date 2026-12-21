@@ -19,17 +19,17 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random bits for initial LFSR seed
   parameter otp_ctrl_top_specific_pkg::lfsr_seed_t RndCnstOtpCtrlLfsrSeed = {
-    40'hAB_60DA8B65
+    40'hF6_037B9DAC
   };
 
   // Compile-time random permutation for LFSR output
   parameter otp_ctrl_top_specific_pkg::lfsr_perm_t RndCnstOtpCtrlLfsrPerm = {
-    240'h3D30_E520D90C_60400150_98DE85C1_5268A98B_1D788255_141D3995_A07C69DB
+    240'h10B0_5D9626E4_29098369_F31820E9_DC54D657_19E4A114_20163C95_13447823
   };
 
   // Compile-time random permutation for scrambling key/nonce register reset value
   parameter otp_ctrl_top_specific_pkg::scrmbl_key_init_t RndCnstOtpCtrlScrmblKeyInit = {
-    256'hE933D88E_2E1CF654_60F23FB7_80499E6F_CCE64CEA_FD282C0E_33FD2C07_986C2A51
+    256'h7EDA8614_0651AC88_EB62E834_AA3425C6_20C68CE2_0120A0D9_5CE4EE55_B032C07A
   };
 
   // Compile-time scrambling key
@@ -236,35 +236,35 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Diversification value used for all invalid life cycle states.
   parameter lc_ctrl_pkg::lc_keymgr_div_t RndCnstLcCtrlLcKeymgrDivInvalid = {
-    128'h1755F072_EE7A8E2F_C45E111D_F07FA067
+    128'h29B920B7_953E485F_23AD102C_6A0EFCE9
   };
 
   // Diversification value used for the TEST_UNLOCKED* life cycle states.
   parameter lc_ctrl_pkg::lc_keymgr_div_t RndCnstLcCtrlLcKeymgrDivTestUnlocked = {
-    128'hF64056D9_BF30D485_43BEC2E9_A075D7D5
+    128'hF0EC4C71_2146A4AB_60DA8B65_6EABB0B3
   };
 
   // Diversification value used for the DEV life cycle state.
   parameter lc_ctrl_pkg::lc_keymgr_div_t RndCnstLcCtrlLcKeymgrDivDev = {
-    128'h36D6F825_05255EA0_645554DD_5F9355F5
+    128'hEF6E9B19_7CE582FC_9B5965D6_97C23BEA
   };
 
   // Diversification value used for the PROD/PROD_END life cycle states.
   parameter lc_ctrl_pkg::lc_keymgr_div_t RndCnstLcCtrlLcKeymgrDivProduction = {
-    128'hA89085A9_5A12AB13_E0EC9CCD_04512F5C
+    128'hFE8389E9_F8AC17B7_FEBD3C5A_12FD51BF
   };
 
   // Diversification value used for the RMA life cycle state.
   parameter lc_ctrl_pkg::lc_keymgr_div_t RndCnstLcCtrlLcKeymgrDivRma = {
-    128'h01D8958E_F421D22B_B7701362_4B5A4BFF
+    128'h1196B12E_5259BDED_90261100_C8CCC2B1
   };
 
   // Compile-time random bits used for invalid tokens in the token mux
   parameter lc_ctrl_pkg::lc_token_mux_t RndCnstLcCtrlInvalidTokens = {
-    256'h0BDD4DD6_B30B717A_A80FF777_A157878A_468D23EE_CBD09DE6_B8F9FAEA_F1A70E57,
-    256'hE8EDA03A_353B76A2_F833509A_CC7B3AA3_FA7DAC23_3E2B7823_06AF306A_1F36165E,
-    256'hE14A00EE_9FF9382A_F33B4797_18558E67_59764645_AAD1FB21_C1812463_5E3D50A8,
-    256'h8F680804_5627AC18_F377D907_1BECA6F1_94EF96F3_E535B58F_2ADAD82B_175FE9EA
+    256'hBE459977_5614975D_3D2B32E9_33D88E2E_1CF65460_F23FB780_499E6FCC_E64CEAFD,
+    256'h282C0E33_FD2C0798_6C2A5117_55F072EE_7A8E2FC4_5E111DF0_7FA067F6_4056D9BF,
+    256'h30D48543_BEC2E9A0_75D7D536_D6F82505_255EA064_5554DD5F_9355F5A8_9085A95A,
+    256'h12AB13E0_EC9CCD04_512F5C01_D8958EF4_21D22BB7_7013624B_5A4BFF0B_DD4DD6B3
   };
 
   ////////////////////////////////////////////
@@ -272,12 +272,12 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random bits for initial LFSR seed
   parameter alert_handler_pkg::lfsr_seed_t RndCnstAlertHandlerLfsrSeed = {
-    32'h1C326A66
+    32'h0B717AA8
   };
 
   // Compile-time random permutation for LFSR output
   parameter alert_handler_pkg::lfsr_perm_t RndCnstAlertHandlerLfsrPerm = {
-    160'h1A9E9284_FE911733_700DEC6D_0DEA95BE_58877F02
+    160'hB0B40AB7_0B675257_CAE331F7_FE4C9944_60AA3BC1
   };
 
   ////////////////////////////////////////////
@@ -285,23 +285,23 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random reset value for SRAM scrambling key.
   parameter otp_ctrl_pkg::sram_key_t RndCnstSramCtrlRetAonSramKey = {
-    128'hB666A5E2_2D3320F8_9CAA47E5_CED5D29C
+    128'h2306AF30_6A1F3616_5EE14A00_EE9FF938
   };
 
   // Compile-time random reset value for SRAM scrambling nonce.
   parameter otp_ctrl_pkg::sram_nonce_t RndCnstSramCtrlRetAonSramNonce = {
-    128'hC9CDB468_773EBACE_C14DA34C_505AEDC7
+    128'h2AF33B47_9718558E_67597646_45AAD1FB
   };
 
   // Compile-time random bits for initial LFSR seed
   parameter sram_ctrl_pkg::lfsr_seed_t RndCnstSramCtrlRetAonLfsrSeed = {
-    64'h0EA184C7_A34193D5
+    64'h21C18124_635E3D50
   };
 
   // Compile-time random permutation for LFSR output
   parameter sram_ctrl_pkg::lfsr_perm_t RndCnstSramCtrlRetAonLfsrPerm = {
-    128'h65E836CD_53E143AB_2B32E192_468C7F3B,
-    256'h85E96087_7709F974_04DE54F1_AC0A8A61_ED245135_F838DBEC_0CA4AAF2_D3F56727
+    128'h3A1FF9B9_3933C039_ECD0B3E0_512E9B7D,
+    256'h6E28D40F_2279021C_998476C4_467D3075_C5BCAFAD_372969DF_B746AC95_4109A8EA
   };
 
   ////////////////////////////////////////////
@@ -309,28 +309,28 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random bits for default address key
   parameter flash_ctrl_pkg::flash_key_t RndCnstFlashCtrlAddrKey = {
-    128'hA63A8E66_04338151_B9A23C08_F9EED04C
+    128'hCDB46877_3EBACEC1_4DA34C50_5AEDC70E
   };
 
   // Compile-time random bits for default data key
   parameter flash_ctrl_pkg::flash_key_t RndCnstFlashCtrlDataKey = {
-    128'hA1EBB0BD_D305FFB6_C4818054_E0E0EDB0
+    128'hA184C7A3_4193D59C_735B5B4E_2CBEE5AB
   };
 
   // Compile-time random bits for default seeds
   parameter flash_ctrl_top_specific_pkg::all_seeds_t RndCnstFlashCtrlAllSeeds = {
-    256'hACD0B040_FC629EA7_F8B17FA8_8FEE02E3_F0864223_A2E23A8C_C31E2DE5_E578D43D,
-    256'h2DCE49E3_60CFB594_ACDDF170_684F6EAD_2B7FEBFE_895523D7_BC4846A4_85956C7F
+    256'h93CB024D_6F8C0C70_0110CBF0_1425DAF5_141DF19A_882A71D6_6B5953DB_C603379D,
+    256'hA9EFB206_9BD79815_B2F8D99A_40E7FDC4_FB13143D_7753CE1C_F9E20292_07396945
   };
 
   // Compile-time random bits for initial LFSR seed
   parameter flash_ctrl_top_specific_pkg::lfsr_seed_t RndCnstFlashCtrlLfsrSeed = {
-    32'h904B9EDE
+    32'hC95C9B54
   };
 
   // Compile-time random permutation for LFSR output
   parameter flash_ctrl_top_specific_pkg::lfsr_perm_t RndCnstFlashCtrlLfsrPerm = {
-    160'hFE2AEB5F_2259647E_011D0C3C_F191896E_CCAA467A
+    160'h7FC5ECE3_56912635_2CA83019_13D3AD4E_DD00D797
   };
 
   ////////////////////////////////////////////
@@ -338,17 +338,17 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Default seed of the PRNG used for URND.
   parameter acc_pkg::urnd_prng_seed_t RndCnstAccUrndPrngSeed = {
-    256'hB87118AF_11CDBE78_D6706061_5A20B9C0_740F0796_9CCD2D10_A1A6E798_8FA528AC
+    256'hD0B040FC_629EA7F8_B17FA88F_EE02E3F0_864223A2_E23A8CC3_1E2DE5E5_78D43D2D
   };
 
   // Compile-time random reset value for IMem/DMem scrambling key.
   parameter otp_ctrl_pkg::acc_key_t RndCnstAccAccKey = {
-    128'h032E0A61_38CB8316_FF95C65C_D7A1A768
+    128'hCE49E360_CFB594AC_DDF17068_4F6EAD2B
   };
 
   // Compile-time random reset value for IMem/DMem scrambling nonce.
   parameter otp_ctrl_pkg::acc_nonce_t RndCnstAccAccNonce = {
-    64'hB06E0106_D60EDA0F
+    64'h7FEBFE89_5523D7BC
   };
 
   ////////////////////////////////////////////
@@ -356,34 +356,34 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Default seed of the PRNG used for register clearing.
   parameter aes_pkg::clearing_lfsr_seed_t RndCnstAesClearingLfsrSeed = {
-    64'h1BC67ADF_85BD9A56
+    64'h4846A485_956C7F90
   };
 
   // Permutation applied to the LFSR of the PRNG used for clearing.
   parameter aes_pkg::clearing_lfsr_perm_t RndCnstAesClearingLfsrPerm = {
-    128'h625A41FE_D1B9D544_96922D13_359CE0BC,
-    256'h8297A213_CB9FEC1E_E3B41DDC_31F1CBD6_DF440BBC_25C3B698_5B2B5446_AA3230BA
+    128'h04D64812_314AD724_C07FE416_2DCF7377,
+    256'hBE836979_6BF0F530_46DDA8C4_EE601829_21BEA7AE_1EC258FD_BE0C5698_A6D379D2
   };
 
   // Permutation applied to the clearing PRNG output for clearing the second share of registers.
   parameter aes_pkg::clearing_lfsr_perm_t RndCnstAesClearingSharePerm = {
-    128'h4AF43178_0AD6DB89_798CB5CE_21D3FFFA,
-    256'hDA4CB9B3_4AC28261_EAAF7B4E_20B2066F_077F7D44_55463491_1B337190_DA1859E0
+    128'hDCA43F73_D75FD14E_E44AFB49_66244D3C,
+    256'h8BAACFA1_F94F65B8_9C4D4C8F_C56685E1_B00C1F9B_B1AA685F_19458323_9808B02B
   };
 
   // Default seed of the PRNG used for masking.
   parameter aes_pkg::masking_lfsr_seed_t RndCnstAesMaskingLfsrSeed = {
-    32'h05041A1B,
-    256'h896350C9_636D6814_D23E2F5F_F1275EF1_9959AAA8_B6A004D5_574984DE_D1CC79BD
+    32'h5877BC52,
+    256'h42E6EE63_ECDF458A_E6596E87_F9F973DB_98AAA293_568FD1F3_1A016593_9D819D15
   };
 
   // Permutation applied to the output of the PRNG used for masking.
   parameter aes_pkg::masking_lfsr_perm_t RndCnstAesMaskingLfsrPerm = {
-    256'h0412893D_8B73114B_3646052E_795F7845_815B8C15_23951C07_26566C4C_637B7D51,
-    256'h7F4A7A7E_331A6250_168D8A31_5D14642B_0E85492F_5E481382_301D7701_55029609,
-    256'h0A1F0338_9A6A392D_6F943F34_3E524D43_91753290_86102947_8497749B_0F4F190D,
-    256'h179D5C1E_6E925893_0C767C8E_61704108_6D187159_0B282740_69729C5A_4437548F,
-    256'h3B986024_209F0642_21533C35_6B9E4E88_2C578000_1B998325_652A6822_3A668767
+    256'h8D1E5A05_52259971_767A668B_397F5D4D_685E3840_032A486B_4A265906_6A1C1651,
+    256'h3D3A3F49_67876E86_538F8C6F_19019408_140F845C_1A2D2977_27358022_0B304E81,
+    256'h009B4641_12321578_111D8243_923C4224_2B6D962C_7C95132F_886C7D34_85722831,
+    256'h7B62839C_025B793B_07202337_90702E55_97585F61_218E7574_653E0C44_4C0A339A,
+    256'h5689540D_4B369D1B_179E4F8A_0960049F_1F7E9845_10575063_91934773_640E6918
   };
 
   ////////////////////////////////////////////
@@ -391,132 +391,112 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random data for PRNG default seed
   parameter kmac_pkg::lfsr_seed_t RndCnstKmacLfsrSeed = {
-    32'hCD252956,
-    256'hBA816163_62B27EAF_B903EC79_BDDF0A4F_7DFF07DB_05DE6391_0E4EE4D8_A2C7D402
+    32'h0D58DC65,
+    256'h508E869A_F565C1B8_7D687EE8_37FC119F_5BBE7395_CAC38919_C27006C2_3E142591
   };
 
   // Compile-time random permutation for PRNG output
   parameter kmac_pkg::lfsr_perm_t RndCnstKmacLfsrPerm = {
-    64'h039B0B1D_7EC6423A,
-    256'h3DE08898_652A0B19_58C22D4D_0A9CB596_0D4CDACB_751898E7_5C1975B2_2B087C34,
-    256'h7207AC4B_1A396ED2_30307BF1_771EF4B6_9544EABF_81D13989_EC5DE607_60D7918B,
-    256'h78C6F321_D232650D_066B1409_2065D712_58F554E3_A70EE187_2991B497_4E23272A,
-    256'h6D1CCEE8_B43C501A_69301A09_5CD2A600_58EA4B99_2A7E8708_85DD272A_8856C912,
-    256'h6AA6F456_4589E8BA_8AB0CE61_EE4984A3_D45510AE_AB819EF9_1B0320A2_B65CCC1B,
-    256'h120AA78E_C6754BB6_E5F54A51_4F0CD66C_68B5E9DC_512B18EE_3779F7A7_18757C16,
-    256'h6FED8176_9FA56290_5D4E692B_486AC210_4D250519_3EECE1C5_F85BA275_B4F66DE0,
-    256'h878D0095_D262AF07_A12DFA94_743A1A55_FE6A6824_B4284526_1F2C456A_B525B377,
-    256'h002928B8_ADD350AA_D8A80CBD_70375079_31512285_A8850EF0_76E50DCF_2936BB5E,
-    256'h9452E508_B426B186_9A9E71D7_6E421F84_C685C280_E786E132_2345F658_2D129FC7,
-    256'h3A7CC32F_D3CE8016_4647CC55_2CD5C62D_29B58EB0_A44B34CB_2A36F722_2EC24B02,
-    256'h5681509E_4E444832_B2ABAFA5_9B2A963F_C6E96105_BDA0C5F4_D04111BC_26AE4716,
-    256'hC784333E_6EBADCE4_47D564B0_B1B2DCFA_4C7F9BEC_6C6DEE34_42F1F5DA_3AA28320,
-    256'h1141ACFA_0AFF5986_6146DE4B_D83424BE_8F290C7E_35A0C4F2_76134F70_F3698211,
-    256'h2B37C5EA_4D43D678_C6AC8141_D8AF2F68_57AE74BF_8A58150E_80544281_F0BA24F3,
-    256'h3EEA238C_774AA60B_2D24C446_494F19B9_502E1D77_069701B1_5011B524_59F07955,
-    256'h59F1E6F2_87AB2914_6A1B1AAC_0C3AFC56_EF8150D8_288D9049_57710F81_398F7A27,
-    256'hB3DF0A63_4814889A_4FAD1C72_4815C056_412E1CA7_7A89B916_A16564DC_200E2902,
-    256'h114A1933_F82089AC_D102F229_DE532536_6BE98BB9_74212567_FD645ED7_6611E62D,
-    256'h4A36293B_4C23316C_137D43F7_F82B624A_E5892165_6E035281_91C2468D_BBBC1399,
-    256'h863475A3_72281B2F_C076BA88_22422949_E9770314_DE3F0F8C_E914AD41_CE16CF10,
-    256'h47580C35_D9005E22_98860341_8085E79A_65C51972_1E21745C_7C50C85B_C4FD688C,
-    256'hC1719280_991AF686_022106EA_5E40D986_6AC55F16_B8C2386A_DBE355D5_BA44737E,
-    256'hBC581346_D250928F_4546D57B_61E1A4ED_42EA736C_77742CC9_F8C26DA4_12D2FA72,
-    256'h6670D9DF_79254070_02300005_7AD953D2_D7160418_178880C3_BBE0E9CA_DC32E7D9,
-    256'hA04D6B6E_48DAE789_6196069B_37A3B025_8EC599C9_967F6A4B_A8262F8E_6FB7EC10,
-    256'h0E96F744_90312895_6304178E_9329691B_CD69B048_14A64109_68382A16_CA245310,
-    256'hC38DF652_68E0E127_7E5C603C_9B14C829_75F4C21C_C586A352_11E9E89F_10F01861,
-    256'hAAB4F0B2_A1142540_A140E709_81FC4EE2_2DAAF43D_880BA3E5_1EB57F43_9C62712E,
-    256'hC358B06B_492A0650_AA8748F9_1294AA47_502E2394_E5AB0643_4FDB1AE5_707020F6,
-    256'h9D859568_CA48B03F_2734055D_00F05818_589D8945_E599188F_03EA7099_83B24CBC
+    64'h2CE4EAAC_1A749EB1,
+    256'hD2957727_E54DE646_19B3DA63_B6C4B409_4EB3AB68_3473966C_560EE9BD_8991C6D8,
+    256'hA283C3CD_8C4CCD25_A8A922AB_7A8DB5C4_CB792464_84E407A6_7985D19C_74F58B71,
+    256'h85166723_5298F1E0_B123A0D0_6DC6DB75_722E3381_50C69DA5_EFC12A5F_712B0222,
+    256'h771957D4_29DB01DA_625C0E7F_19680D07_68E319FE_354CA9BC_15A5AB2B_427977A4,
+    256'h05550314_3CADD706_F38558F0_6E456FDC_A2628D7E_08BC2CEC_AFDBBC38_879513A6,
+    256'h820B9711_09826A77_81D0DEC9_09E9A306_A2918E5B_3632BB65_6132D374_EA870D23,
+    256'h1B269C64_B2059A1B_7A749451_50B4303B_D6EA091B_1E6F97FA_BE2315F5_F90D5CD8,
+    256'hB0A9CE7B_F0276832_4723F52C_AB4AD00A_1187B446_81E80C53_6265099D_A0D26596,
+    256'hBDB28CD8_7019259E_C0951F75_05990AA7_459AC569_F39F0612_906344C5_D9B8B93E,
+    256'hDBD124D3_38616822_380A2475_48E86A16_C8455463_512315BC_8AEF52B2_DAA45E89,
+    256'h89113FC6_EB1D059C_8BFA4CD0_4125E65D_417A8333_E5EE814E_44B0B19E_26B1FE52,
+    256'h6BEE0734_2F1F6D7C_5DD6321E_341AA192_E224F066_146B24BD_56424BE5_D6ECBBE1,
+    256'h496C4F27_54A4F4DA_B51E1886_334D43D5_C4C6A181_41D8AF2F_57F936E2_C5939438,
+    256'h24C54A06_E6C8C34C_FAEC8E31_F1AB082C_0F931119_253C6485_40B86918_296006B9,
+    256'h404C0491_B581E555_67BBA997_951A2B46_A7D6DF8C_15B9F454_360A27FE_4A55E1A3,
+    256'hE04EA26C_F3DE6820_5222693E_8062715F_0C6412E1_CA506785_A4DD5937_08038A1F,
+    256'h0892864C_FE082078_3040B0CA_7325369B_4895D084_775647C1_76610B52_8EFA4EDD,
+    256'h8C205B04_E2A0FDC7_0AD892B9_6248595A_C4D46B84_1B9D2A04_8D137492_27288287,
+    256'h1C1F8459_BEA54C05_FA1E0035_DC873E81_C104458C_11A72809_869F8D0E_E5EA0AA5,
+    256'hA3D8A5F2_5EEAE72C_67A91C21_58837C64_F8A07048_1B086CD9_B851D602_4C764017,
+    256'h88A62180_D0631F79_E3751972_1E1171F1_4321675C_49A23305_C64A0264_685B4008,
+    256'h841BAAF1_036619AA_617C5ADA_B6F8D575_6BA11CDF_A3D604D1_B43D151A_99ED8786,
+    256'h93B50B9E_CDB1DDD0_A7A57309_B6904B4B_2DC90D9D_FC281C00_8C00015E_AA94F4B5,
+    256'hC5810605_E2FE30EC_083AAD32_C4D6B6B8_8DAF8896_19606EBC_1E3B026F_2B999C99,
+    256'h5A92EA09_8BE39B31_FBC783A5_BDD1C3CC_4562D517_8E932969_C40D69B0_4814A641,
+    256'h0968381B_28914C43_0E37D949_A383849D_F97180F2_6C5320A5_D7D2D973_1615211E,
+    256'h9E89F10E_D2861AAB_70A84509_50285039_C26BD300_ACCB6ABD_0F6202E8_F947AD5F,
+    256'hDBC6E89C_4BB0D62C_1AD24A81_942AA1D2_3E44A52A_91D40B88_E5396AC1_90D3F6C6,
+    256'hB95C1C08_3DA7BEE5_5A32922C_0FC9CD01_57711818_589D894C_0D99188F_03EA7099,
+    256'h83B24CBC_A2C3963B_0607DF70_A6F7B91F_A62985BA_8A5880E6_B8D86BC1_796CC230,
+    256'h5CDE848E_B7907B01_566B1890_1BC033F5_6D42144B_F4EA6E2F_F67D38C2_5D704021
   };
 
   // Compile-time random data for PRNG buffer default seed
   parameter kmac_pkg::buffer_lfsr_seed_t RndCnstKmacBufferLfsrSeed = {
-    32'h0B67838A,
-    256'hDFB99A5E_CA671672_CF19BCA6_ADC1EBFA_B611F19E_7262E0A4_91970E51_B28E7026,
-    256'hD0E5DCE9_E265A416_A812231C_FA76E3D9_82F8FDCE_C9AE1AF0_B8CD9E17_606EC981,
-    256'h060E9479_5A1D5730_89578C10_4A36A647_E90FFAFF_9760F5E8_38BD8E24_13AB956B
+    32'hF397C4E4,
+    256'hC7E22B75_81848A90_A1254B22_76BEC9FC_1A7A5722_A9AACA4D_B84A32E5_C6985A1A,
+    256'h6435118B_5F5F3FD3_B9313116_B67192D8_56DD742D_40E072E4_17AD9A5F_261204CB,
+    256'hCC69A214_7819B290_A4BB0264_347C0F91_B0CEC93C_0129D85B_95801DBE_03F17E69
   };
 
   // Compile-time random permutation for LFSR Message output
   parameter kmac_pkg::msg_perm_t RndCnstKmacMsgPerm = {
-    128'h728AD408_62DDE228_12C09C8C_7804D81F,
-    256'h1F50917B_EAD2E6AD_EE3F2722_5D4DB215_91CDF0CE_1763D9EB_E2B75790_66FE96C4
+    128'h2F5B4A48_F6DF216C_41BC7851_02C34CD1,
+    256'h369D40EC_AAF15FFA_C3EA140E_5918CE71_2BA46E05_DB9EEE8A_067D7178_E6782277
   };
 
   ////////////////////////////////////////////
-  // keymgr
+  // keymgr_dpe
   ////////////////////////////////////////////
   // Compile-time random bits for initial LFSR seed
-  parameter keymgr_pkg::lfsr_seed_t RndCnstKeymgrLfsrSeed = {
-    64'h32FCC4D3_092BD638
+  parameter keymgr_pkg::lfsr_seed_t RndCnstKeymgrDpeLfsrSeed = {
+    64'hE90FFAFF_9760F5E8
   };
 
   // Compile-time random permutation for LFSR output
-  parameter keymgr_pkg::lfsr_perm_t RndCnstKeymgrLfsrPerm = {
-    128'h89362C32_395757BB_BDB4747E_E20E7C0D,
-    256'hF76BC699_F759091A_348CAA08_0CD26D90_5C87F166_27038AD4_610BEB4B_DE528D8F
+  parameter keymgr_pkg::lfsr_perm_t RndCnstKeymgrDpeLfsrPerm = {
+    128'hC578A452_0E78E93F_0032C2DE_1EB61023,
+    256'h5BA8F5D9_C219CD12_F8DCE159_1B5F0FF1_703D9CB6_295066DE_96FB6A5A_84263BCE
   };
 
   // Compile-time random permutation for entropy used in share overriding
-  parameter keymgr_pkg::rand_perm_t RndCnstKeymgrRandPerm = {
-    160'hA9333D85_87160C94_5D4D7497_CD7A2505_3F6EBC70
+  parameter keymgr_pkg::rand_perm_t RndCnstKeymgrDpeRandPerm = {
+    160'hECEB102F_686A5838_49D915DF_EA58E50F_F8436958
   };
 
   // Compile-time random bits for revision seed
-  parameter keymgr_pkg::seed_t RndCnstKeymgrRevisionSeed = {
-    256'h504AA7AC_1C67F59C_BA5482C1_E35E6E33_35C20CC7_78FC3099_17B9C870_ABE0895D
-  };
-
-  // Compile-time random bits for creator identity seed
-  parameter keymgr_pkg::seed_t RndCnstKeymgrCreatorIdentitySeed = {
-    256'h76F862EF_81F419E3_C6CDC866_2C71EAC1_41666E44_3C6492D9_BCF7A824_20750E5D
-  };
-
-  // Compile-time random bits for owner intermediate identity seed
-  parameter keymgr_pkg::seed_t RndCnstKeymgrOwnerIntIdentitySeed = {
-    256'hFC5E3ED4_F2907532_E179EBEC_7ED7D3A5_EF4982F7_3ED91C4B_1CD0C85E_C5E548B4
-  };
-
-  // Compile-time random bits for owner identity seed
-  parameter keymgr_pkg::seed_t RndCnstKeymgrOwnerIdentitySeed = {
-    256'h0184A69E_B1E54396_460E36C5_5C459EFE_9E43836F_E878E464_337EBCAE_3238DCDF
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeRevisionSeed = {
+    256'h6C4A2901_0A99EAED_073BCBD6_E3EAFA23_F48EEE34_D31387B4_5B91CE49_E4E6B587
   };
 
   // Compile-time random bits for software generation seed
-  parameter keymgr_pkg::seed_t RndCnstKeymgrSoftOutputSeed = {
-    256'h7DE88B56_B405E02B_BFD73849_C511F7F0_B79F91DC_D1D589B4_CAC4372C_385F89D9
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeSoftOutputSeed = {
+    256'h941D1EEC_356888AE_5343DD78_4CBA5BEB_BE2A6EAD_062D9516_FDD8B110_861A797C
   };
 
   // Compile-time random bits for hardware generation seed
-  parameter keymgr_pkg::seed_t RndCnstKeymgrHardOutputSeed = {
-    256'h02019DAB_B6DD5702_2C77EDE8_609C409D_905B3C78_19B26A67_43288199_28C5D79B
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeHardOutputSeed = {
+    256'hB684A303_2DDAC2DA_88D91CB1_857DADCD_FC5C5F76_D4A8E259_D88DFE9B_670AA0DD
   };
 
   // Compile-time random bits for generation seed when aes destination selected
-  parameter keymgr_pkg::seed_t RndCnstKeymgrAesSeed = {
-    256'hF1DB63D1_1E1C31BB_C9A8C73F_C4CC3D14_CA6BC0B9_6812DE7C_775A54FF_19343CB3
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeAesSeed = {
+    256'h992BFE5D_2E12489D_22504AA7_AC1C67F5_9CBA5482_C1E35E6E_3335C20C_C778FC30
   };
 
   // Compile-time random bits for generation seed when kmac destination selected
-  parameter keymgr_pkg::seed_t RndCnstKeymgrKmacSeed = {
-    256'h2040B349_0768889D_27E0BA85_88D34C05_BCF127DA_E58B65D6_A2510880_99B37107
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeKmacSeed = {
+    256'h9917B9C8_70ABE089_5D76F862_EF81F419_E3C6CDC8_662C71EA_C141666E_443C6492
   };
 
   // Compile-time random bits for generation seed when acc destination selected
-  parameter keymgr_pkg::seed_t RndCnstKeymgrAccSeed = {
-    256'hB1CCCF1A_955F03DE_1A8447BF_83B69C50_E149CF51_784A9D7A_C691306E_5C56CE38
-  };
-
-  // Compile-time random bits for generation seed when no CDI is selected
-  parameter keymgr_pkg::seed_t RndCnstKeymgrCdi = {
-    256'hCD7D7E3B_1ABFB797_8189A21A_E856F1D9_08E3F70D_E343D222_6E9E8644_65A8EE55
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeAccSeed = {
+    256'hD9BCF7A8_2420750E_5DFC5E3E_D4F29075_32E179EB_EC7ED7D3_A5EF4982_F73ED91C
   };
 
   // Compile-time random bits for generation seed when no destination selected
-  parameter keymgr_pkg::seed_t RndCnstKeymgrNoneSeed = {
-    256'hEC0E6A29_6789DED5_C0AF59EE_62F1FD1B_BEBEAC22_05B1FA5E_94E72EB7_EB1A713A
+  parameter keymgr_pkg::seed_t RndCnstKeymgrDpeNoneSeed = {
+    256'h4B1CD0C8_5EC5E548_B40184A6_9EB1E543_96460E36_C55C459E_FE9E4383_6FE878E4
   };
 
   ////////////////////////////////////////////
@@ -524,14 +504,14 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random bits for csrng state group diversification value
   parameter csrng_pkg::cs_keymgr_div_t RndCnstCsrngCsKeymgrDivNonProduction = {
-    128'hD15D2565_D9AB4FBC_D2E17C40_6F48D140,
-    256'h1F8A6A52_286F6954_C27A9AEF_BE0BC9EE_440C514C_CACB0199_95F31FA9_58859293
+    128'h64337EBC_AE3238DC_DF7DE88B_56B405E0,
+    256'h2BBFD738_49C511F7_F0B79F91_DCD1D589_B4CAC437_2C385F89_D902019D_ABB6DD57
   };
 
   // Compile-time random bits for csrng state group diversification value
   parameter csrng_pkg::cs_keymgr_div_t RndCnstCsrngCsKeymgrDivProduction = {
-    128'hC5591AE6_04A92A30_3760EB8D_7785A7BB,
-    256'hDCE1D6A0_2B6F0F24_F5DB8EF0_2F9FB0A4_023D8F96_A41F062B_B66B2287_01E8317C
+    128'h022C77ED_E8609C40_9D905B3C_7819B26A,
+    256'h67432881_9928C5D7_9BF1DB63_D11E1C31_BBC9A8C7_3FC4CC3D_14CA6BC0_B96812DE
   };
 
   ////////////////////////////////////////////
@@ -539,23 +519,23 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Compile-time random reset value for SRAM scrambling key.
   parameter otp_ctrl_pkg::sram_key_t RndCnstSramCtrlMainSramKey = {
-    128'hD4BF08BD_6684A1D5_96CC57E1_37A0321F
+    128'h7C775A54_FF19343C_B32040B3_49076888
   };
 
   // Compile-time random reset value for SRAM scrambling nonce.
   parameter otp_ctrl_pkg::sram_nonce_t RndCnstSramCtrlMainSramNonce = {
-    128'hB803BFD2_DE7A90A1_357E743C_E460442C
+    128'h9D27E0BA_8588D34C_05BCF127_DAE58B65
   };
 
   // Compile-time random bits for initial LFSR seed
   parameter sram_ctrl_pkg::lfsr_seed_t RndCnstSramCtrlMainLfsrSeed = {
-    64'h10686E82_613DE080
+    64'hD6A25108_8099B371
   };
 
   // Compile-time random permutation for LFSR output
   parameter sram_ctrl_pkg::lfsr_perm_t RndCnstSramCtrlMainLfsrPerm = {
-    128'h77FE01B8_FF706A32_7247B85C_D92433C5,
-    256'h5B26967F_2F17E786_50AD03A5_911738CA_ADA24582_022E532F_52207FA6_2B347DDB
+    128'hA93A18C9_C1C968B0_8FE05A76_66634421,
+    256'hDFCAD71D_10AD6E83_8E27CE57_96CC93EC_2E7BC494_9ED82F46_1EF70179_46F73B01
   };
 
   ////////////////////////////////////////////
@@ -563,12 +543,12 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Fixed nonce used for address / data scrambling
   parameter bit [63:0] RndCnstRomCtrlScrNonce = {
-    64'h5F4EA1E4_63032A3A
+    64'hFD1BBEBE_AC2205B1
   };
 
   // Randomised constant used as a scrambling key for ROM data
   parameter bit [127:0] RndCnstRomCtrlScrKey = {
-    128'h8E24B454_7F8B0DB0_C77E9027_76B104C3
+    128'hFA5E94E7_2EB7EB1A_713AD15D_2565D9AB
   };
 
   ////////////////////////////////////////////
@@ -576,22 +556,22 @@ package top_egret_rnd_cnst_pkg;
   ////////////////////////////////////////////
   // Default seed of the PRNG used for random instructions.
   parameter ibex_pkg::lfsr_seed_t RndCnstRvCoreIbexLfsrSeed = {
-    32'hA9DA0203
+    32'h4FBCD2E1
   };
 
   // Permutation applied to the LFSR of the PRNG used for random instructions.
   parameter ibex_pkg::lfsr_perm_t RndCnstRvCoreIbexLfsrPerm = {
-    160'hFC2DBE9A_F10A1E24_E3CA634B_99C86BAB_8FCD5080
+    160'hCF3663C8_4B862750_11CC0FED_4B955D88_FDA4B50F
   };
 
   // Default icache scrambling key
   parameter logic [ibex_pkg::SCRAMBLE_KEY_W-1:0] RndCnstRvCoreIbexIbexKeyDefault = {
-    128'h91C2BD31_6277126E_A6934D37_49740A7C
+    128'hE604A92A_303760EB_8D7785A7_BBDCE1D6
   };
 
   // Default icache scrambling nonce
   parameter logic [ibex_pkg::SCRAMBLE_NONCE_W-1:0] RndCnstRvCoreIbexIbexNonceDefault = {
-    64'hE7C92A49_F71747D5
+    64'hA02B6F0F_24F5DB8E
   };
 
 endpackage : top_egret_rnd_cnst_pkg
