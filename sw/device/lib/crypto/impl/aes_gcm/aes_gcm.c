@@ -505,7 +505,7 @@ static status_t aes_gcm_final(aes_gcm_context_t *ctx, size_t tag_len,
         (unsigned char *)ctx->partial_aes_block.data;
     memset(partial_aes_block_bytes + partial_aes_block_len, 0,
            kAesBlockNumBytes - partial_aes_block_len);
-    aes_block_t block_out;
+    aes_block_t block_out __attribute__((cleanup(aes_block_shred)));
     HARDENED_TRY(gctr_process_block(ctx->key, &ctx->gctr_iv,
                                     &ctx->partial_aes_block, &block_out));
     memcpy(output, block_out.data, partial_aes_block_len);

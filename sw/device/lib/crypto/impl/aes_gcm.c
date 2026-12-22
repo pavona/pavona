@@ -160,6 +160,9 @@ static status_t gcm_remask_key(aes_gcm_context_t *internal_ctx) {
                  internal_ctx->key.key_len);
     hardened_xor((uint32_t *)internal_ctx->key.key_shares[1], mask,
                  internal_ctx->key.key_len);
+
+    // Shred the mask.
+    hardened_memshred(mask, ARRAYSIZE(mask));
   } else {
     HARDENED_CHECK_EQ(internal_ctx->key.sideload, kHardenedBoolTrue);
   }
