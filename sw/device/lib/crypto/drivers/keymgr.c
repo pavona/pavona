@@ -282,6 +282,13 @@ static status_t keymgr_sideload_clear(uint32_t slot) {
       bitfield_field32_write(0, KEYMGR_SIDELOAD_CLEAR_VAL_FIELD,
                              KEYMGR_SIDELOAD_CLEAR_VAL_VALUE_NONE));
 
+  // Read back the value (FI hardening measure).
+  sideload_clear =
+      abs_mmio_read32(keymgr_base() + KEYMGR_SIDELOAD_CLEAR_REG_OFFSET);
+  HARDENED_CHECK_EQ(
+      bitfield_field32_read(sideload_clear, KEYMGR_SIDELOAD_CLEAR_VAL_FIELD),
+      KEYMGR_SIDELOAD_CLEAR_VAL_VALUE_NONE);
+
   // Check the entropy complex after the clear, so a failed check does not
   // skip the clear.
   return entropy_complex_check();
