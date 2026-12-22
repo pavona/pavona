@@ -268,8 +268,7 @@ status_t keymgr_generate_key_acc(keymgr_diversification_t diversification,
  */
 OT_WARN_UNUSED_RESULT
 static status_t keymgr_sideload_clear(uint32_t slot) {
-  // Ensure that the entropy complex has been initialized and keymgr is idle.
-  HARDENED_TRY(entropy_complex_check());
+  // Ensure that keymgr is idle.
   HARDENED_TRY(keymgr_is_idle());
 
   // Set SIDELOAD_CLEAR to begin continuously clearing the requested slot.
@@ -293,7 +292,9 @@ static status_t keymgr_sideload_clear(uint32_t slot) {
       bitfield_field32_write(0, KEYMGR_SIDELOAD_CLEAR_VAL_FIELD,
                              KEYMGR_SIDELOAD_CLEAR_VAL_VALUE_NONE));
 
-  return OTCRYPTO_OK;
+  // Check the entropy complex after the clear, so a failed check does not
+  // skip the clear.
+  return entropy_complex_check();
 }
 
 status_t keymgr_sideload_clear_aes(void) {
