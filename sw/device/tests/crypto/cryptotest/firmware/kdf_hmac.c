@@ -4,6 +4,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/kdf_hmac.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -18,12 +19,13 @@
 
 // Random value for masking, as large as the longest test key. This value
 // should not affect the result.
-static const uint32_t
-    kTestMask[KDF_HMAC_CMD_MAX_KEY_IN_BYTES / sizeof(uint32_t)] = {
-        0xB12EC1F4, 0xD91E9F4F, 0xCB409606, 0x6683F506, 0xE9EDBC57, 0x6E911483,
-        0x5233C8AE, 0xCC66E3DB, 0xCC575FE2, 0xEC7E7E41, 0x25A10E20, 0x195A4BDA,
-        0xEC535559, 0x4955B425, 0x898DF193, 0xB126D516,
+static const uint32_t kTestMask[] = {
+    0xB12EC1F4, 0xD91E9F4F, 0xCB409606, 0x6683F506, 0xE9EDBC57, 0x6E911483,
+    0x5233C8AE, 0xCC66E3DB, 0xCC575FE2, 0xEC7E7E41, 0x25A10E20, 0x195A4BDA,
+    0xEC535559, 0x4955B425, 0x898DF193, 0xB126D516,
 };
+static_assert(sizeof(kTestMask) >= KDF_HMAC_CMD_MAX_KEY_IN_BYTES,
+              "The mask must cover the longest test key");
 
 status_t handle_kdf_hmac(ujson_t *uj, kdf_hmac_test_scratch_t *s) {
   // Declare test arguments
@@ -121,7 +123,8 @@ status_t handle_kdf_hmac(ujson_t *uj, kdf_hmac_test_scratch_t *s) {
   uint32_t *key_out_share0;
   uint32_t *key_out_share1;
   TRY(keyblob_to_shares(&key_out, &key_out_share0, &key_out_share1));
-  uint32_t key_out_buf[KDF_HMAC_CMD_MAX_KEY_OUT_BYTES / sizeof(uint32_t)];
+  uint32_t key_out_buf[OT_CEIL_DIV(KDF_HMAC_CMD_MAX_KEY_OUT_BYTES,
+                                   sizeof(uint32_t))];
   for (size_t i = 0; i < key_out_words; i++) {
     key_out_buf[i] = key_out_share0[i] ^ key_out_share1[i];
   }

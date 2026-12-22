@@ -4,6 +4,7 @@
 
 #include "ed25519.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
@@ -64,7 +65,8 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
 
   // Set up the signature.
   size_t sig_words = uj_signature.signature_len / sizeof(uint32_t);
-  uint32_t sig_data[ED25519_CMD_MAX_SIGNATURE_BYTES / sizeof(uint32_t)];
+  uint32_t
+      sig_data[OT_CEIL_DIV(ED25519_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   memset(sig_data, 0, sizeof(sig_data));
   memcpy(sig_data, uj_signature.signature, uj_signature.signature_len);
   otcrypto_const_word32_buf_t signature = {
@@ -121,7 +123,8 @@ static status_t handle_ed25519_siggen(ujson_t *uj) {
   }
 
   // Set up the private key.
-  uint32_t sk_data[kEd25519PrivateKeyBytes / sizeof(uint32_t)];
+  uint32_t
+      sk_data[OT_CEIL_DIV(ED25519_CMD_MAX_PRIVATE_KEY_BYTES, sizeof(uint32_t))];
   memset(sk_data, 0, sizeof(sk_data));
   memcpy(sk_data, uj_data.sk, uj_data.sk_len);
   otcrypto_blinded_key_t private_key = {

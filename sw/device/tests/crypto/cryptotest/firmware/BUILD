@@ -49,6 +49,7 @@ cc_library(
     srcs = ["aes_gcm.c"],
     hdrs = ["aes_gcm.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:aes_gcm",
@@ -151,6 +152,7 @@ cc_library(
     srcs = ["hkdf.c"],
     hdrs = ["hkdf.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -171,6 +173,7 @@ cc_library(
     srcs = ["hmac.c"],
     hdrs = ["hmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:hmac",
@@ -232,6 +235,7 @@ cc_library(
     srcs = ["kdf_hmac.c"],
     hdrs = ["kdf_hmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -253,6 +257,7 @@ cc_library(
     srcs = ["kdf_kmac.c"],
     hdrs = ["kdf_kmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -373,6 +378,7 @@ cc_library(
     srcs = ["ed25519.c"],
     hdrs = ["ed25519.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:ed25519",

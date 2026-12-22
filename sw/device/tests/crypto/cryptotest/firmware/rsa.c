@@ -244,7 +244,8 @@ static status_t handle_rsa_sign(ujson_t *uj,
   otcrypto_hash_digest_t message_digest = {.data = digest_buf};
   TRY(hash_message(uj_hash_alg, &uj_message, &message_digest));
 
-  uint32_t signature_buf[RSA_CMD_MAX_SIGNATURE_BYTES / sizeof(uint32_t)];
+  uint32_t
+      signature_buf[OT_CEIL_DIV(RSA_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   otcrypto_word32_buf_t signature = {
       .data = signature_buf,
       .len = signature_len,
@@ -421,8 +422,8 @@ status_t handle_rsa_oaep_encrypt(ujson_t *uj, bool random_message) {
                 uj_message_length.expected_len);
       return INVALID_ARGUMENT();
     }
-    uint32_t random_buf[(RSA_CMD_MAX_RAW_MESSAGE_BYTES + sizeof(uint32_t) - 1) /
-                        sizeof(uint32_t)];
+    uint32_t random_buf[OT_CEIL_DIV(RSA_CMD_MAX_RAW_MESSAGE_BYTES,
+                                    sizeof(uint32_t))];
     TRY(entropy_complex_check());
     TRY(entropy_csrng_instantiate(
         /*disable_trng_input=*/kHardenedBoolFalse, &kEntropyEmptySeed));

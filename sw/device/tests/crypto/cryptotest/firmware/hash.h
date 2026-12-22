@@ -5,6 +5,7 @@
 #ifndef OPENTITAN_SW_DEVICE_TESTS_CRYPTO_CRYPTOTEST_FIRMWARE_HASH_H_
 #define OPENTITAN_SW_DEVICE_TESTS_CRYPTO_CRYPTOTEST_FIRMWARE_HASH_H_
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/ujson/ujson.h"
 #include "sw/device/tests/crypto/cryptotest/json/hash_commands.h"
@@ -14,7 +15,7 @@ typedef struct hash_test_scratch {
   cryptotest_hash_message_t message;
   // The digest of a single hash, or the message of a Monte Carlo test.
   union {
-    uint32_t digest[HASH_CMD_MAX_DIGEST_BYTES / sizeof(uint32_t)];
+    uint32_t digest[OT_CEIL_DIV(HASH_CMD_MAX_DIGEST_BYTES, sizeof(uint32_t))];
     uint8_t mct_message[HASH_CMD_MAX_DIGEST_BYTES];
   } work;
   cryptotest_hash_output_t output;

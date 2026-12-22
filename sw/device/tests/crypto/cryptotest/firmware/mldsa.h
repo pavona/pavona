@@ -11,18 +11,11 @@
 #include "sw/device/lib/ujson/ujson.h"
 #include "sw/device/tests/crypto/cryptotest/json/mldsa_commands.h"
 
-// Maximum secret key size in uint32_t words (blinded = 2 shares).
-// Oversized vs. kOtcryptoMldsa87SecretKeyBytes to accommodate
-// invalid-length test vectors.
-#define MLDSA_MAX_SK_BLOB_WORDS \
-  (((MLDSA_CMD_MAX_SK_BYTES + sizeof(uint32_t) - 1) / sizeof(uint32_t)) * 2)
-
 // Scratch memory for ML-DSA tests.
 typedef struct mldsa_test_scratch {
-  uint32_t sk[MLDSA_MAX_SK_BLOB_WORDS];
+  uint32_t sk[2 * OT_CEIL_DIV(MLDSA_CMD_MAX_SK_BYTES, sizeof(uint32_t))];
   uint32_t pk[OT_CEIL_DIV(MLDSA_CMD_MAX_PK_BYTES, sizeof(uint32_t))];
-  uint32_t
-      sig[(MLDSA_CMD_MAX_SIG_BYTES + sizeof(uint32_t) - 1) / sizeof(uint32_t)];
+  uint32_t sig[OT_CEIL_DIV(MLDSA_CMD_MAX_SIG_BYTES, sizeof(uint32_t))];
   union {
     cryptotest_mldsa_keygen_data_t keygen;
     cryptotest_mldsa_keygen_sign_data_t keygen_sign;
@@ -35,7 +28,8 @@ typedef struct mldsa_test_scratch {
     uint32_t keypair[kOtcryptoMldsa87WorkBufferKeypairWords];
     uint32_t sign[kOtcryptoMldsa87WorkBufferSignWords];
     uint32_t verify[kOtcryptoMldsa87WorkBufferVerifyWords];
-    uint32_t sk_scratch[MLDSA_MAX_SK_BLOB_WORDS];
+    uint32_t
+        sk_scratch[2 * OT_CEIL_DIV(MLDSA_CMD_MAX_SK_BYTES, sizeof(uint32_t))];
     cryptotest_mldsa_keygen_output_t keygen_out;
     cryptotest_mldsa_keygen_sign_output_t keygen_sign_out;
     cryptotest_mldsa_siggen_output_t siggen_out;
