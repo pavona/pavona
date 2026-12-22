@@ -30,6 +30,14 @@ class chip_sw_fault_base_vseq extends chip_sw_base_vseq;
 
     // This sequence will trigger a fatal sec_cm failure.
     super.body();
+
+    // The injected fault leaves fatal alerts asserted until reset, so skip the alert sweep that
+    // cip_base_vseq runs at the end of a sequence.
+    expect_fatal_alerts = 1'b1;
+
+    // Skip the re-initialization after the body task exits, which would reset the chip with
+    // accesses still in flight.
+    do_dut_init = 1'b0;
     set_fault_parameters();
     `uvm_info(`gfn, $sformatf(
               "Will inject fault for %s, expecting alert %0d", if_path, alert_id),
