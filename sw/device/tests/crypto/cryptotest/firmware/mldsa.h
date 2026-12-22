@@ -5,6 +5,7 @@
 #ifndef OPENTITAN_SW_DEVICE_TESTS_CRYPTO_CRYPTOTEST_FIRMWARE_MLDSA_H_
 #define OPENTITAN_SW_DEVICE_TESTS_CRYPTO_CRYPTOTEST_FIRMWARE_MLDSA_H_
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/include/mldsa.h"
 #include "sw/device/lib/ujson/ujson.h"
@@ -19,8 +20,7 @@
 // Scratch memory for ML-DSA tests.
 typedef struct mldsa_test_scratch {
   uint32_t sk[MLDSA_MAX_SK_BLOB_WORDS];
-  uint32_t pk[((kOtcryptoMldsa87PublicKeyBytes + sizeof(uint32_t) - 1) /
-               sizeof(uint32_t))];
+  uint32_t pk[OT_CEIL_DIV(MLDSA_CMD_MAX_PK_BYTES, sizeof(uint32_t))];
   uint32_t
       sig[(MLDSA_CMD_MAX_SIG_BYTES + sizeof(uint32_t) - 1) / sizeof(uint32_t)];
   union {

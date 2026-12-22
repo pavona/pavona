@@ -5,6 +5,7 @@
 #ifndef OPENTITAN_SW_DEVICE_TESTS_CRYPTO_CRYPTOTEST_FIRMWARE_MLKEM_H_
 #define OPENTITAN_SW_DEVICE_TESTS_CRYPTO_CRYPTOTEST_FIRMWARE_MLKEM_H_
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/include/mlkem.h"
 #include "sw/device/lib/ujson/ujson.h"
@@ -18,8 +19,7 @@
 
 // Scratch memory for ML-KEM tests.
 typedef struct mlkem_test_scratch {
-  uint32_t pk[((kOtcryptoMlkem1024PublicKeyBytes + sizeof(uint32_t) - 1) /
-               sizeof(uint32_t))];
+  uint32_t pk[OT_CEIL_DIV(MLKEM_CMD_MAX_EK_BYTES, sizeof(uint32_t))];
   uint32_t sk[MLKEM_MAX_SK_BLOB_WORDS];
   uint32_t ct[(kOtcryptoMlkem1024CiphertextBytes + 32) / sizeof(uint32_t)];
   // Crypto work area, dk import scratch, and response staging: the response

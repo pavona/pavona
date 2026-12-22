@@ -188,6 +188,7 @@ cc_library(
     srcs = ["rsa.c"],
     hdrs = ["rsa.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/drivers:entropy",
@@ -289,6 +290,7 @@ cc_library(
     srcs = ["mldsa.c"],
     hdrs = ["mldsa.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -310,6 +312,7 @@ cc_library(
     srcs = ["mldsa.c"],
     hdrs = ["mldsa.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -329,6 +332,7 @@ cc_library(
     hdrs = ["mlkem.h"],
     deps = [
         "//sw/device/lib/base:hardened_memory",
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -350,6 +354,7 @@ cc_library(
     srcs = ["mlkem.c"],
     hdrs = ["mlkem.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",

@@ -5,6 +5,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/rsa.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -331,8 +332,16 @@ static status_t handle_rsa_verify(ujson_t *uj,
   };
   public_key.checksum = integrity_unblinded_checksum(&public_key);
 
+  // Reject non-word-multiple signature lengths; word-multiple-but-wrong
+  // lengths are caught by the library's word-count check.
+  if (uj_signature.signature_len % sizeof(uint32_t) != 0) {
+    cryptotest_rsa_verify_output_t uj_output =
+        kCryptotestRsaVerifyOutputFailure;
+    RESP_OK(ujson_serialize_cryptotest_rsa_verify_output_t, uj, &uj_output);
+    return OK_STATUS(0);
+  }
   uint32_t
-      signature_buf[ceil_div(uj_signature.signature_len, sizeof(uint32_t))];
+      signature_buf[OT_CEIL_DIV(RSA_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   memcpy(signature_buf, uj_signature.signature, uj_signature.signature_len);
   otcrypto_const_word32_buf_t signature = {
       .data = signature_buf,
@@ -697,7 +706,16 @@ status_t handle_rsa_oaep_decrypt(ujson_t *uj) {
     return INTERNAL(status.value);
   }
 
-  uint32_t ciphertext_buf[RSA_CMD_MAX_CIPHERTEXT_BYTES / sizeof(uint32_t)];
+  // Reject non-word-multiple ciphertext lengths; word-multiple-but-wrong
+  // lengths are caught by the library's word-count check.
+  if (uj_ciphertext.ciphertext_len % sizeof(uint32_t) != 0) {
+    cryptotest_rsa_decrypt_output_t uj_output;
+    memset(&uj_output, 0, sizeof(uj_output));
+    RESP_OK(ujson_serialize_cryptotest_rsa_decrypt_output_t, uj, &uj_output);
+    return OK_STATUS(0);
+  }
+  uint32_t ciphertext_buf[OT_CEIL_DIV(RSA_CMD_MAX_CIPHERTEXT_BYTES,
+                                      sizeof(uint32_t))];
   memset(ciphertext_buf, 0, sizeof(ciphertext_buf));
   memcpy(ciphertext_buf, uj_ciphertext.ciphertext,
          uj_ciphertext.ciphertext_len);
