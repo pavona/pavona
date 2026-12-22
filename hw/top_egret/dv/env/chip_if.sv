@@ -1095,7 +1095,7 @@ interface chip_if;
       PeripheralI2c0:           path = {path, ".", `DV_STRINGIFY(`I2C_HIER(0))};
       PeripheralI2c1:           path = {path, ".", `DV_STRINGIFY(`I2C_HIER(1))};
       PeripheralI2c2:           path = {path, ".", `DV_STRINGIFY(`I2C_HIER(2))};
-      PeripheralKeymgr:         path = {path, ".", `DV_STRINGIFY(`KEYMGR_HIER)};
+      PeripheralKeymgrDpe:      path = {path, ".", `DV_STRINGIFY(`KEYMGR_DPE_HIER)};
       PeripheralKmac:           path = {path, ".", `DV_STRINGIFY(`KMAC_HIER)};
       PeripheralLcCtrl:         path = {path, ".", `DV_STRINGIFY(`LC_CTRL_HIER)};
       PeripheralAcc:           path = {path, ".", `DV_STRINGIFY(`ACC_HIER)};

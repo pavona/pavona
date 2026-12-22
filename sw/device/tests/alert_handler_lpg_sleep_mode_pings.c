@@ -20,9 +20,7 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/alert_handler_testutils.h"
 #include "sw/device/lib/testing/aon_timer_testutils.h"
-#if defined(OPENTITAN_IS_EGRET)
-#include "sw/device/lib/testing/keymgr_testutils.h"
-#endif
+#include "sw/device/lib/testing/keymgr_dpe_testutils.h"
 #include "sw/device/lib/testing/pwrmgr_testutils.h"
 #include "sw/device/lib/testing/rand_testutils.h"
 #include "sw/device/lib/testing/ret_sram_testutils.h"
@@ -543,8 +541,8 @@ bool test_main(void) {
     // Owner secrets to avoid getting the flash controller into a fatal error
     // state.
     if (kDeviceType == kDeviceFpgaCw310 || kDeviceType == kDeviceFpgaCw340) {
-      CHECK_STATUS_OK(keymgr_testutils_flash_init(&flash_ctrl, &kCreatorSecret,
-                                                  &kOwnerSecret));
+      CHECK_STATUS_OK(keymgr_dpe_testutils_flash_init(
+          &flash_ctrl, &kCreatorSecret, &kOwnerSecret));
       chip_sw_reset();
     }
 #endif
