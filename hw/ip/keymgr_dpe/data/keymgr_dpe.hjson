@@ -278,6 +278,11 @@ countermeasures: [
         Basic consistency checks (all 0's or all 1's) for otp diversification inputs
       '''
     }
+    { name: "INTERNAL.KEY.SW_NOACCESS",
+      desc: '''
+        Internal keys are not accessible by software.
+      '''
+    }
     { name: "HW.KEY.SW_NOACCESS",
       desc: '''
         Sideload keys are not directly accessible by software.
