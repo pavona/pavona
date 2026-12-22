@@ -33,6 +33,15 @@ OT_ASSERT_ENUM_VALUE(kAesCipherModeOfb, (uint32_t)kOtcryptoAesModeOfb);
 OT_ASSERT_ENUM_VALUE(kAesCipherModeCtr, (uint32_t)kOtcryptoAesModeCtr);
 
 /**
+ * Overwrite an AES block with random data; used as a cleanup guard.
+ *
+ * @param block AES block to shred.
+ */
+OT_USED static void aes_block_shred(aes_block_t *block) {
+  hardened_memshred(block->data, kAesBlockNumWords);
+}
+
+/**
  * Extract an AES key from the blinded key struct.
  *
  * Also performs integrity, mode, and null-pointer checks on the key. This
@@ -433,8 +442,8 @@ static otcrypto_status_t aes_impl(
   //
   // See the AES driver for details.
   const size_t block_offset = input_nblocks >= 3 ? 2 : 1;
-  aes_block_t block_in;
-  aes_block_t block_out;
+  aes_block_t block_in __attribute__((cleanup(aes_block_shred)));
+  aes_block_t block_out __attribute__((cleanup(aes_block_shred)));
   size_t i;
 
   // Provide the first `block_offset` number of input blocks and call the AES
