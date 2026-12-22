@@ -12,18 +12,11 @@
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/crypto/drivers/entropy.h"
 #include "sw/device/lib/crypto/impl/status.h"
-#include "sw/device/lib/runtime/hart.h"
 
 #include "hw/top/keymgr_dpe_regs.h"
 
 // Module ID for status codes.
 #define MODULE_ID MAKE_MODULE_ID('d', 'k', 'd')
-
-enum {
-  // Microseconds to leave the sideload-clear bit set. This value is probably
-  // overkill, since theoretically one cycle is enough if entropy is available.
-  kSideloadClearWaitMicros = 100,
-};
 
 static const dt_keymgr_dpe_t kKeymgrDpeDt = kDtKeymgrDpe;
 
@@ -313,9 +306,6 @@ static status_t keymgr_dpe_sideload_clear(uint32_t dest) {
   HARDENED_CHECK_EQ(bitfield_field32_read(sideload_clear,
                                           KEYMGR_DPE_SIDELOAD_CLEAR_VAL_FIELD),
                     dest);
-
-  // Wait for a bit to ensure the slot has time to clear.
-  busy_spin_micros(kSideloadClearWaitMicros);
 
   // Stop continuous clearing.
   abs_mmio_write32(
