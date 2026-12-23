@@ -121,7 +121,7 @@ static void init_peripherals(void) {
   CHECK_DIF_OK(dif_rv_core_ibex_init_from_dt(kDtRvCoreIbex, &rv_core_ibex));
 }
 
-dif_edn_auto_params_t kat_auto_params_build(bool alert_test) {
+static dif_edn_auto_params_t kat_auto_params_build(bool alert_test) {
   return (dif_edn_auto_params_t){
       .instantiate_cmd =
           {

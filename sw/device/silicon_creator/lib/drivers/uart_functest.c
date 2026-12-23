@@ -13,7 +13,7 @@
 
 OTTF_DEFINE_TEST_CONFIG(.console.test_may_clobber = true);
 
-rom_error_t uart_test(void) {
+static rom_error_t uart_test(void) {
   // Configure UART0 as stdout.
   uart_init(kUartNCOValue);
   base_set_stdout((buffer_sink_t){

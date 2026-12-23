@@ -230,7 +230,7 @@ void ottf_external_isr(uint32_t *exc_info) {
 
 OTTF_DEFINE_TEST_CONFIG();
 
-void configure_pinmux(void) {
+static void configure_pinmux(void) {
   for (size_t i = 0; i < kDifGpioNumPins; ++i) {
     // Assume that the pins in dt_gpio_pin_t are numbered 0, 1, and so on.
     dt_periph_io_t periph_io =

@@ -72,8 +72,8 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t devid,
  * Each gen32 can cover 16 PADs randomization. When each pad ret val draws
  * **3**, the code calls gen32_range to choose from 0 to 2.
  */
-void draw_pinmux_ret(uint32_t num_pins, uint8_t *arr, const dt_pad_t *optout,
-                     size_t num_optout) {
+static void draw_pinmux_ret(uint32_t num_pins, uint8_t *arr,
+                            const dt_pad_t *optout, size_t num_optout) {
   for (uint32_t i = 0; i < num_pins; i += 16) {
     uint32_t val = rand_testutils_gen32();
     uint32_t min_idx = (i + 16 < num_pins) ? i + 16 : num_pins;
@@ -100,7 +100,7 @@ void draw_pinmux_ret(uint32_t num_pins, uint8_t *arr, const dt_pad_t *optout,
  *
  *     "{DIO/MIO} [i]: {}"
  */
-void print_chosen_values(void) {
+static void print_chosen_values(void) {
   LOG_INFO("BEGIN Chosen Retention Types");
 
   for (dt_pad_t pad = 0; pad < kDtPadCount; ++pad) {
@@ -122,7 +122,7 @@ void print_chosen_values(void) {
  *
  * @param pinmux Pinmux handle.
  */
-void configure_pad_retention_types(dif_pinmux_t *pinmux) {
+static void configure_pad_retention_types(dif_pinmux_t *pinmux) {
   LOG_INFO("Configuring PADs retention types in PINMUX...");
 
   for (dt_pad_t pad = 0; pad < kDtPadCount; pad++) {
@@ -135,7 +135,8 @@ void configure_pad_retention_types(dif_pinmux_t *pinmux) {
   LOG_INFO("PADs retention modes are configured.");
 }
 
-bool lowpower_prep(dif_pwrmgr_t *pwrmgr, dif_pinmux_t *pinmux, bool deepsleep) {
+static bool lowpower_prep(dif_pwrmgr_t *pwrmgr, dif_pinmux_t *pinmux,
+                          bool deepsleep) {
   bool result = false;
   dif_pwrmgr_domain_config_t pwrmgr_domain_cfg = 0;
 

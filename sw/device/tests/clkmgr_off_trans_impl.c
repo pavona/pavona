@@ -124,7 +124,7 @@ static clock_error_info_t info[kTestTransCount];
 /**
  * Send CSR access to aes, expecting to timeout.
  */
-OT_NOINLINE void aes_csr_access(void) {
+static OT_NOINLINE void aes_csr_access(void) {
   bool status;
   CHECK_DIF_OK(dif_aes_get_status(&aes, kDifAesStatusIdle, &status));
 }

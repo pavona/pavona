@@ -195,7 +195,7 @@ static void test_event(uint32_t idx, dif_toggle_t fatal, bool set_event) {
   }
 }
 
-void init_units(void) {
+static void init_units(void) {
   CHECK_DIF_OK(dif_pwrmgr_init_from_dt(kPwrmgrDt, &pwrmgr));
   CHECK_DIF_OK(dif_rstmgr_init_from_dt(kRstmgrDt, &rstmgr));
   CHECK_DIF_OK(dif_entropy_src_init_from_dt(kEntropySrcDt, &entropy_src));
@@ -247,7 +247,7 @@ static void en_plic_irqs(dif_rv_plic_t *plic) {
   irq_external_ctrl(true);
 }
 
-void adc_setup(bool first_adc_setup) {
+static void adc_setup(bool first_adc_setup) {
   // Enable adc interrupts.
   CHECK_DIF_OK(dif_adc_ctrl_irq_set_enabled(
       &adc_ctrl, kDifAdcCtrlIrqMatchPending, kDifToggleEnabled));
@@ -300,7 +300,7 @@ void adc_setup(bool first_adc_setup) {
   }
 }
 
-void ast_enter_sleep_states_and_check_functionality(
+static void ast_enter_sleep_states_and_check_functionality(
     dif_pwrmgr_domain_config_t pwrmgr_config, uint32_t alert_idx) {
   bool deepsleep;
   uint32_t read_fifo_depth_val = 0;
@@ -421,7 +421,7 @@ void ast_enter_sleep_states_and_check_functionality(
 /**
  *  set edn auto mode
  */
-void set_edn_auto_mode(void) {
+static void set_edn_auto_mode(void) {
   const dif_csrng_t csrng = {
       .base_addr = mmio_region_from_addr(TOP_EGRET_CSRNG_BASE_ADDR)};
   const dif_edn_t edn0 = {.base_addr =

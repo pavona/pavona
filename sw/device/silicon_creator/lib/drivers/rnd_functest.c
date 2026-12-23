@@ -150,7 +150,7 @@ static void configure_health_checks_from_otp(void) {
 
 // Checks that the CRC value stored in OTP is consistent with what ROM is
 // expecting.
-rom_error_t test_otp_crc_check(void) {
+static rom_error_t test_otp_crc_check(void) {
   uint32_t ctx;
   crc32_init(&ctx);
   uint32_t otp_in_order_offsets[] = {
@@ -179,7 +179,7 @@ rom_error_t test_otp_crc_check(void) {
   return crc ^ got;
 }
 
-rom_error_t test_rnd_health_config_check(void) {
+static rom_error_t test_rnd_health_config_check(void) {
   // The default OTP image uses the default reset configuration. We test that
   // first here because the health tests configuration cannot be reset by
   // toggling the entropy_src enable field. The
@@ -215,7 +215,7 @@ rom_error_t test_rnd_health_config_check(void) {
   return kErrorOk;
 }
 
-rom_error_t test_rnd(void) {
+static rom_error_t test_rnd(void) {
   const size_t kTestNumIter = 5;
   uint32_t prev = rnd_uint32();
   uint32_t error_cnt = 0;

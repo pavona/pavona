@@ -67,7 +67,7 @@ static status_t peripheral_handles_init(void) {
 /**
  * Perform software reset.
  */
-void sw_reset(void) {
+static void sw_reset(void) {
   rstmgr_testutils_reason_clear();
   CHECK_DIF_OK(dif_rstmgr_software_device_reset(&rstmgr));
   wait_for_interrupt();

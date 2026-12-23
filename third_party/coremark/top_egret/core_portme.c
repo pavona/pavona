@@ -47,7 +47,7 @@ volatile ee_s32 seed5_volatile = 0;
    cpu clock cycles performance counter etc. Sample implementation for standard
    time.h and windows.h definitions included.
 */
-CORETIMETYPE
+static CORETIMETYPE
 barebones_clock()
 {
   ee_u32 result;

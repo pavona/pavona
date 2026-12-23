@@ -140,7 +140,7 @@ void ottf_external_isr(uint32_t *exc_info) {
   }
 }
 
-void check_addr(uint8_t addr, dif_i2c_id_t id0, dif_i2c_id_t id1) {
+static void check_addr(uint8_t addr, dif_i2c_id_t id0, dif_i2c_id_t id1) {
   CHECK(((addr & id0.mask) == id0.address) ||
         ((addr & id1.mask) == id1.address));
 }

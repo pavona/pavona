@@ -33,7 +33,7 @@ enum {
  * @param length The number of 32-bit words to check.
  * @return Whether the region has changed.
  */
-bool check_ram_region_unchanged(char *start, size_t length) {
+static bool check_ram_region_unchanged(char *start, size_t length) {
   uint32_t pattern32;
   memset(&pattern32, kPattern, sizeof(pattern32));
 
@@ -54,7 +54,7 @@ bool check_ram_region_unchanged(char *start, size_t length) {
  * Only the reserved sections of the silicon_owner and siilicon_creator
  * sections are checked as other entries may be updated during boot.
  */
-bool check_ram_unchanged(retention_sram_t *ret) {
+static bool check_ram_unchanged(retention_sram_t *ret) {
   LOG_INFO("Checking that retention SRAM values are unchanged");
   bool unchanged = true;
   const size_t creator_resv_size = sizeof(ret->creator.reserved);
@@ -71,7 +71,7 @@ bool check_ram_unchanged(retention_sram_t *ret) {
   return unchanged;
 }
 
-rom_error_t retention_ram_keep_test(void) {
+static rom_error_t retention_ram_keep_test(void) {
   // Variables of type `retention_sram_t` are static to reduce stack usage.
   retention_sram_t *ret = retention_sram_get();
   uint32_t reset_reasons = ret->creator.reset_reasons;

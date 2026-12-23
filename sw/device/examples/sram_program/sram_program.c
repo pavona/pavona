@@ -63,4 +63,4 @@ bool test_main(void) {
 // Reference functions that the debugger may wish to call. This prevents the
 // compiler from dropping them as unused functions and has the side benefit of
 // preventing their includes from appearing unused.
-void debugger_support_functions(void) { (void)icache_invalidate; }
+static void debugger_support_functions(void) { (void)icache_invalidate; }

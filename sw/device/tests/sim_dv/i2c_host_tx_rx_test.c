@@ -143,7 +143,7 @@ static void en_i2c_status_irqs(dif_i2c_t *i2c) {
 }
 
 // handle i2c index related configure
-void config_i2c_with_index(void) {
+static void config_i2c_with_index(void) {
   uint8_t i = 0;
   switch (kI2cIdx) {
     case 0:
@@ -244,7 +244,7 @@ void config_i2c_with_index(void) {
  *                  and start the read. False to use a STOP condition to end the
  *                  write transaction and start the read.
  */
-void issue_test_transactions(bool skip_stop) {
+static void issue_test_transactions(bool skip_stop) {
   // Randomize variables.
   uint8_t byte_count = (uint8_t)rand_testutils_gen32_range(30, 64);
   uint8_t device_addr = (uint8_t)rand_testutils_gen32_range(0, 16);

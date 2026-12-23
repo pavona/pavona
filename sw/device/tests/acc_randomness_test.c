@@ -106,7 +106,7 @@ static void acc_init_irq(void) {
   irq_external_ctrl(true);
 }
 
-status_t initialize_clkmgr(void) {
+static status_t initialize_clkmgr(void) {
   CHECK_DIF_OK(dif_clkmgr_init_from_dt(kDtClkmgrAon, &clkmgr));
 
   // Get initial hint and enable for ACC clock and check both are enabled.
@@ -118,7 +118,7 @@ status_t initialize_clkmgr(void) {
                                            kDifToggleEnabled);
 }
 
-status_t execute_test(void) {
+static status_t execute_test(void) {
   // Write the ACC clk hint to 0 within clkmgr to indicate ACC clk can be
   // gated and verify that the ACC clk hint status within clkmgr reads 0 (ACC
   // is idle).

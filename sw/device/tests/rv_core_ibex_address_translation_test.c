@@ -135,9 +135,9 @@ void ottf_exception_handler(uint32_t *exc_info) {
  * @param bus The bus to be used for mapping.
  * @param mapping A description of the mapping.
  */
-void map_to_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
-                 dif_rv_core_ibex_addr_translation_bus_t bus,
-                 dif_rv_core_ibex_addr_translation_mapping_t mapping) {
+static void map_to_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
+                        dif_rv_core_ibex_addr_translation_bus_t bus,
+                        dif_rv_core_ibex_addr_translation_mapping_t mapping) {
   CHECK_DIF_OK(dif_rv_core_ibex_configure_addr_translation(
       ibex_core, kSlots[slot], bus, mapping));
 }
@@ -149,8 +149,8 @@ void map_to_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
  * @param slot The slot index to be used enabled.
  * @param bus The bus to be enabled.
  */
-void enable_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
-                 dif_rv_core_ibex_addr_translation_bus_t bus) {
+static void enable_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
+                        dif_rv_core_ibex_addr_translation_bus_t bus) {
   CHECK_DIF_OK(
       dif_rv_core_ibex_enable_addr_translation(ibex_core, kSlots[slot], bus));
 }
@@ -162,13 +162,13 @@ void enable_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
  * @param slot The slot index to be used enabled.
  * @param bus The bus to be enabled.
  */
-void disable_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
-                  dif_rv_core_ibex_addr_translation_bus_t bus) {
+static void disable_slot(dif_rv_core_ibex_t *ibex_core, size_t slot,
+                         dif_rv_core_ibex_addr_translation_bus_t bus) {
   CHECK_DIF_OK(
       dif_rv_core_ibex_disable_addr_translation(ibex_core, kSlots[slot], bus));
 }
 
-void check_ibus_map(dif_rv_core_ibex_t *ibex_core) {
+static void check_ibus_map(dif_rv_core_ibex_t *ibex_core) {
   // Check the functions are expected before doing the mapping test.
   char test_str[] = TEST_STR;
   make_lower_case(test_str);
@@ -235,7 +235,7 @@ void check_ibus_map(dif_rv_core_ibex_t *ibex_core) {
   CHECK(illegal_instr_fault);
 }
 
-void check_dbus_map(dif_rv_core_ibex_t *ibex_core) {
+static void check_dbus_map(dif_rv_core_ibex_t *ibex_core) {
   CHECK_ARRAYS_NE((uint8_t *)make_lower_case, (uint8_t *)get_name,
                   kRemapAlignment,
                   "make_lower_case and get_name are the same!");

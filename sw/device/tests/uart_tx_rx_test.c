@@ -465,7 +465,7 @@ static void execute_test(const dif_uart_t *uart) {
   }
 }
 
-void config_external_clock(const dif_clkmgr_t *clkmgr) {
+static void config_external_clock(const dif_clkmgr_t *clkmgr) {
   dif_lc_ctrl_t lc;
   CHECK_DIF_OK(dif_lc_ctrl_init_from_dt(kDtLcCtrl, &lc));
 

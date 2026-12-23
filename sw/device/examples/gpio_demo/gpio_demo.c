@@ -36,7 +36,7 @@ static dif_pinmux_index_t switches[] = {
     kTopEgretPinmuxInselIor5,
 };
 
-void configure_pinmux(void) {
+static void configure_pinmux(void) {
   pinmux_testutils_init(&pinmux);
   // Hook up some LEDs.
   for (size_t i = 0; i < ARRAYSIZE(leds); ++i) {

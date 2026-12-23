@@ -108,7 +108,7 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t devid,
 // test these 2 cases:
 // normal sleep, no scrambling -> data preserved
 // normal sleep, with scrambling -> data preserved
-void test_ret_sram_in_normal_sleep(void) {
+static void test_ret_sram_in_normal_sleep(void) {
   // Write data to retention SRAM and readback (to test basic functionality.)
   retention_sram_check((check_config_t){.do_write = true, .is_equal = true});
 
@@ -136,7 +136,7 @@ void test_ret_sram_in_normal_sleep(void) {
 // test these 2 cases:
 // deep sleep, no scrambling -> data preserved
 // deep sleep, with scrambling -> data preserved
-void enter_deep_sleep(void) {
+static void enter_deep_sleep(void) {
   // Prepare rstmgr for a reset.
   CHECK_STATUS_OK(rstmgr_testutils_pre_reset(&rstmgr));
   // set up wakeup timer
@@ -151,7 +151,7 @@ void enter_deep_sleep(void) {
   CHECK(false, "Should have a reset to CPU before this line");
 }
 
-void set_up_reset_request(void) {
+static void set_up_reset_request(void) {
   // Prepare rstmgr for a reset.
   CHECK_STATUS_OK(rstmgr_testutils_pre_reset(&rstmgr));
   dif_pwrmgr_request_sources_t reset_sources;

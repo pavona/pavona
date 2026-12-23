@@ -13,18 +13,18 @@
  * code for C++. */
 
 #define MODULE_ID MAKE_MODULE_ID('g', 'o', 'd')
-status_t sudo_god(void) { return PERMISSION_DENIED(); }
+static status_t sudo_god(void) { return PERMISSION_DENIED(); }
 #undef MODULE_ID
 
 #define MODULE_ID MAKE_MODULE_ID('p', 's', 'y')
-status_t think_deeply(void) {
+static status_t think_deeply(void) {
   TRY(sudo_god());
   return OK_STATUS();
 }
 #undef MODULE_ID
 
 #define MODULE_ID MAKE_MODULE_ID('t', 'h', 'k')
-status_t think(void) {
+static status_t think(void) {
   if (!status_ok(think_deeply()))
     return ABORTED();
   return OK_STATUS();

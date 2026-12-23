@@ -63,7 +63,7 @@ static const uint32_t kSeedValues[3][kAttestationSeedWords] = {
      0xe8e9eaeb, 0xecedeeef, 0xf0b1b2b3, 0xf4f5f6f7},
 };
 
-rom_error_t sigverify_test(void) {
+static rom_error_t sigverify_test(void) {
   // Hash the test message.
   hmac_digest_t digest;
   hmac_sha256(kTestMessage, kTestMessageLen, &digest);
@@ -77,7 +77,7 @@ rom_error_t sigverify_test(void) {
   return kErrorOk;
 }
 
-rom_error_t attestation_keygen_test(void) {
+static rom_error_t attestation_keygen_test(void) {
   // Check that key generations with different seeds result in different keys.
   ecdsa_p256_public_key_t pk_uds;
   RETURN_IF_ERROR(acc_boot_attestation_keygen(kFlashInfoFieldUdsKeySeedIdx,
@@ -127,7 +127,7 @@ rom_error_t attestation_keygen_test(void) {
   return kErrorOk;
 }
 
-rom_error_t attestation_advance_and_endorse_test(void) {
+static rom_error_t attestation_advance_and_endorse_test(void) {
   // Generate and save the a keypair.
   ecdsa_p256_public_key_t pk;
   RETURN_IF_ERROR(acc_boot_attestation_keygen(kFlashInfoFieldUdsKeySeedIdx,
@@ -183,7 +183,7 @@ rom_error_t attestation_advance_and_endorse_test(void) {
 }
 
 // N.B. This test will lock ACC, so it needs to be the last test that runs.
-rom_error_t attestation_save_clear_key_test(void) {
+static rom_error_t attestation_save_clear_key_test(void) {
   // Save and then clear a private key.
   RETURN_IF_ERROR(acc_boot_attestation_key_save(kFlashInfoFieldUdsKeySeedIdx,
                                                 kScKeymgrKeyTypeAttestation,

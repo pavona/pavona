@@ -72,7 +72,7 @@ static const dif_pinmux_index_t kInputPadsReal[] = {
     kTopEgretPinmuxInselIor6,  kTopEgretPinmuxInselIor7,
 };
 
-void test_phase_sync(void) {
+static void test_phase_sync(void) {
   test_status_set(kTestStatusInTest);
   test_status_set(kTestStatusInWfi);
 }
@@ -81,7 +81,7 @@ void test_phase_sync(void) {
  * Configure for input change detection, sync with DV side, wait for input
  * change interrupt, check the interrupt cause and clear it.
  */
-void sysrst_ctrl_input_change_detect(
+static void sysrst_ctrl_input_change_detect(
     dif_sysrst_ctrl_key_intr_src_t expected_key_intr_src) {
   const uint32_t kCurrentTestPhaseTimeoutUsec =
       kDeviceType == kDeviceSimDV ? kCurrentTestPhaseTimeoutUsecDV
@@ -144,8 +144,8 @@ void sysrst_ctrl_input_change_detect(
  * Configure for key combo change detection, sync with DV side, wait for input
  * change interrupt, check the interrupt cause and clear it.
  */
-void sysrst_ctrl_key_combo_detect(dif_sysrst_ctrl_key_combo_t key_combo,
-                                  uint32_t combo_keys) {
+static void sysrst_ctrl_key_combo_detect(dif_sysrst_ctrl_key_combo_t key_combo,
+                                         uint32_t combo_keys) {
   const uint32_t kCurrentTestPhaseTimeoutUsec =
       kDeviceType == kDeviceSimDV ? kCurrentTestPhaseTimeoutUsecDV
                                   : kCurrentTestPhaseTimeoutUsecReal;

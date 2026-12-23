@@ -21,7 +21,7 @@ enum {
   kPattern = 0xab,
 };
 
-rom_error_t retention_ram_init_test(void) {
+static rom_error_t retention_ram_init_test(void) {
   uint64_t pattern64;
   memset(&pattern64, kPattern, sizeof(pattern64));
 

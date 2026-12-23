@@ -59,7 +59,8 @@ static status_t read_output(dif_aes_t *aes, dif_aes_data_t *data) {
   return OK_STATUS();
 }
 
-status_t execute_test(bool save_and_restore_aad, bool save_and_restore_ptx) {
+static status_t execute_test(bool save_and_restore_aad,
+                             bool save_and_restore_ptx) {
   // Initialise AES.
   dif_aes_t aes;
   dif_aes_data_t saved_gcm_state;

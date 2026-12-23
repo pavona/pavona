@@ -33,7 +33,7 @@ static size_t ottf_console_null_sink(void *io, const char *buf, size_t len) {
   return len;
 }
 
-void ottf_console_configure_null(ottf_console_t *console) {
+static void ottf_console_configure_null(ottf_console_t *console) {
   console->getc = ottf_console_null_getc;
   console->sink = ottf_console_null_sink;
 }
@@ -116,7 +116,7 @@ void ottf_console_set_buffering(ottf_console_t *console, bool enabled,
   console->buf_end = 0;
 }
 
-status_t ottf_console_flush(ottf_console_t *console) {
+static status_t ottf_console_flush(ottf_console_t *console) {
   if (console->buffered && console->buf_end > 0) {
     size_t written_len = console->sink(console, console->buf, console->buf_end);
     size_t lost = console->buf_end - written_len;

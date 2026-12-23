@@ -194,12 +194,12 @@ static rom_error_t check_boot_data(const boot_data_t *boot_data,
   return kErrorOk;
 }
 
-rom_error_t check_test_data_test(void) {
+static rom_error_t check_test_data_test(void) {
   RETURN_IF_ERROR(check_boot_data(&kTestBootData, kTestBootData.counter));
   return kErrorOk;
 }
 
-rom_error_t read_empty_default_in_non_prod(void) {
+static rom_error_t read_empty_default_in_non_prod(void) {
   erase_boot_data_pages();
 
   boot_data_t boot_data;
@@ -208,7 +208,7 @@ rom_error_t read_empty_default_in_non_prod(void) {
   return kErrorOk;
 }
 
-rom_error_t read_empty_default_in_prod(void) {
+static rom_error_t read_empty_default_in_prod(void) {
   erase_boot_data_pages();
 
   rom_error_t exp_error = kErrorBootDataNotFound;
@@ -225,7 +225,7 @@ rom_error_t read_empty_default_in_prod(void) {
   return kErrorUnknown;
 }
 
-rom_error_t read_single_page_0_test(void) {
+static rom_error_t read_single_page_0_test(void) {
   erase_boot_data_pages();
   write_boot_data(kPages[0], 0, &kTestBootData);
 
@@ -235,7 +235,7 @@ rom_error_t read_single_page_0_test(void) {
   return kErrorOk;
 }
 
-rom_error_t read_single_page_1_test(void) {
+static rom_error_t read_single_page_1_test(void) {
   erase_boot_data_pages();
   write_boot_data(kPages[1], 0, &kTestBootData);
 
@@ -253,7 +253,7 @@ rom_error_t read_single_page_1_test(void) {
   return kErrorOk;
 }
 
-rom_error_t read_full_page_0_test(void) {
+static rom_error_t read_full_page_0_test(void) {
   erase_boot_data_pages();
   fill_with_invalidated_boot_data(kPages[0], kBootDataEntriesPerPage - 1,
                                   &kTestBootData);
@@ -267,7 +267,7 @@ rom_error_t read_full_page_0_test(void) {
   return kErrorOk;
 }
 
-rom_error_t read_full_page_1_test(void) {
+static rom_error_t read_full_page_1_test(void) {
   erase_boot_data_pages();
   fill_with_invalidated_boot_data(kPages[0], kBootDataEntriesPerPage,
                                   &kTestBootData);
@@ -287,7 +287,7 @@ rom_error_t read_full_page_1_test(void) {
   return kErrorOk;
 }
 
-rom_error_t write_empty_test(void) {
+static rom_error_t write_empty_test(void) {
   erase_boot_data_pages();
   RETURN_IF_ERROR(boot_data_write(&kTestBootData));
   boot_data_t boot_data;
@@ -296,7 +296,7 @@ rom_error_t write_empty_test(void) {
   return kErrorOk;
 }
 
-rom_error_t write_page_switch_test(void) {
+static rom_error_t write_page_switch_test(void) {
   erase_boot_data_pages();
   boot_data_t boot_data_act;
   boot_data_t boot_data_exp;

@@ -18,7 +18,7 @@ volatile uint8_t kTestBytes[256];
 volatile uint32_t kTestWord;
 volatile uint32_t kEndTest;
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (!kEndTest) {
     test_command_t command;
     TRY(UJSON_WITH_CRC(ujson_deserialize_test_command_t, uj, &command));

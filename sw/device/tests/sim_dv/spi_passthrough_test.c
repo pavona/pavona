@@ -175,8 +175,8 @@ static const pinmux_select_t pinmux_in_config[] = {
  * filler, as spi_host0 will be in passthrough mode and spi_host1 will remain
  * unused throughout the test.
  */
-void init_spi_host(dif_spi_host_t *spi_host,
-                   uint32_t peripheral_clock_freq_hz) {
+static void init_spi_host(dif_spi_host_t *spi_host,
+                          uint32_t peripheral_clock_freq_hz) {
   dif_spi_host_config_t config = {
       .spi_clock = peripheral_clock_freq_hz / 2,
       .peripheral_clock_freq_hz = peripheral_clock_freq_hz,
@@ -202,7 +202,8 @@ void init_spi_host(dif_spi_host_t *spi_host,
  * @param offset The bit offset for the byte to be modified by the payload.
  * @param opcode The opcode corresponding to the incoming command.
  */
-void handle_write_status(uint32_t status, uint8_t offset, uint8_t opcode) {
+static void handle_write_status(uint32_t status, uint8_t offset,
+                                uint8_t opcode) {
   uint8_t payload;
   uint16_t occupancy;
   uint32_t start_offset;
@@ -242,7 +243,7 @@ void handle_write_status(uint32_t status, uint8_t offset, uint8_t opcode) {
  *
  * Relays the command out to the downstream SPI flash.
  */
-void handle_chip_erase(void) {
+static void handle_chip_erase(void) {
   CHECK_STATUS_OK(spi_flash_testutils_erase_chip(&spi_hosts[0]));
   CHECK_DIF_OK(dif_spi_device_clear_flash_busy_bit(&spi_device));
 }
@@ -252,7 +253,7 @@ void handle_chip_erase(void) {
  *
  * Relays the command out to the downstream SPI flash.
  */
-void handle_sector_erase(void) {
+static void handle_sector_erase(void) {
   uint8_t occupancy;
   CHECK_DIF_OK(
       dif_spi_device_get_flash_address_fifo_occupancy(&spi_device, &occupancy));
@@ -276,7 +277,7 @@ void handle_sector_erase(void) {
  *
  * Relays the command out to the downstream SPI flash.
  */
-void handle_page_program(void) {
+static void handle_page_program(void) {
   uint8_t address_occupancy;
   CHECK_DIF_OK(dif_spi_device_get_flash_address_fifo_occupancy(
       &spi_device, &address_occupancy));
@@ -307,7 +308,7 @@ void handle_page_program(void) {
 
 // This function assumes only one command will ever be uploaded to the FIFO at a
 // time. The IP does not currently make any such guarantee.
-void spi_device_process_upload_fifo(void) {
+static void spi_device_process_upload_fifo(void) {
   dif_irq_type_t irq_type;
   CHECK_DIF_OK(dif_spi_device_irq_get_type(
       &spi_device.dev, kDifSpiDeviceIrqUploadCmdfifoNotEmpty, &irq_type));
@@ -355,7 +356,7 @@ void spi_device_process_upload_fifo(void) {
  *
  * Runs in interrupt context.
  */
-void spi_device_isr(void) {
+static void spi_device_isr(void) {
   bool cmdfifo_not_empty;
   CHECK_DIF_OK(dif_spi_device_irq_is_pending(
       &spi_device.dev, kDifSpiDeviceIrqUploadCmdfifoNotEmpty,

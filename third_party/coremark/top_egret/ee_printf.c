@@ -662,7 +662,7 @@ ee_vsprintf(char *buf, const char *fmt, va_list args)
     return str - buf;
 }
 
-void
+static void
 uart_send_char(char c)
 {
     (void)ottf_console_putbuf(ottf_console_get(), &c, 1);

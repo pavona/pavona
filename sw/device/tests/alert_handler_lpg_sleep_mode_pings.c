@@ -100,7 +100,7 @@ static void init_peripherals(void) {
  * A utility function to wait enough until the alert handler pings a peripheral
  * alert
  */
-void wait_enough_for_alert_ping(void) {
+static void wait_enough_for_alert_ping(void) {
   // wait enough
   // For dragonfly we reduce the wait times about 10 times, because
   // alert_handler's clock is at 250MHz, while egret's is at 24 MHz.
@@ -324,7 +324,7 @@ static void check_wakeup_reason(void) {
 /**
  * Clean up wakeup sources.
  */
-void cleanup_wakeup_src(void) {
+static void cleanup_wakeup_src(void) {
   CHECK_DIF_OK(dif_aon_timer_wakeup_stop(&aon_timer));
   CHECK_DIF_OK(dif_aon_timer_clear_wakeup_cause(&aon_timer));
   // Ensure the de-asserted events have cleared from the wakeup pipeline
@@ -343,7 +343,7 @@ static size_t test_step_cnt;
  * Initializes the test counters.
  * This is called once per reset.
  */
-void init_test_components(void) {
+static void init_test_components(void) {
   // Enable global and external IRQ at Ibex.
   irq_global_ctrl(true);
   irq_external_ctrl(true);

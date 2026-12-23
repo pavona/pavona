@@ -72,22 +72,22 @@ OTTF_DEFINE_TEST_CONFIG();
  * multiple rounds, one per peripheral.
  */
 
-#define MAKE_INIT_FUNC(ip_)                                           \
-  void ip_##_init(void *ip_ /* NOLINT(bugprone-macro-parentheses) */, \
-                  int32_t dt) {                                       \
-    CHECK_DIF_OK(dif##_##ip_##_init_from_dt((dt_##ip_##_t)dt, ip_));  \
+#define MAKE_INIT_FUNC(ip_)                                                  \
+  static void ip_##_init(void *ip_ /* NOLINT(bugprone-macro-parentheses) */, \
+                         int32_t dt) {                                       \
+    CHECK_DIF_OK(dif##_##ip_##_init_from_dt((dt_##ip_##_t)dt, ip_));         \
   }
 
 #define MAKE_BASE_ADDR_FUNC(ip_)                                    \
-  uintptr_t ip_##_base_addr(int32_t dt, int32_t reg_block) {        \
+  static uintptr_t ip_##_base_addr(int32_t dt, int32_t reg_block) { \
     return dt_##ip_##_reg_block((dt_##ip_##_t)dt,                   \
                                 (dt_##ip_##_reg_block_t)reg_block); \
   }
 
-#define MAKE_RSTMGR_RESET_FUNC(ip_)                                 \
-  dt_reset_t ip_##_rstmgr_reset(int32_t dt, int32_t device_reset) { \
-    return dt_##ip_##_reset((dt_##ip_##_t)dt,                       \
-                            (dt_##ip_##_reset_t)device_reset);      \
+#define MAKE_RSTMGR_RESET_FUNC(ip_)                                        \
+  static dt_reset_t ip_##_rstmgr_reset(int32_t dt, int32_t device_reset) { \
+    return dt_##ip_##_reset((dt_##ip_##_t)dt,                              \
+                            (dt_##ip_##_reset_t)device_reset);             \
   }
 
 #define MAKE_TEST_FUNCS(ip_) \

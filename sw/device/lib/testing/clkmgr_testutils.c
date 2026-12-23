@@ -110,7 +110,7 @@ static uint32_t cast_safely(uint64_t val) {
   return (uint32_t)val;
 }
 
-dif_result_t initialize_expected_counts(const dif_clkmgr_t *clkmgr) {
+static dif_result_t initialize_expected_counts(const dif_clkmgr_t *clkmgr) {
   dt_clkmgr_t clkmgr_dt;
   DIF_RETURN_IF_ERROR(dif_clkmgr_get_dt(clkmgr, &clkmgr_dt));
   // We assume that measurements are made against the clk_aon_i port.

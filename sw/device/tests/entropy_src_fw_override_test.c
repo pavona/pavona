@@ -151,7 +151,7 @@ static bool fw_ov_insert_wait_enabled = false;
  * on OBSERVE_FIFO_DEPTH and assume that if the FIFO is full
  * then it has overflowed.
  */
-bool entropy_src_fifo_has_overflowed(void) {
+static bool entropy_src_fifo_has_overflowed(void) {
   uint32_t fifo_depth;
   CHECK_DIF_OK(dif_entropy_src_get_fifo_depth(&entropy_src, &fifo_depth));
   return fifo_depth == ENTROPY_SRC_PARAM_OBSERVE_FIFO_DEPTH;
@@ -392,7 +392,7 @@ static status_t reenable_entropy_src(
  * Configure the entropy source in extract and insert mode and run some entropy
  * consumers.
  */
-status_t firmware_override_extract_insert(
+static status_t firmware_override_extract_insert(
     dif_entropy_src_single_bit_mode_t single_bit_mode, bool bypass_conditioner,
     bool reenable_es) {
   LOG_INFO("==================");

@@ -23,7 +23,7 @@ void ottf_load_store_fault_handler(uint32_t *exc_info) {
   access_exception_seen = true;
 }
 
-status_t execute_test(bool debug_func) {
+static status_t execute_test(bool debug_func) {
   mmio_region_t region =
       mmio_region_from_addr(dt_rv_dm_reg_block(kDtRvDm, kDtRvDmRegBlockMem));
 

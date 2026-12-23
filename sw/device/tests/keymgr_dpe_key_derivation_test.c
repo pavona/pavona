@@ -40,8 +40,8 @@ static void init_kmac_for_keymgr(void) {
 
 // Perform an advance operation with the given parameters, check that all DIF
 // statuses are OK, and await completion of the operation.
-void advance(dif_keymgr_dpe_t *keymgr_dpe,
-             dif_keymgr_dpe_advance_params_t *params) {
+static void advance(dif_keymgr_dpe_t *keymgr_dpe,
+                    dif_keymgr_dpe_advance_params_t *params) {
   CHECK_STATUS_OK(keymgr_dpe_testutils_advance_state(keymgr_dpe, params));
   CHECK_STATUS_OK(keymgr_dpe_testutils_check_state(
       keymgr_dpe, kDifKeymgrDpeStateAvailable));
@@ -50,8 +50,8 @@ void advance(dif_keymgr_dpe_t *keymgr_dpe,
 
 // Perform a generate operation with the given parameters, check that all DIF
 // statuses are OK, and await completion of the operation.
-void generate(dif_keymgr_dpe_t *keymgr_dpe,
-              dif_keymgr_dpe_generate_params_t *params) {
+static void generate(dif_keymgr_dpe_t *keymgr_dpe,
+                     dif_keymgr_dpe_generate_params_t *params) {
   CHECK_DIF_OK(dif_keymgr_dpe_generate(keymgr_dpe, params));
   CHECK_STATUS_OK(keymgr_dpe_testutils_wait_for_operation_done(keymgr_dpe));
 }

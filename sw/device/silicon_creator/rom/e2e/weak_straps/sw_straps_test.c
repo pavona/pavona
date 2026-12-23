@@ -21,7 +21,7 @@ static dif_gpio_t gpio;
 static dif_pinmux_t pinmux;
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t test_sw_strap_read(ujson_t *uj) {
+static status_t test_sw_strap_read(ujson_t *uj) {
   const char bits[] = {'s', 'w', 'W', 'S'};
   char pattern[4] = {0};
   uint32_t strap = pinmux_testutils_read_straps(&pinmux, &gpio);
@@ -33,7 +33,7 @@ status_t test_sw_strap_read(ujson_t *uj) {
   return RESP_OK_STATUS(uj, (int32_t)strap);
 }
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (true) {
     test_command_t command;
     TRY(ujson_deserialize_test_command_t(uj, &command));

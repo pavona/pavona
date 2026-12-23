@@ -683,7 +683,7 @@ static void timeout_frames_set(usbdev_suspend_ctx_t *ctx,
 ////////////////////////////////////////////////////////////////////////////////
 // Report the state of the phy pins
 ////////////////////////////////////////////////////////////////////////////////
-void sense_report(usbdev_suspend_ctx_t *ctx, uint32_t niters) {
+static void sense_report(usbdev_suspend_ctx_t *ctx, uint32_t niters) {
   while (niters-- > 0u) {
     dif_usbdev_phy_pins_sense_t sense;
     CHECK_DIF_OK(dif_usbdev_get_phy_pins_status(ctx->usbdev->dev, &sense));
@@ -704,7 +704,7 @@ void sense_report(usbdev_suspend_ctx_t *ctx, uint32_t niters) {
 /**
  * Report the status information from the AON/Wake module.
  */
-void report_wake_status(usbdev_suspend_ctx_t *ctx) {
+static void report_wake_status(usbdev_suspend_ctx_t *ctx) {
   LOG_INFO("wake status active %u disconnected %u bus_reset %u",
            ctx->wake_status.active, ctx->wake_status.disconnected,
            ctx->wake_status.bus_reset);
@@ -717,7 +717,7 @@ void report_wake_status(usbdev_suspend_ctx_t *ctx) {
  * Collect and optionally report the current 'wake status' reported by the
  * AON/Wake module. This indicates why sleep was interrupted.
  */
-status_t collect_wake_status(usbdev_suspend_ctx_t *ctx) {
+static status_t collect_wake_status(usbdev_suspend_ctx_t *ctx) {
   TRY(dif_usbdev_get_wake_status(ctx->usbdev->dev, &ctx->wake_status));
   if (verbose) {
     report_wake_status(ctx);

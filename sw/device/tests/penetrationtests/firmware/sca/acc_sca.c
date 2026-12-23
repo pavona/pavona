@@ -138,7 +138,7 @@ static status_t clear_acc(void) {
  * @param mask_en             Masking enabled or disabled.
  * @param len                 Length of the array.
  */
-void gen_mask_data(uint32_t *dest_array, bool mask_en, size_t len) {
+static void gen_mask_data(uint32_t *dest_array, bool mask_en, size_t len) {
   if (mask_en) {
     for (size_t j = 0; j < len; ++j) {
       dest_array[j] = prng_rand_uint32();
@@ -159,8 +159,8 @@ void gen_mask_data(uint32_t *dest_array, bool mask_en, size_t len) {
  * @param src_fixed_array     Source fixed array.
  * @param len                 Length of the array.
  */
-void gen_fvsr_data(uint32_t *dest_array, bool fixed, uint32_t *src_fixed_array,
-                   size_t len) {
+static void gen_fvsr_data(uint32_t *dest_array, bool fixed,
+                          uint32_t *src_fixed_array, size_t len) {
   if (fixed) {
     memcpy(dest_array, src_fixed_array, len * sizeof(src_fixed_array[0]));
   } else {
@@ -547,7 +547,7 @@ status_t handle_acc_sca_insn_carry_flag(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_acc_sca_combi_operations(
+static status_t trigger_acc_sca_combi_operations(
     uint32_t value1, uint32_t value2, uint32_t result1[8], uint32_t result2[8],
     uint32_t result3[8], uint32_t result4[8], uint32_t result5[8],
     uint32_t result6[8], uint32_t result7[8], uint32_t *result8,

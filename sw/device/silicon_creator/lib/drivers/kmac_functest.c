@@ -72,8 +72,9 @@ static const uint32_t long_msg_digest[kLongDigestLen] = {
     0x422b1325, 0xc1f9f225, 0x8951c775,
 };
 
-rom_error_t shake256_test(size_t input_len, const char *input,
-                          size_t output_len, const uint32_t *exp_output) {
+static rom_error_t shake256_test(size_t input_len, const char *input,
+                                 size_t output_len,
+                                 const uint32_t *exp_output) {
   LOG_INFO("Running SHAKE-256 with input len %d and output len %d...",
            input_len, output_len);
 
@@ -95,7 +96,7 @@ rom_error_t shake256_test(size_t input_len, const char *input,
   return kErrorOk;
 }
 
-rom_error_t kmac_shake256_test(void) {
+static rom_error_t kmac_shake256_test(void) {
   // Configure KMAC to run SHAKE-256.
   RETURN_IF_ERROR(kmac_shake256_configure());
 
@@ -113,7 +114,7 @@ rom_error_t kmac_shake256_test(void) {
   return kErrorOk;
 }
 
-rom_error_t kmac_shake256_unalign_test(void) {
+static rom_error_t kmac_shake256_unalign_test(void) {
   // Configure KMAC to run SHAKE-256.
   RETURN_IF_ERROR(kmac_shake256_configure());
 
@@ -133,7 +134,7 @@ rom_error_t kmac_shake256_unalign_test(void) {
 }
 
 #define KMAC_KMAC256_KAT(name_, prefix_, key_, msg_, rsp_)       \
-  status_t kmac_kmac256_kat_##name_(void) {                      \
+  static status_t kmac_kmac256_kat_##name_(void) {               \
     /* Constants for this test. */                               \
     const char key_hex[] = key_;                                 \
     const char msg_hex[] = msg_;                                 \

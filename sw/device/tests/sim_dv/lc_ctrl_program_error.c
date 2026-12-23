@@ -284,7 +284,7 @@ void ottf_external_nmi_handler(uint32_t *exc_info) {
   LOG_INFO("NMI handler exiting");
 }
 
-void check_alert_dump(void) {
+static void check_alert_dump(void) {
   dif_rstmgr_alert_info_dump_segment_t dump[DIF_RSTMGR_ALERT_INFO_MAX_SIZE];
   size_t seg_size;
   alert_handler_testutils_info_t actual_info;

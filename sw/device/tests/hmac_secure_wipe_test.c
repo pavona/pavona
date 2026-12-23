@@ -38,8 +38,8 @@ static const dif_hmac_digest_t kExpectedHmacDigest = {
 };
 
 // Polls for HMAC to finish and returns the digest.
-status_t hmac_finish_polled(const dif_hmac_t *hmac,
-                            dif_hmac_digest_t *digest_out) {
+static status_t hmac_finish_polled(const dif_hmac_t *hmac,
+                                   dif_hmac_digest_t *digest_out) {
   uint32_t usec;
   TRY(compute_hmac_testutils_finish_timeout_usec(&usec));
   IBEX_TRY_SPIN_FOR(

@@ -102,7 +102,7 @@ static uint32_t data_dwords[kDtMbxCount][kMbxSizeDWORDS];
  * - Setup imbx/ombx base+limit addresses to match SoC memory
  * - Other misc init tasks (addr_range_valid, etc)
  */
-void configure_mbx_peripherals(void) {
+static void configure_mbx_peripherals(void) {
   uint32_t mbx_size_bytes = kMbxSizeDWORDS * sizeof(uint32_t);
 
   for (dt_mbx_t mbx_idx = 0; mbx_idx < kDtMbxCount; mbx_idx++) {
@@ -327,7 +327,8 @@ void ottf_external_isr(uint32_t *exc_info) {
  * - Poll/Wait for interrupt on soc-side
  * - Read each word from the soc.RDATA register (then write to ack-it)
  */
-void responder_mbx_transaction(volatile mbx_test_handler_state_t *mbxths) {
+static void responder_mbx_transaction(
+    volatile mbx_test_handler_state_t *mbxths) {
   mbxths->txn_state = kStateGeneratingResponse;
 
   // Send the response to the requester

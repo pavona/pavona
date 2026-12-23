@@ -49,7 +49,7 @@ static dif_aes_t aes;
 static dif_acc_t acc;
 static dif_alert_handler_t alert_handler;
 
-status_t init_test_environment(void) {
+static status_t init_test_environment(void) {
   LOG_INFO(
       "Initializing modules entropy_src, csrng, edn0, edn1, aes, acc and "
       "alert_handler...");
@@ -63,7 +63,7 @@ status_t init_test_environment(void) {
   return OK_STATUS();
 }
 
-status_t print_entropy_src_state(const dif_entropy_src_t *entropy_src) {
+static status_t print_entropy_src_state(const dif_entropy_src_t *entropy_src) {
   // Declare a variable to hold the current state
   dif_entropy_src_main_fsm_t cur_state;
 
@@ -162,7 +162,7 @@ status_t print_entropy_src_state(const dif_entropy_src_t *entropy_src) {
 }
 
 // Log alert fail test statistics
-status_t log_entropy_src_failures_and_alerts(
+static status_t log_entropy_src_failures_and_alerts(
     const dif_entropy_src_t *entropy_src) {
   // Statistics for total failures
   dif_entropy_src_health_test_stats_t stats;
@@ -217,14 +217,14 @@ status_t log_entropy_src_failures_and_alerts(
 }
 
 // Function to disable entropy complex
-status_t disable_entropy_complex(void) {
+static status_t disable_entropy_complex(void) {
   // Using entropy test utility function to stop all EDN0, EDN1, CSRNG, and the
   // Entropy
   LOG_INFO("Disabling the entropy complex...");
   return entropy_testutils_stop_all();
 }
 
-status_t configure_realistic_fips_health_tests(void) {
+static status_t configure_realistic_fips_health_tests(void) {
   LOG_INFO("Configuring loose health test thresholds...");
 
   // Check if entropy source is locked
@@ -268,7 +268,7 @@ status_t configure_realistic_fips_health_tests(void) {
   return OK_STATUS();
 }
 
-status_t enable_realistic_entropy_src_fips_mode(
+static status_t enable_realistic_entropy_src_fips_mode(
     uint16_t health_test_window_size) {
   LOG_INFO("Enabling ENTROPY_SRC in fips mode...");
 
@@ -297,7 +297,7 @@ status_t enable_realistic_entropy_src_fips_mode(
   return OK_STATUS();
 }
 
-status_t set_threshold_and_enable_stringent_entropy_src_fips_mode(void) {
+static status_t set_threshold_and_enable_stringent_entropy_src_fips_mode(void) {
   LOG_INFO("Enabling stringent ENTROPY_SRC in fips mode...");
 
   // Ensure the entropy source is not locked
@@ -352,7 +352,7 @@ status_t set_threshold_and_enable_stringent_entropy_src_fips_mode(void) {
   return OK_STATUS();
 }
 
-status_t configure_stringent_fips_health_tests(void) {
+static status_t configure_stringent_fips_health_tests(void) {
   LOG_INFO("Configuring stringent health test thresholds...");
 
   // Ensure the entropy source is not locked
@@ -419,7 +419,7 @@ status_t configure_stringent_fips_health_tests(void) {
 // Uses a custom reseed_interval (value = 4 instead of default 32).
 // Includes additional debug logs to help track hang behavior.
 
-status_t my_entropy_testutils_auto_mode_init(void) {
+static status_t my_entropy_testutils_auto_mode_init(void) {
   TRY(entropy_testutils_stop_all());
   busy_spin_micros(kEntropySrcStartupWaitMicros);
 
@@ -529,20 +529,20 @@ status_t my_entropy_testutils_auto_mode_init(void) {
   return OK_STATUS();
 }
 
-status_t enable_realistic_csrng_edns_auto_mode(void) {
+static status_t enable_realistic_csrng_edns_auto_mode(void) {
   LOG_INFO("Enabling EDNs in auto mode...");
   CHECK_STATUS_OK(entropy_testutils_auto_mode_init());
   return OK_STATUS();
 }
 
-status_t enable_csrng_edns_auto_mode(void) {
+static status_t enable_csrng_edns_auto_mode(void) {
   LOG_INFO("Enabling EDNs in auto mode for fips(locally modified function)...");
   CHECK_STATUS_OK(my_entropy_testutils_auto_mode_init());
   LOG_INFO("Done Enabling EDNs in auto mode for fips...");
   return OK_STATUS();
 }
 
-status_t test_and_verify_aes_operation(void) {
+static status_t test_and_verify_aes_operation(void) {
   LOG_INFO("Triggering AES operation in ECB mode...");
 
   // Setup ECB encryption transaction
@@ -602,7 +602,7 @@ static inline bool status_is_aes_starve_ok(status_t s) {
   return (s.value == AES_OPERATION_HANG_STATUS_VALUE);
 }
 
-status_t test_and_verify_aes_operation_hang(void) {
+static status_t test_and_verify_aes_operation_hang(void) {
   LOG_INFO("Perform AES-256 in ECB mode");
 
   // Construct a 256-bit software key share
@@ -717,7 +717,7 @@ status_t test_and_verify_aes_operation_hang(void) {
   return OK_STATUS();
 }
 
-status_t test_and_verify_acc_operation(void) {
+static status_t test_and_verify_acc_operation(void) {
   LOG_INFO("Starting ACC randomness test...(expect completion)");
 
   // Start the ACC randomness test with one iteration
@@ -791,7 +791,7 @@ status_t test_and_verify_acc_operation(void) {
   }
 }
 
-status_t wait_for_recoverable_alert(void) {
+static status_t wait_for_recoverable_alert(void) {
   LOG_INFO("Waiting for Entropy Source recoverable alert to be asserted...");
 
   while (true) {
@@ -839,7 +839,7 @@ status_t wait_for_recoverable_alert(void) {
   return OK_STATUS();
 }
 
-status_t start_acc_program(void) {
+static status_t start_acc_program(void) {
   LOG_INFO("Starting ACC randomness test...");
 
   // Start the ACC randomness test with one iteration
@@ -849,7 +849,7 @@ status_t start_acc_program(void) {
   return OK_STATUS();
 }
 
-status_t execute_test(void) {
+static status_t execute_test(void) {
   // Initialize peripherals and test environments
   CHECK_STATUS_OK(init_test_environment());
 

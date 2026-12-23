@@ -83,8 +83,8 @@ static status_t wait_for_upload(ujson_t *uj, dif_spi_device_handle_t *spid) {
   return OK_STATUS();
 }
 
-status_t spi_flash_read_id(ujson_t *uj, dif_spi_host_t *spih,
-                           dif_spi_device_handle_t *spid) {
+static status_t spi_flash_read_id(ujson_t *uj, dif_spi_host_t *spih,
+                                  dif_spi_device_handle_t *spid) {
   TRY(dif_spi_device_set_passthrough_mode(spid, kDifToggleDisabled));
   spi_flash_testutils_jedec_id_t jedec_id;
   TRY(spi_flash_testutils_read_id(spih, &jedec_id));
@@ -98,8 +98,8 @@ status_t spi_flash_read_id(ujson_t *uj, dif_spi_host_t *spih,
   return RESP_OK(ujson_serialize_spi_flash_read_id_t, uj, &uj_id);
 }
 
-status_t spi_flash_read_sfdp(ujson_t *uj, dif_spi_host_t *spih,
-                             dif_spi_device_handle_t *spid) {
+static status_t spi_flash_read_sfdp(ujson_t *uj, dif_spi_host_t *spih,
+                                    dif_spi_device_handle_t *spid) {
   TRY(dif_spi_device_set_passthrough_mode(spid, kDifToggleDisabled));
   spi_flash_read_sfdp_t op;
   TRY(UJSON_WITH_CRC(ujson_deserialize_spi_flash_read_sfdp_t, uj, &op));
@@ -112,8 +112,8 @@ status_t spi_flash_read_sfdp(ujson_t *uj, dif_spi_host_t *spih,
   return RESP_OK(ujson_serialize_sfdp_data_t, uj, &sfdp);
 }
 
-status_t spi_flash_erase_sector(ujson_t *uj, dif_spi_host_t *spih,
-                                dif_spi_device_handle_t *spid) {
+static status_t spi_flash_erase_sector(ujson_t *uj, dif_spi_host_t *spih,
+                                       dif_spi_device_handle_t *spid) {
   spi_flash_erase_sector_t op;
   TRY(dif_spi_device_set_passthrough_mode(spid, kDifToggleDisabled));
   TRY(UJSON_WITH_CRC(ujson_deserialize_spi_flash_erase_sector_t, uj, &op));
@@ -122,8 +122,8 @@ status_t spi_flash_erase_sector(ujson_t *uj, dif_spi_host_t *spih,
   return RESP_OK_STATUS(uj);
 }
 
-status_t spi_flash_write(ujson_t *uj, dif_spi_host_t *spih,
-                         dif_spi_device_handle_t *spid) {
+static status_t spi_flash_write(ujson_t *uj, dif_spi_host_t *spih,
+                                dif_spi_device_handle_t *spid) {
   spi_flash_write_t op;
   TRY(dif_spi_device_set_passthrough_mode(spid, kDifToggleDisabled));
   TRY(UJSON_WITH_CRC(ujson_deserialize_spi_flash_write_t, uj, &op));
@@ -138,19 +138,19 @@ status_t spi_flash_write(ujson_t *uj, dif_spi_host_t *spih,
   return RESP_OK_STATUS(uj);
 }
 
-status_t spi_mailbox_map(ujson_t *uj, dif_spi_device_handle_t *spid) {
+static status_t spi_mailbox_map(ujson_t *uj, dif_spi_device_handle_t *spid) {
   spi_mailbox_map_t map;
   TRY(UJSON_WITH_CRC(ujson_deserialize_spi_mailbox_map_t, uj, &map));
   TRY(dif_spi_device_enable_mailbox(spid, map.address));
   return RESP_OK_STATUS(uj);
 }
 
-status_t spi_mailbox_unmap(ujson_t *uj, dif_spi_device_handle_t *spid) {
+static status_t spi_mailbox_unmap(ujson_t *uj, dif_spi_device_handle_t *spid) {
   TRY(dif_spi_device_disable_mailbox(spid));
   return RESP_OK_STATUS(uj);
 }
 
-status_t spi_mailbox_write(ujson_t *uj, dif_spi_device_handle_t *spid) {
+static status_t spi_mailbox_write(ujson_t *uj, dif_spi_device_handle_t *spid) {
   spi_mailbox_write_t op;
   TRY(UJSON_WITH_CRC(ujson_deserialize_spi_mailbox_write_t, uj, &op));
   if (op.length > sizeof(op.data)) {
@@ -163,15 +163,15 @@ status_t spi_mailbox_write(ujson_t *uj, dif_spi_device_handle_t *spid) {
   return RESP_OK_STATUS(uj);
 }
 
-status_t spi_passthru_set_address_map(ujson_t *uj,
-                                      dif_spi_device_handle_t *spid) {
+static status_t spi_passthru_set_address_map(ujson_t *uj,
+                                             dif_spi_device_handle_t *spid) {
   spi_passthru_swap_map_t swap;
   TRY(UJSON_WITH_CRC(ujson_deserialize_spi_passthru_swap_map_t, uj, &swap));
   TRY(dif_spi_device_set_flash_address_swap(spid, swap.mask, swap.value));
   return RESP_OK_STATUS(uj);
 }
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (true) {
     test_command_t command;
     TRY(UJSON_WITH_CRC(ujson_deserialize_test_command_t, uj, &command));

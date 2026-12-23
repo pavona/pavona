@@ -28,7 +28,7 @@ enum {
  * This is a simplified version of csrng_kat_test. It skips CSRNG internal
  * state checks to optimize runtime.
  */
-status_t test_ctr_drbg_ctr0_smoke(const dif_csrng_t *csrng) {
+static status_t test_ctr_drbg_ctr0_smoke(const dif_csrng_t *csrng) {
   CHECK_DIF_OK(dif_csrng_uninstantiate(csrng));
 
   const dif_csrng_seed_material_t kEntropyInput = {

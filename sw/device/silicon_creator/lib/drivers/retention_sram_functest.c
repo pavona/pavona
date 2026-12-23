@@ -36,7 +36,7 @@ static rom_error_t retention_sram_clear_test(void) {
   return kErrorOk;
 }
 
-rom_error_t retention_sram_scramble_test(void) {
+static rom_error_t retention_sram_scramble_test(void) {
   // Clear the retention SRAM (set every bit to zero).
   retention_sram_clear();
 

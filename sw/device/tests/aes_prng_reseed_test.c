@@ -68,7 +68,7 @@ static dif_edn_t edn0, edn1;
 static dif_csrng_t csrng;
 static dif_entropy_src_t entropy_src;
 // Function to disable entropy complex
-status_t disable_entropy_complex(void) {
+static status_t disable_entropy_complex(void) {
   // Using entropy test utility to stop all EDN0, EDN1, CSRNG, and the Entropy
   // Source
   TRY(entropy_testutils_stop_all());
@@ -77,7 +77,7 @@ status_t disable_entropy_complex(void) {
 }
 
 // Function to enable entropy complex
-status_t enable_entropy_complex(void) {
+static status_t enable_entropy_complex(void) {
   // Using entropy test utility to enable all EDN0, EDN1, CSRNG, and the
   // Entropy Source
   TRY(entropy_testutils_auto_mode_init());
@@ -86,7 +86,7 @@ status_t enable_entropy_complex(void) {
 }
 
 // Function to generate a new key based on provided index value
-void generate_new_key(dif_aes_key_share_t *key, int index) {
+static void generate_new_key(dif_aes_key_share_t *key, int index) {
   uint8_t new_key_share0[sizeof(kAesModesKey128)];
   // Generate new key share0 by XOR-ing base key with kKeyShare1*index
   for (size_t i = 0; i < sizeof(kAesModesKey128); ++i) {
@@ -98,7 +98,7 @@ void generate_new_key(dif_aes_key_share_t *key, int index) {
 }
 
 // status_t execute_test(void) {
-status_t execute_test(aes_test_config_t *config) {
+static status_t execute_test(aes_test_config_t *config) {
   bool aes_idle = false;
   bool input_ready = false;
   bool output_valid = false;

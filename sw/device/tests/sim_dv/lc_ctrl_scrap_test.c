@@ -34,7 +34,7 @@ static volatile const uint8_t kPerformTransitionBySW = 0;
  * "Any Source State (!Scrap) -> Scrap".
  */
 
-bool execute_lc_ctrl_scrap_test(bool use_ext_clk) {
+static bool execute_lc_ctrl_scrap_test(bool use_ext_clk) {
   if (kPerformTransitionBySW) {
     LOG_INFO("Start LC_CTRL scrap test");
 

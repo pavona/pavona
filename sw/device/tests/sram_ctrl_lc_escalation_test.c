@@ -70,7 +70,7 @@ static bool write_read_data(mmio_region_t sram_region, uint32_t data) {
   return read_data == data;
 }
 
-status_t configure_srams(void) {
+static status_t configure_srams(void) {
   TRY(dif_sram_ctrl_init_from_dt(kDtSramCtrlMain, &sram_ctrl_main));
   TRY(dif_sram_ctrl_init_from_dt(kDtSramCtrlRetAon, &sram_ctrl_ret));
 
@@ -89,7 +89,7 @@ status_t configure_srams(void) {
   return OK_STATUS();
 }
 
-status_t configure_alert_handler(void) {
+static status_t configure_alert_handler(void) {
   TRY(dif_alert_handler_init_from_dt(kDtAlertHandler, &alert_handler));
 
   dif_alert_handler_escalation_phase_t esc_phases[] = {{

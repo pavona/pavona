@@ -153,7 +153,7 @@ void ottf_external_isr(uint32_t *exc_info) {
 /**
  * Initialize the peripherals used in this test.
  */
-void init_peripherals(void) {
+static void init_peripherals(void) {
   // Initialize pwrmgr.
   CHECK_DIF_OK(dif_pwrmgr_init_from_dt(kPwrmgrDt, &pwrmgr));
 

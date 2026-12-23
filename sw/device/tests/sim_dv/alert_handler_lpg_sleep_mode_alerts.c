@@ -256,7 +256,7 @@ static void enter_low_power(bool deep_sleep) {
 /**
  * Clean up wakeup sources.
  */
-void cleanup_wakeup_src(void) {
+static void cleanup_wakeup_src(void) {
   CHECK_DIF_OK(dif_aon_timer_wakeup_stop(&aon_timer));
   CHECK_DIF_OK(dif_aon_timer_clear_wakeup_cause(&aon_timer));
   // Ensure the de-asserted events have cleared from the wakeup pipeline
@@ -295,7 +295,7 @@ static size_t test_step_cnt;
  * Helper function to keep the test body clean
  * Initializes the test counters.
  */
-void init_test_components(void) {
+static void init_test_components(void) {
   // Enable global and external IRQ at Ibex.
   irq_global_ctrl(true);
   irq_external_ctrl(true);

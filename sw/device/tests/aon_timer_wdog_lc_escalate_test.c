@@ -124,7 +124,7 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t inst_id,
 /**
  * Initialize the peripherals used in this test.
  */
-void init_peripherals(void) {
+static void init_peripherals(void) {
   CHECK_DIF_OK(dif_pwrmgr_init_from_dt(kDtPwrmgrAon, &pwrmgr));
   CHECK_DIF_OK(dif_rstmgr_init_from_dt(kDtRstmgrAon, &rstmgr));
   CHECK_DIF_OK(dif_aon_timer_init_from_dt(kDtAonTimerAon, &aon_timer));

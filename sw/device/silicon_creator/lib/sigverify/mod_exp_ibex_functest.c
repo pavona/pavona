@@ -16,7 +16,7 @@
 // Index of the test vector currently under test
 static uint32_t test_index;
 
-rom_error_t sigverify_mod_exp_ibex_test(void) {
+static rom_error_t sigverify_mod_exp_ibex_test(void) {
   sigverify_test_vector_t testvec = sigverify_tests[test_index];
 
   sigverify_rsa_buffer_t recovered_message;

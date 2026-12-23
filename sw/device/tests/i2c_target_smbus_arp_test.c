@@ -204,7 +204,7 @@ static uint8_t message[32];
  * Process i2c interrupts. Only a few interrupts should ever occur during this
  * test. All work is deferred to the bottom half.
  */
-void i2c_isr(dif_i2c_irq_t irq) {
+static void i2c_isr(dif_i2c_irq_t irq) {
   switch (irq) {
     case kDifI2cIrqFmtThreshold:
     case kDifI2cIrqRxThreshold:

@@ -18,7 +18,7 @@
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
 
-status_t trigger_cryptolib_sca_asym_rsa_dec(
+static status_t trigger_cryptolib_sca_asym_rsa_dec(
     uint8_t data[RSA_CMD_MAX_MESSAGE_BYTES], size_t data_len, size_t mode,
     uint8_t p[RSA_CMD_MAX_COFACTOR_BYTES],
     uint8_t q[RSA_CMD_MAX_COFACTOR_BYTES], uint32_t e,
@@ -42,7 +42,7 @@ status_t trigger_cryptolib_sca_asym_rsa_dec(
   return OK_STATUS();
 }
 
-status_t handle_cryptolib_sca_asym_rsa_dec(ujson_t *uj) {
+static status_t handle_cryptolib_sca_asym_rsa_dec(ujson_t *uj) {
   cryptolib_sca_asym_rsa_dec_in_t uj_input;
   TRY(ujson_deserialize_cryptolib_sca_asym_rsa_dec_in_t(uj, &uj_input));
 
@@ -95,7 +95,7 @@ status_t handle_cryptolib_sca_asym_rsa_dec(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_cryptolib_sca_asym_rsa_sign(
+static status_t trigger_cryptolib_sca_asym_rsa_sign(
     uint8_t data[RSA_CMD_MAX_MESSAGE_BYTES], size_t data_len,
     uint8_t p[RSA_CMD_MAX_COFACTOR_BYTES],
     uint8_t q[RSA_CMD_MAX_COFACTOR_BYTES], uint32_t e,
@@ -134,7 +134,7 @@ status_t handle_cryptolib_sca_asym_prime(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_cryptolib_sca_asym_rsa_sign(ujson_t *uj) {
+static status_t handle_cryptolib_sca_asym_rsa_sign(ujson_t *uj) {
   cryptolib_sca_asym_rsa_sign_in_t uj_input;
   TRY(ujson_deserialize_cryptolib_sca_asym_rsa_sign_in_t(uj, &uj_input));
 
@@ -187,7 +187,7 @@ status_t handle_cryptolib_sca_asym_rsa_sign(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_cryptolib_sca_asym_p256_base_mul(
+static status_t trigger_cryptolib_sca_asym_p256_base_mul(
     uint8_t scalar[P256_CMD_BYTES], uint8_t x[P256_CMD_BYTES],
     uint8_t y[P256_CMD_BYTES], size_t cfg_in, size_t *cfg_out, size_t *status,
     size_t trigger) {
@@ -333,7 +333,7 @@ status_t handle_cryptolib_sca_asym_p256_sign(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_cryptolib_sca_asym_p384_base_mul(
+static status_t trigger_cryptolib_sca_asym_p384_base_mul(
     uint8_t scalar[P384_CMD_BYTES], uint8_t x[P384_CMD_BYTES],
     uint8_t y[P384_CMD_BYTES], size_t cfg_in, size_t *cfg_out, size_t *status,
     size_t trigger) {
@@ -478,7 +478,7 @@ status_t handle_cryptolib_sca_asym_p384_sign(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_cryptolib_sca_asym_secp256k1_base_mul(
+static status_t trigger_cryptolib_sca_asym_secp256k1_base_mul(
     uint8_t scalar[SECP256K1_CMD_BYTES], uint8_t x[SECP256K1_CMD_BYTES],
     uint8_t y[SECP256K1_CMD_BYTES], size_t cfg_in, size_t *cfg_out,
     size_t *status, size_t trigger) {
@@ -626,7 +626,7 @@ status_t handle_cryptolib_sca_asym_secp256k1_sign(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_cryptolib_sca_asym_x25519_base_mul(
+static status_t trigger_cryptolib_sca_asym_x25519_base_mul(
     uint8_t scalar[X25519_CMD_BYTES], uint8_t x[X25519_CMD_BYTES],
     uint8_t y[X25519_CMD_BYTES], size_t cfg_in, size_t *cfg_out, size_t *status,
     size_t trigger) {
@@ -753,7 +753,7 @@ status_t handle_cryptolib_sca_asym_x25519_ecdh(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t trigger_cryptolib_sca_asym_ed25519_base_mul(
+static status_t trigger_cryptolib_sca_asym_ed25519_base_mul(
     uint8_t scalar[ED25519_CMD_SCALAR_BYTES],
     uint8_t x[ED25519_CMD_SCALAR_BYTES], uint8_t y[ED25519_CMD_SCALAR_BYTES],
     size_t cfg_in, size_t *cfg_out, size_t *status, size_t trigger) {

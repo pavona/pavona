@@ -20,7 +20,7 @@
 
 OTTF_DEFINE_TEST_CONFIG(.enable_uart_flow_control = true);
 
-status_t process_cmd(ujson_t *uj) {
+static status_t process_cmd(ujson_t *uj) {
   while (true) {
     penetrationtest_cmd_t cmd;
     TRY(ujson_deserialize_penetrationtest_cmd_t(uj, &cmd));

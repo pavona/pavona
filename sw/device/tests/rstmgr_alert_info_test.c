@@ -710,7 +710,7 @@ static void init_expected_cause(void) {
 // watchdog. Don't accept less than 2 cycles since we could end up
 // with a fraction of one cycle if the timer is set close to an aon
 // clock edge.
-void configure_watchdog_from_cpu_cycles(uint32_t bark_cpu_cycles) {
+static void configure_watchdog_from_cpu_cycles(uint32_t bark_cpu_cycles) {
   uint32_t bark_aon_cycles;
   CHECK_STATUS_OK(api_testutils_convert_cycles(
       dt_rv_core_ibex_clock(kRvCoreIbexDt, kDtRvCoreIbexClockClk),

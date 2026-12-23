@@ -43,7 +43,7 @@ static const uint8_t kKeyShare1[] = {
 
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t execute_test(void) {
+static status_t execute_test(void) {
   dif_aes_mode_t aes_mode;
   dif_aes_iv_t iv_mode, iv;
 

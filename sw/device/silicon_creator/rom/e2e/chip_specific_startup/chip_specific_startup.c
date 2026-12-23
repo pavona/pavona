@@ -37,7 +37,7 @@ enum {
       OTP_CTRL_PARAM_CREATOR_SW_CFG_OFFSET,
 };
 
-void epmp_read(rom_epmp_config_t *epmp) {
+static void epmp_read(rom_epmp_config_t *epmp) {
   // Sadly, CSR reads must use constants for the register name.
   CSR_READ(CSR_REG_MSECCFG, &epmp->mseccfg);
   CSR_READ(CSR_REG_PMPCFG0, &epmp->cfg[0]);
@@ -62,7 +62,7 @@ void epmp_read(rom_epmp_config_t *epmp) {
   CSR_READ(CSR_REG_PMPADDR15, &epmp->addr[15]);
 }
 
-void entropy_config_read(rom_entropy_config_t *entropy) {
+static void entropy_config_read(rom_entropy_config_t *entropy) {
   // We read the entropy and rng configs directly from the peripherals because
   // we want to evaluate the mubi values in the test harness.
   mmio_region_t entropy_src =
@@ -76,7 +76,7 @@ void entropy_config_read(rom_entropy_config_t *entropy) {
   entropy->edn = mmio_region_read32(edn, EDN_CTRL_REG_OFFSET);
 }
 
-status_t test_chip_specific_startup(ujson_t *uj) {
+static status_t test_chip_specific_startup(ujson_t *uj) {
   dif_sram_ctrl_t sram_ctrl;
   dif_otp_ctrl_t otp_ctrl;
   dif_lc_ctrl_t lc;
@@ -148,7 +148,7 @@ status_t test_chip_specific_startup(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (true) {
     test_command_t command;
     TRY(ujson_deserialize_test_command_t(uj, &command));

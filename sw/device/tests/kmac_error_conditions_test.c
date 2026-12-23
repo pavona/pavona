@@ -87,7 +87,7 @@ static const kmac_test_t kKmacTestVector = {
  *
  * @return OK or error.
  */
-status_t setup_keymgr(void) {
+static status_t setup_keymgr(void) {
   // Initialize keymgr and advance to the state specified by the loaded ROM.
   TRY(keymgr_testutils_initialize(&keymgr, &kmac));
 
@@ -99,7 +99,7 @@ status_t setup_keymgr(void) {
  *
  * @param kmac The KMAC handle.
  */
-void poll_sha3_idle_bit(const dif_kmac_t *kmac) {
+static void poll_sha3_idle_bit(const dif_kmac_t *kmac) {
   uint32_t reg;
   do {
     reg = mmio_region_read32(kmac->base_addr, KMAC_STATUS_REG_OFFSET);
@@ -111,7 +111,7 @@ void poll_sha3_idle_bit(const dif_kmac_t *kmac) {
  *
  * @param kmac The KMAC handle.
  */
-void poll_kmac_done_bit(const dif_kmac_t *kmac) {
+static void poll_kmac_done_bit(const dif_kmac_t *kmac) {
   uint32_t reg;
   do {
     reg = mmio_region_read32(kmac->base_addr, KMAC_INTR_STATE_REG_OFFSET);
@@ -136,8 +136,9 @@ void poll_kmac_done_bit(const dif_kmac_t *kmac) {
  * start KMAC.
  * @return OK or error.
  */
-status_t check_and_clear_error(const dif_kmac_t *kmac, dif_kmac_error_t exp_err,
-                               bool wait_done) {
+static status_t check_and_clear_error(const dif_kmac_t *kmac,
+                                      dif_kmac_error_t exp_err,
+                                      bool wait_done) {
   dif_kmac_error_t err;
   dif_kmac_operation_state_t kmac_operation_state;
   uint32_t info;
@@ -178,7 +179,7 @@ status_t check_and_clear_error(const dif_kmac_t *kmac, dif_kmac_error_t exp_err,
  *
  * @return OK or error.
  */
-status_t test_err_wait_timer_expired(void) {
+static status_t test_err_wait_timer_expired(void) {
   LOG_INFO("Testing ErrWaitTimerExpired error.");
 
   // Init the KMAC block.
@@ -267,7 +268,7 @@ status_t test_err_wait_timer_expired(void) {
  *
  * @return OK or error.
  */
-status_t test_err_incorrect_entropy_mode(void) {
+static status_t test_err_incorrect_entropy_mode(void) {
   LOG_INFO("Testing ErrIncorrectEntropyMode error.");
 
   // Re-init KMAC for the test.
@@ -308,7 +309,7 @@ status_t test_err_incorrect_entropy_mode(void) {
  *
  * @return OK or error.
  */
-status_t test_err_sw_hashing_without_entropy_ready(void) {
+static status_t test_err_sw_hashing_without_entropy_ready(void) {
   LOG_INFO("Testing ErrSwHashingWithoutEntropyReady error.");
 
   TRY(dif_kmac_init_from_dt(kDtKmac, &kmac));
@@ -403,7 +404,7 @@ status_t test_err_sw_hashing_without_entropy_ready(void) {
  *
  * @return OK or error.
  */
-status_t test_err_incorrect_fnc_name(void) {
+static status_t test_err_incorrect_fnc_name(void) {
   LOG_INFO("Testing kDifErrorIncorrectFunctionName error.");
   // Re-init KMAC for the test.
   TRY(dif_kmac_init_from_dt(kDtKmac, &kmac));
@@ -469,7 +470,7 @@ status_t test_err_incorrect_fnc_name(void) {
  *
  * @return OK or error.
  */
-status_t test_err_key_not_valid(void) {
+static status_t test_err_key_not_valid(void) {
   LOG_INFO("Testing ErrKeyNotValid error.");
   // Re-init KMAC for the test.
   TRY(dif_kmac_init_from_dt(kDtKmac, &kmac));
@@ -496,7 +497,7 @@ status_t test_err_key_not_valid(void) {
  *
  * @return OK or error.
  */
-status_t test_err_shadow_reg_update(void) {
+static status_t test_err_shadow_reg_update(void) {
   LOG_INFO("Testing shadow register update error.");
 
   // Init the KMAC block.
@@ -548,7 +549,7 @@ status_t test_err_shadow_reg_update(void) {
  *
  * @return OK or error.
  */
-status_t test_err_sw_cmd_sequence(void) {
+static status_t test_err_sw_cmd_sequence(void) {
   LOG_INFO("Testing kDifErrorSoftwareCommandSequence error.");
   uint32_t cmds[3] = {KMAC_CMD_CMD_VALUE_PROCESS, KMAC_CMD_CMD_VALUE_RUN,
                       KMAC_CMD_CMD_VALUE_DONE};
@@ -579,7 +580,7 @@ status_t test_err_sw_cmd_sequence(void) {
  *
  * @return OK or error.
  */
-status_t test_err_unexpected_mode_strength(void) {
+static status_t test_err_unexpected_mode_strength(void) {
   LOG_INFO("Testing ErrUnexpectedModeStrength error.");
 
   uint32_t misconfigured_strength[2] = {KMAC_CFG_SHADOWED_KSTRENGTH_VALUE_L128,
@@ -624,7 +625,7 @@ status_t test_err_unexpected_mode_strength(void) {
  *
  * @return OK or error.
  */
-status_t test_err_sw_issued_cmd_in_app(void) {
+static status_t test_err_sw_issued_cmd_in_app(void) {
   LOG_INFO("Testing ErrSwIssuedCmdInAppActive error.");
 
   // Configure KMAC with some config.
@@ -672,7 +673,7 @@ status_t test_err_sw_issued_cmd_in_app(void) {
  *
  * @return OK or error.
  */
-status_t test_err_sw_pushed_msg_fifo(void) {
+static status_t test_err_sw_pushed_msg_fifo(void) {
   LOG_INFO("Testing ErrSwPushedMsgFifo error.");
 
   // Instrument key manager to use the KMAC app interface.

@@ -164,7 +164,7 @@ const kmac_test_vector_t kKmacTestVector = {
  * This test checks that the KMAC block does not produce any errors and that
  * the hash counter behaves as expected.
  */
-status_t test_kmac_config(dif_kmac_config_t *test_case) {
+static status_t test_kmac_config(dif_kmac_config_t *test_case) {
   // The ENTROPY_REFRESH_THRESHOLD_SHADOWED register is 10 bits wide and cannot
   // be set to a value higher than kHashCntMax.
   TRY_CHECK(
@@ -246,7 +246,7 @@ status_t test_kmac_config(dif_kmac_config_t *test_case) {
   return OK_STATUS();
 }
 
-status_t test_kmac_entropy_stress(void) {
+static status_t test_kmac_entropy_stress(void) {
   LOG_INFO("Running KMAC entropy stress test...");
 
   for (size_t i = 0; i < kTestConfigCount; i++) {

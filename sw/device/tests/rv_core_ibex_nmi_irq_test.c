@@ -253,7 +253,7 @@ void ottf_external_isr(uint32_t *exc_info) { ext_irq_fired = true; }
 /**
  * Initialized all peripherals used in this test.
  */
-void init_peripherals(void) {
+static void init_peripherals(void) {
   static_assert(kDtRvCoreIbexCount >= 1, "This test requires an Ibex core");
   CHECK_DIF_OK(
       dif_rv_core_ibex_init_from_dt((dt_rv_core_ibex_t)0, &rv_core_ibex));

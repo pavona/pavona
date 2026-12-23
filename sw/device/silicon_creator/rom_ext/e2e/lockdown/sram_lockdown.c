@@ -12,7 +12,7 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t test_sram_lockdown(void) {
+static status_t test_sram_lockdown(void) {
   uint32_t exec, regwen;
 
   exec = abs_mmio_read32(TOP_EGRET_SRAM_CTRL_MAIN_REGS_BASE_ADDR +

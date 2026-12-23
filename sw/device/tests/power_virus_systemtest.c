@@ -996,7 +996,7 @@ static void configure_spi_host(const dif_spi_host_t *spi_host, bool enable) {
       bitfield_bit32_write(0, SPI_HOST_CONTROL_SPIEN_BIT, enable));
 }
 
-void configure_pattgen(void) {
+static void configure_pattgen(void) {
   for (size_t i = 0; i < ARRAYSIZE(pattgen_channels); ++i) {
     CHECK_DIF_OK(dif_pattgen_channel_set_enabled(&pattgen, pattgen_channels[i],
                                                  kDifToggleDisabled));
@@ -1015,7 +1015,7 @@ void configure_pattgen(void) {
   }
 }
 
-void configure_pwm(void) {
+static void configure_pwm(void) {
   CHECK_DIF_OK(
       dif_pwm_configure(&pwm, (dif_pwm_config_t){
                                   .clock_divisor = kPwmClockDivisor,

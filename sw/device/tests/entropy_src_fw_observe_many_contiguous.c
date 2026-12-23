@@ -69,7 +69,7 @@ static dif_edn_t edn1;
 /**
  * Determine whether the observe FIFO has overflowed.
  */
-bool entropy_src_fifo_has_overflowed(void) {
+static bool entropy_src_fifo_has_overflowed(void) {
   bool has_overflowed;
   CHECK_DIF_OK(
       dif_entropy_src_has_fifo_overflowed(&entropy_src, &has_overflowed));
@@ -89,7 +89,7 @@ static status_t let_observe_fifo_overflow(uint32_t timeout_usec) {
  * Determine whether health tested entropy bits have been dropped before the
  * postht FIFO due to conditioner back pressure.
  */
-bool postht_entropy_dropped(void) {
+static bool postht_entropy_dropped(void) {
   uint32_t recov_alert_sts;
   CHECK_DIF_OK(
       dif_entropy_src_get_recoverable_alerts(&entropy_src, &recov_alert_sts));
@@ -145,7 +145,7 @@ static status_t entropy_config(
  *
  * @param entropy An Entropy handle.
  */
-status_t firmware_override_observe(
+static status_t firmware_override_observe(
     uint32_t nr_samples, dif_entropy_src_single_bit_mode_t single_bit_mode,
     uint32_t timeout_usec, uint32_t repeat_count) {
   // Slow computation: do it once.

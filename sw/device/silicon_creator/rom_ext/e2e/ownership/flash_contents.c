@@ -13,7 +13,7 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t flash_contents_print(boot_log_t *boot_log) {
+static status_t flash_contents_print(boot_log_t *boot_log) {
   TRY(boot_log_check(boot_log));
   uint32_t *data =
       (uint32_t *)(TOP_EGRET_FLASH_CTRL_MEM_BASE_ADDR + boot_log->rom_ext_size);

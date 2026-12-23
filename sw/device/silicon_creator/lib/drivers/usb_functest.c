@@ -101,7 +101,7 @@ typedef enum test_req {
   kTestReqExit = 5,
 } test_req_t;
 
-void set_serialnumber(void) {
+static void set_serialnumber(void) {
   lifecycle_device_id_t dev;
   lifecycle_device_id_get(&dev);
   const char hex[] = "0123456789ABCDEF";
@@ -133,7 +133,7 @@ void set_serialnumber(void) {
   }
 }
 
-rom_error_t my_control(usb_setup_data_t *setup) {
+static rom_error_t my_control(usb_setup_data_t *setup) {
   switch (setup->request) {
     case kTestReqRandomize:
       base_printf("Randomize\r\n");
@@ -183,7 +183,8 @@ rom_error_t my_control(usb_setup_data_t *setup) {
   return kErrorOk;
 }
 
-void handler(void *ctx, uint8_t ep, usb_transfer_flags_t flags, void *data) {
+static void handler(void *ctx, uint8_t ep, usb_transfer_flags_t flags,
+                    void *data) {
   OT_DISCARD(ctx);
   if (flags & kUsbTransferFlagsSetupData) {
     usb_setup_data_t *setup = (usb_setup_data_t *)data;
@@ -225,7 +226,7 @@ void handler(void *ctx, uint8_t ep, usb_transfer_flags_t flags, void *data) {
   }
 }
 
-rom_error_t usb_test(void) {
+static rom_error_t usb_test(void) {
   set_serialnumber();
   usb_init();
   usb_ep_init(0x00, kUsbEpTypeControl, 0x40, handler, NULL);

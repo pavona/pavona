@@ -35,7 +35,7 @@ static const uint32_t kExpected_intr[] = {17, 18, 19, 20, 21,
                                           22, 25, 26, 27, 28};
 static uint32_t intr_index = 0;
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (true) {
     test_command_t command;
     TRY(ujson_deserialize_test_command_t(uj, &command));

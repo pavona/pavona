@@ -35,7 +35,7 @@ static const uint8_t kKeyShare1[16] = {
 };
 
 // Function to generate a new key based on provided index value
-void generate_new_key(dif_aes_key_share_t *key, int index) {
+static void generate_new_key(dif_aes_key_share_t *key, int index) {
   uint8_t new_key_share0[sizeof(kAesModesKey128)];
   // Generate new key share0 by XOR-ing base key with kKeyShare1*index
   for (size_t i = 0; i < sizeof(kAesModesKey128); ++i) {
@@ -46,7 +46,7 @@ void generate_new_key(dif_aes_key_share_t *key, int index) {
   memcpy(key->share1, kKeyShare1, sizeof(key->share1));
 }
 
-status_t execute_test(void) {
+static status_t execute_test(void) {
   bool aes_idle = false;
   bool input_ready = false;
   bool output_valid = false;

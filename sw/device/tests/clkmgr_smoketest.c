@@ -49,7 +49,8 @@ static void test_gateable_clocks(const dif_clkmgr_t *clkmgr,
  * Test that all 'hintable' clocks, indirectly controlled by software,
  * can have their hint toggled and status checked.
  */
-void test_hintable_clocks(const dif_clkmgr_t *clkmgr, size_t num_clocks) {
+static void test_hintable_clocks(const dif_clkmgr_t *clkmgr,
+                                 size_t num_clocks) {
   for (dif_clkmgr_hintable_clock_t clock = 0; clock < num_clocks; ++clock) {
     // Get the initial state of the hint for the clock The clock hint might be
     // enabled or disabled depending on reset behavior - either is fine for the

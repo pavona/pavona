@@ -397,7 +397,7 @@ status_t handle_sha3_sca_disable_masking(ujson_t *uj) {
  * @param msg Message.
  * @param msg_len Message length.
  */
-sha3_sca_error_t sha3_serial_absorb(const uint8_t *msg, size_t msg_len) {
+static sha3_sca_error_t sha3_serial_absorb(const uint8_t *msg, size_t msg_len) {
   // Start a new message.
   if (sha3_msg_start(kDifKmacModeSha3Len256) != kDifOk) {
     return sha3ScaAborted;

@@ -13,8 +13,8 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-void print_progress(const char *prefix, dif_aon_timer_t *aon_timer,
-                    ibex_timeout_t *timeout) {
+static void print_progress(const char *prefix, dif_aon_timer_t *aon_timer,
+                           ibex_timeout_t *timeout) {
   uint32_t count;
   CHECK_DIF_OK(dif_aon_timer_watchdog_get_count(aon_timer, &count));
   uint64_t elapsed = ibex_timeout_elapsed(timeout);

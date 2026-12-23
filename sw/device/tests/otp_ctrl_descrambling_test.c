@@ -44,8 +44,8 @@ static inline uint32_t lower(uint64_t dword) { return (uint32_t)dword; }
 
 static inline uint32_t upper(uint64_t dword) { return (uint32_t)(dword >> 32); }
 
-size_t compare_dword(const uint64_t *actual_arr, uint32_t part_idx,
-                     uint32_t dword_idx, uint64_t expected) {
+static size_t compare_dword(const uint64_t *actual_arr, uint32_t part_idx,
+                            uint32_t dword_idx, uint64_t expected) {
   const uint64_t actual = actual_arr[dword_idx];
   if (actual == expected) {
     return 0;
