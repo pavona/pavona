@@ -310,6 +310,7 @@ pavona_test(
 cc_library(
     name = "ast_program",
     srcs = ["ast_program.c"],
+    hdrs = ["ast_program.h"],
     deps = [
         ":flash_info_fields",
         "//hw/top_egret/sw/autogen:top_egret",
@@ -326,6 +327,7 @@ pavona_test(
     name = "ast_program_functest",
     srcs = [
         "ast_program.c",
+        "ast_program.h",
         "ast_program_functest.c",
     ],
     defines = [

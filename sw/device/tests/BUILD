@@ -7567,6 +7567,7 @@ pavona_test(
         "//sw/device/lib/runtime:log",
         "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ottf_main",
+        "//sw/device/silicon_creator/manuf/lib:sram_start_headers",
     ],
 )
 
@@ -7627,6 +7628,7 @@ pavona_test(
         "//sw/device/lib/testing/test_framework:ottf_test_config",
         "//sw/device/lib/testing/test_framework:status",
         "//sw/device/silicon_creator/lib/base:chip",
+        "//sw/device/silicon_creator/manuf/lib:sram_start_headers",
     ],
 )
 

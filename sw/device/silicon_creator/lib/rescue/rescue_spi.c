@@ -43,8 +43,6 @@ enum {
   kMailboxAddress = 0x800,
 };
 
-extern uint32_t spi_device_control(void);
-
 void dfu_transport_data(dfu_ctx_t *ctx, usb_dir_t dir, void *data, size_t len,
                         usb_transfer_flags_t flags) {
   if (dir & kUsbDirIn) {

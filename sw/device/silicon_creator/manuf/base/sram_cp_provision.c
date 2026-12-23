@@ -26,6 +26,7 @@
 #include "sw/device/silicon_creator/manuf/lib/flash_info_fields.h"
 #include "sw/device/silicon_creator/manuf/lib/individualize.h"
 #include "sw/device/silicon_creator/manuf/lib/otp_fields.h"
+#include "sw/device/silicon_creator/manuf/lib/sram_start.h"
 
 #include "hw/top/otp_ctrl_regs.h"  // Generated.
 #include "hw/top_egret/sw/autogen/top_egret.h"

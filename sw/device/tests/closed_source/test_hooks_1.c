@@ -6,6 +6,9 @@
 
 #include "sw/device/lib/runtime/log.h"
 
+bool manufacturer_pre_test_hook(void);
+bool manufacturer_post_test_hook(void);
+
 bool manufacturer_pre_test_hook(void) {
   LOG_INFO("Manufacturer pre-test hook running ...");
 

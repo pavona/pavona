@@ -49,6 +49,10 @@ typedef union u32x2 {
   int64_t full;
 } u32x2_t;
 
+int64_t _ot_builtin_lshift_i64(int64_t val, int32_t shift);
+int64_t _ot_builtin_rshift_i64(int64_t val, int32_t shift);
+int64_t _ot_builtin_ashift_i64(int64_t val, int32_t shift);
+
 int64_t _ot_builtin_lshift_i64(int64_t val, int32_t shift) {
   if (shift == 0) {
     return val;
@@ -147,6 +151,13 @@ int64_t __lshrdi3(int64_t val, int32_t shift);
 OT_WEAK
 OT_ALIAS("_ot_builtin_ashift_i64")
 int64_t __ashrdi3(int64_t val, int32_t shift);
+
+int64_t __divdi3(int64_t a, int64_t b);
+uint64_t __udivdi3(uint64_t a, uint64_t b);
+int64_t __moddi3(int64_t a, int64_t b);
+uint64_t __umoddi3(uint64_t a, uint64_t b);
+int64_t __divmoddi4(int64_t a, int64_t b, int64_t *rem);
+uint64_t __udivmoddi4(uint64_t a, uint64_t b, uint64_t *rem);
 
 extern noreturn void
 _ot_builtin_div64_intentionally_not_implemented_see_pull_11451(void);

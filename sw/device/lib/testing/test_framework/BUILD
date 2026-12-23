@@ -212,6 +212,7 @@ cc_library(
         "ottf_macros.h",
         "ottf_start.S",
     ],
+    hdrs = ["ottf_start.h"],
     target_compatible_with = [PAVONA_CPU],
     deps = [
         ":check",

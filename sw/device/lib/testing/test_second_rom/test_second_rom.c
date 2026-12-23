@@ -59,6 +59,8 @@ static inline uintptr_t rom_ext_vma_get(const manifest_t *manifest,
           (uintptr_t)_rom_ext_virtual_start_address);
 }
 
+bool second_rom_test_main(void);
+
 // `test_in_rom = True` tests can override this symbol to provide their own
 // rom tests. By default, it simply jumps into the OTTF's flash.
 OT_WEAK
@@ -118,6 +120,7 @@ bool second_rom_test_main(void) {
   abort();
 }
 
+void _second_rom_boot_start(void);
 void _second_rom_boot_start(void) {
   test_status_set(kTestStatusInBootRom);
   test_status_set(second_rom_test_main() ? kTestStatusPassed

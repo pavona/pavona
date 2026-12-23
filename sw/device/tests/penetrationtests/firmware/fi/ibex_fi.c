@@ -65,6 +65,9 @@ extern uint32_t increment_100x10(uint32_t start_value);
 
 extern uint32_t increment_100x1(uint32_t start_value);
 
+void increment_counter(void);
+void not_increment_counter(void);
+
 static str_fn_t increment_100x10_remapped = (str_fn_t)increment_100x10;
 static str_fn_t increment_100x1_remapped = (str_fn_t)increment_100x1;
 

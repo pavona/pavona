@@ -195,6 +195,8 @@ void ottf_timer_isr(uint32_t *exc_info) {
   abort();
 }
 
+bool ottf_console_flow_control_isr(uint32_t *exc_info);
+
 OT_WEAK
 bool ottf_console_flow_control_isr(uint32_t *exc_info) { return false; }
 

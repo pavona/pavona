@@ -10,6 +10,7 @@
 #include "sw/device/lib/testing/test_framework/ottf_console.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/silicon_creator/manuf/lib/sram_start.h"
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
 

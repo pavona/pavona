@@ -20,6 +20,8 @@ typedef struct {
 const static error_descriptor_t error_table[] = {
     DEFINE_ERRORS(ERROR_TABLE_ENTRY){}};
 
+size_t bfv_decoder(uint32_t bfv, uint8_t *buf, size_t buf_size);
+
 size_t bfv_decoder(uint32_t bfv, uint8_t *buf, size_t buf_size) {
   char *str = (char *)buf;
 

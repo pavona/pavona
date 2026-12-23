@@ -2,6 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/lib/testing/test_rom/test_rom.h"
+
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/base/abs_mmio.h"
 #include "sw/device/lib/base/bitfield.h"
@@ -289,6 +291,7 @@ bool rom_test_main(void) {
   abort();
 }
 
+void _boot_start(void);
 void _boot_start(void) {
   test_status_set(kTestStatusInBootRom);
   test_status_set(rom_test_main() ? kTestStatusPassed : kTestStatusFailed);

@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/silicon_creator/manuf/lib/ast_program.h"
+
 #include "sw/device/lib/base/abs_mmio.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/dif/dif_flash_ctrl.h"
@@ -27,7 +29,6 @@ static dif_uart_t uart0;
 // If we're running a unit test, we want to supply an AST writing function
 // and make the DIFs externally visible so the test program can verify
 // the written values and examine/modify the flash.
-extern void ast_write(uint32_t addr, uint32_t data);
 dif_flash_ctrl_state_t flash_state;
 dif_pinmux_t pinmux;
 dif_uart_t uart0;

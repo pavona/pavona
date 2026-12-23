@@ -87,6 +87,8 @@ static void set_mepc(uint32_t pc) { CSR_WRITE(CSR_REG_MEPC, pc); }
  * If operating correctly this test should only trigger exceptions. Interrupts
  * are therefore not recovered.
  */
+void rom_nmi_handler(void);
+void rom_interrupt_handler(void);
 void rom_nmi_handler(void) { wait_for_interrupt(); }
 void rom_interrupt_handler(void) { wait_for_interrupt(); }
 

@@ -20,6 +20,7 @@ void bare_metal_main(void) {
   }
 }
 
+void interrupt_handler(void);
 void interrupt_handler(void) { dbg_printf("Interrupt!\r\n"); }
 
 // We only need a single handler for all interrupts, but we want to

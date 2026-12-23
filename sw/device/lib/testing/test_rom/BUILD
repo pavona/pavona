@@ -193,6 +193,7 @@ cc_library(
         "test_rom.c",
         "test_rom_start.S",
     ],
+    hdrs = ["test_rom.h"],
     local_defines = pavona_if_ip(
         "flash_ctrl",
         ["HAS_FLASH_CTRL"],

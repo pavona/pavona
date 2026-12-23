@@ -12,6 +12,7 @@
 #include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/silicon_creator/manuf/lib/sram_start.h"
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
 

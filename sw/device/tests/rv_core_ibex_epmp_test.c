@@ -18,6 +18,7 @@
 #include "sw/device/lib/testing/test_framework/status.h"
 #include "sw/device/silicon_creator/lib/dbg_print.h"
 #include "sw/device/silicon_creator/lib/epmp_defs.h"
+#include "sw/device/silicon_creator/manuf/lib/sram_start.h"
 
 OTTF_DEFINE_TEST_CONFIG();
 
