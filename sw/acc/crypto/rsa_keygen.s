@@ -1709,7 +1709,7 @@ _check_prime_fail:
  *
  * The check for q is very similar to the check for p (see `check_p`), except
  * that we also need to ensure the value is not too close to p. Specifically,
- * we need to reject the value if |p-q| < 2^(nlen/2 - 100), where `nlen` is the
+ * we need to reject the value if |p-q| <= 2^(nlen/2 - 100), where `nlen` is the
  * size of the RSA public key. So, for RSA-2048, the bound is 2^(1024 - 100).
  *
  * Flags: Flags have no meaning beyond the scope of this subroutine.
@@ -1729,13 +1729,13 @@ _check_prime_fail:
  */
 .type check_q, @function
 check_q:
-  /* Clear flags for both groups. */
-  bn.sub   w31, w31, w31, FG0
-  bn.sub   w31, w31, w31, FG1
+  /* Set the borrow flag for both groups. */
+  bn.subi  w20, w31, 1, FG0
+  bn.subi  w20, w31, 1, FG1
 
-  /* Compute the last limbs of (p-q) and (q-p).
-       w22 <= (p - q) mod (2^(256*n)) >> (256*(n-1))
-       w23 <= (q - p) mod (2^(256*n)) >> (256*(n-1)) */
+  /* Compute the last limbs of (p-q-1) and (q-p-1).
+       w22 <= (p - q - 1) mod (2^(256*n)) >> (256*(n-1))
+       w23 <= (q - p - 1) mod (2^(256*n)) >> (256*(n-1)) */
   la       x7, rsa_p
   la       x8, rsa_q
   loop     x30, 4
@@ -1748,13 +1748,13 @@ check_q:
     /* w23, FG1.C <= q[i] - p[i] - FG1.C */
     bn.subb  w23, w21, w20, FG1
 
-  /* If p < q, then FG0.C will be set. Use the flag to select the last limb
-     that matches |p-q|.
-       w20 <= FG0.C ? w23 : w22 = (p - q) ? (q - p)[n-1] : (p - q)[n-1] */
-  bn.sel   w20, w23, w22, FG0.C
+  /* Select the last limb of |p-q|-1, or 0 if p == q.
+       w20 <= q <= p ? (p <= q ? 0 : w22) : w23 */
+  bn.sel   w20, w31, w22, FG0.C
+  bn.sel   w20, w20, w23, FG1.C
 
-  /* Get the highest 100 bits of |p - q|.
-       w20 <= w20 >> 156 = |p-q| >> (256*n - 100) */
+  /* Get the highest 100 bits of |p - q| - 1.
+       w20 <= w20 >> 156 = (|p-q| - 1) >> (256*n - 100) */
   bn.rshi  w20, w31, w20 >> 156
 
   /* Check if the highest 100 bits are 0 (we will need to fail if so).
