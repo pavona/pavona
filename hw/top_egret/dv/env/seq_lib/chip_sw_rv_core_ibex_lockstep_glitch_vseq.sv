@@ -222,8 +222,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     bit wait_for_inp_used;
     bit glitched_inp_used;
     string enable_cmp_path;
+    string lockstep_rst_n_path;
+    logic lockstep_rst_n;
     bit exp_alert_major_internal;
-    logic enable_cmp;
+    ibex_pkg::ibex_mubi_t enable_cmp;
     string alert_major_internal_path;
     logic alert_major_internal;
 
@@ -647,13 +649,20 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     enable_cmp_path = $sformatf("%s.enable_cmp_q", lockstep_path);
     // Sample port value prior to glitching.
     `DV_CHECK_FATAL(uvm_hdl_read(enable_cmp_path, orig_val_cmp))
+    // The comparison is off for as long as the lockstep is in reset.
+    lockstep_rst_n_path = $sformatf("%s.rst_ni", lockstep_path);
+    `DV_CHECK_FATAL(uvm_hdl_read(lockstep_rst_n_path, lockstep_rst_n))
 
     // Invert the bit randomly selected for glitching.
     glitched_val_cmp = orig_val_cmp ^ (1 << $urandom_range(3));
 
-    `DV_CHECK_FATAL(uvm_hdl_force(enable_cmp_path, glitched_val_cmp));
-    `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", enable_cmp_path, glitched_val_cmp),
-              UVM_LOW)
+    // Only glitch this signal while the comparison is on. A glitched off value counts as on, which
+    // starts the comparison before the delayed core outputs it compares have been loaded.
+    if ((orig_val_cmp & mask(ibex_pkg::IbexMuBiWidth)) == ibex_pkg::IbexMuBiOn) begin
+      `DV_CHECK_FATAL(uvm_hdl_force(enable_cmp_path, glitched_val_cmp));
+      `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", enable_cmp_path, glitched_val_cmp),
+                UVM_LOW)
+    end
 
     // Force the glitched value onto the port for one cycle, then release it again. This has to
     // happen in the clock cycle in which the glitched value was computed and the use of the input
@@ -738,8 +747,13 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
             cfg.chip_vif.cpu_clk_rst_if.wait_n_clks(1);
           end
         end
-        `DV_CHECK_NE_FATAL(enable_cmp, ibex_pkg::IbexMuBiOff,
-                          "Lockstep comparison disabled, which is illegal.")
+        // Read the value again after the last wait. The comparison is only allowed to be off if
+        // the glitch was injected while the lockstep was in reset.
+        `DV_CHECK_FATAL(uvm_hdl_read(enable_cmp_path, enable_cmp))
+        if (lockstep_rst_n) begin
+          `DV_CHECK_NE_FATAL(enable_cmp, ibex_pkg::IbexMuBiOff,
+                            "Lockstep comparison disabled, which is illegal.")
+        end
 
         // Calculate whether we expect a major alert.
         exp_alert_major_internal = 1'b0;
