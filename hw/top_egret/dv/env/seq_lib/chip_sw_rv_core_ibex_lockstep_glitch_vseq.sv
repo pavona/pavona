@@ -72,17 +72,20 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     )
   endtask
 
-  function automatic bit core_rf_read_used(string rf_port, bit lockstep_core);
-    logic used, rf_ren, rf_rd_wb_match, rf_write_wb;
+  function automatic bit core_rf_read_used(string rf_port, bit lockstep_core,
+                                           int unsigned bit_idx);
+    logic rf_ren, rf_rd_wb_match, rf_write_wb, forwarded;
     rf_ren = hdl_read_core_signal($sformatf("rf_ren_%s", rf_port), lockstep_core, 1);
     rf_rd_wb_match = hdl_read_core_signal($sformatf("rf_rd_%s_wb_match", rf_port),
                                           lockstep_core, 1);
     rf_write_wb = hdl_read_core_signal("rf_write_wb", lockstep_core, 1);
-    if (rf_port == "a") used = rf_ren && !rf_rd_wb_match;
-    // If not forwarding from writeback, the LSU gets the write data from Port b of the RF.
-    // This is then output on the data interface.
-    else used = (rf_ren && !rf_rd_wb_match) || !(rf_rd_wb_match && rf_write_wb);
-    return used;
+    // When forwarding from writeback, the core ignores the value read from the RF.
+    forwarded = rf_rd_wb_match && rf_write_wb;
+    // The LSU gets the write data from Port b of the RF and outputs it on the data interface,
+    // even if Ibex isn't doing a store. This only applies to the data bits.
+    if (rf_port == "b" && bit_idx < 32) return !forwarded;
+    // The remaining bits are only checked while the core reads the port.
+    return rf_ren && !forwarded;
   endfunction
 
   // Returns the name of the `ibex_lockstep` input that receives the same signal as the given input
@@ -117,10 +120,11 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     return (r0_dummy & mask(32)) == prim_secded_pkg::SecdedInv3932ZeroWord[31:0];
   endfunction
 
-  task automatic wait_core_rf_read_used(string rf_port, bit lockstep_core);
+  task automatic wait_core_rf_read_used(string rf_port, bit lockstep_core,
+                                        int unsigned bit_idx);
     `DV_SPINWAIT(
       forever begin
-        if (core_rf_read_used(rf_port, lockstep_core)) break;
+        if (core_rf_read_used(rf_port, lockstep_core, bit_idx)) break;
         @(cfg.chip_vif.cpu_clk_rst_if.cbn);
       end
     )
@@ -405,10 +409,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
             wait_core_signal_value("data_rvalid_i", glitch_lockstep_core, 1'b1, 1);
           end
           "rf_rdata_a_ecc_i": begin
-            wait_core_rf_read_used("a", glitch_lockstep_core);
+            wait_core_rf_read_used("a", glitch_lockstep_core, bit_idx);
           end
           "rf_rdata_b_ecc_i": begin
-            wait_core_rf_read_used("b", glitch_lockstep_core);
+            wait_core_rf_read_used("b", glitch_lockstep_core, bit_idx);
           end
           "ic_tag_rdata_i": begin
             wait_core_signal_value($sformatf("ic_tag_req_o[%0d]", unpacked_idx),
@@ -487,10 +491,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
                                  1'b1);
           end
           "rf_rdata_a_ecc_i": begin
-            glitched_inp_used = core_rf_read_used("a", glitch_lockstep_core);
+            glitched_inp_used = core_rf_read_used("a", glitch_lockstep_core, bit_idx);
           end
           "rf_rdata_b_ecc_i": begin
-            glitched_inp_used = core_rf_read_used("b", glitch_lockstep_core);
+            glitched_inp_used = core_rf_read_used("b", glitch_lockstep_core, bit_idx);
           end
           "ic_scr_key_valid_i": begin
             glitched_inp_used = core_ic_scr_key_used(glitch_lockstep_core);
