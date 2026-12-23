@@ -732,6 +732,8 @@ dual_cc_library(
             "//sw/device/lib/base:csr",
             "//sw/device/lib/base:abs_mmio",
             "//sw/device/lib/base:hardened",
+            "//sw/device/lib/base:hardened_memory",
+            "//sw/device/lib/base:random_order",
             "//hw/top:entropy_src_c_regs",
             "//hw/top:otp_ctrl_c_regs",
             "//hw/top:rv_core_ibex_c_regs",

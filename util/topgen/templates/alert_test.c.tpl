@@ -24,6 +24,7 @@ alert_peripheral_names = sorted({p.name for p in alert_peripherals})
 #include "sw/device/lib/testing/alert_handler_testutils.h"
 #include "sw/device/lib/testing/test_framework/FreeRTOSConfig.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_main.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
 #include "hw/top/alert_handler_regs.h"  // Generated.

@@ -2,6 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/silicon_creator/lib/irq_registers.h"
+
 #include "hw/top/dt/rstmgr.h"
 #ifdef HAS_FLASH_CTRL
 #include "hw/top/dt/flash_ctrl.h"

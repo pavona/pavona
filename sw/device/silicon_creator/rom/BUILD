@@ -591,6 +591,7 @@ legacy_rom_targets(
 pavona_test(
     name = "rom_epmp_test",
     srcs = [
+        "rom.h",
         "rom_epmp_test.c",
     ],
     # This test doesn't use the OTTF and can only run in verilator right now.

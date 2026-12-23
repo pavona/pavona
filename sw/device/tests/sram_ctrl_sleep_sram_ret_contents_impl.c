@@ -2,6 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/tests/sram_ctrl_sleep_sram_ret_contents_impl.h"
+
 #include "hw/top/dt/aon_timer.h"
 #include "hw/top/dt/pwrmgr.h"
 #include "hw/top/dt/rstmgr.h"
@@ -22,6 +24,7 @@
 #include "sw/device/lib/testing/sram_ctrl_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_alerts.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/silicon_creator/lib/drivers/retention_sram.h"
 
 enum {

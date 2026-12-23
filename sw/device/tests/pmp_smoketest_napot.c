@@ -7,6 +7,7 @@
 #include "sw/device/lib/runtime/irq.h"
 #include "sw/device/lib/runtime/pmp.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 // Usable PMP regions vary depending on different exectuion environments.

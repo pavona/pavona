@@ -15,6 +15,7 @@
 #include "sw/device/lib/testing/clkmgr_testutils.h"
 #include "sw/device/lib/testing/pwrmgr_testutils.h"
 #include "sw/device/lib/testing/rv_plic_testutils.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #ifdef HAS_SENSOR_CTRL
 #include "sw/device/lib/testing/sensor_ctrl_testutils.h"
 #endif

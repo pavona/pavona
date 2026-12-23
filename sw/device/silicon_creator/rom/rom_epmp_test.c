@@ -26,6 +26,7 @@
 #include "sw/device/silicon_creator/lib/drivers/epmp.h"
 #include "sw/device/silicon_creator/lib/drivers/uart.h"
 #include "sw/device/silicon_creator/lib/epmp_test_unlock.h"
+#include "sw/device/silicon_creator/rom/rom.h"
 
 #ifdef OPENTITAN_IS_EGRET
 #include "hw/top/dt/flash_ctrl.h"  // Generated.

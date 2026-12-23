@@ -5,6 +5,7 @@
 #include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/silicon_creator/lib/attestation.h"
+#include "sw/device/silicon_creator/lib/attestation_seed.h"
 #include "sw/device/silicon_creator/lib/drivers/flash_ctrl.h"
 
 OT_WARN_UNUSED_RESULT

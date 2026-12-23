@@ -16,6 +16,7 @@
 #include "sw/device/lib/testing/aon_timer_testutils.h"
 #include "sw/device/lib/testing/pwrmgr_testutils.h"
 #include "sw/device/lib/testing/rv_plic_testutils.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 
 #ifdef HAS_ADC_CTRL
 #include "hw/top/dt/adc_ctrl.h"

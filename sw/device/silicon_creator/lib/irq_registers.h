@@ -5,6 +5,8 @@
 #ifndef OPENTITAN_SW_DEVICE_SILICON_CREATOR_LIB_IRQ_REGISTERS_H_
 #define OPENTITAN_SW_DEVICE_SILICON_CREATOR_LIB_IRQ_REGISTERS_H_
 
+#include <stdint.h>
+
 /* Helpers to get register addresses in irq_asm.S . */
 
 /**

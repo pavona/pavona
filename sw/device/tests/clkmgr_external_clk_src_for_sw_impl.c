@@ -8,6 +8,8 @@
 // disabled and the clock counts are measured to confirm the frequencies are
 // back to what is expected when the external clock is not enabled.
 
+#include "sw/device/tests/clkmgr_external_clk_src_for_sw_impl.h"
+
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/dif/dif_base.h"
 #include "sw/device/lib/dif/dif_clkmgr.h"
