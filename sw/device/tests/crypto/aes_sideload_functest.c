@@ -246,6 +246,7 @@ static status_t sideload_clear_test(void) {
       .key_len = kAesKeyConfig.key_length,
       .key_shares = {share0, share1},
   };
+  key.checksum = aes_key_integrity_checksum(&key);
 
   // Construct the IV.
   aes_block_t iv;

@@ -65,6 +65,8 @@ OT_WARN_UNUSED_RESULT
 static status_t write_key(const aes_key_t key) {
   if (launder32(key.sideload) != kHardenedBoolFalse) {
     HARDENED_CHECK_EQ(key.sideload, kHardenedBoolTrue);
+    HARDENED_CHECK_EQ(aes_key_integrity_checksum_check(&key),
+                      kHardenedBoolTrue);
     // Nothing to be done; key must be separately loaded from keymgr.
     return OTCRYPTO_OK;
   }
@@ -85,6 +87,9 @@ static status_t write_key(const aes_key_t key) {
                      ibex_rnd32_read());
   }
   HARDENED_CHECK_EQ(i, kAesKeyWordLenMax);
+
+  // Check the integrity of the key written to the AES core.
+  HARDENED_CHECK_EQ(aes_key_integrity_checksum_check(&key), kHardenedBoolTrue);
 
   return spin_until(AES_STATUS_IDLE_BIT);
 }
