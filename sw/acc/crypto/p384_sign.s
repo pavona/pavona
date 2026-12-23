@@ -324,6 +324,10 @@ p384_sign:
   bn.mov    w4, w16
   bn.mov    w5, w17
 
+  /* Fail if r = 0 or d = 0 mod n, i.e. FG0.Z <= ([w5,w4] == 0) */
+  bn.or     w10, w4, w5
+  jal       x1, trigger_fault_if_fg0_z
+
   /* [w17, w16] <= k^(-1) * msg =
                    = (k*alpha)^(-1) * msg*alpha =
                    = [w3, w2]*[w1, w0] mod n */
@@ -348,6 +352,10 @@ p384_sign:
   bn.sel    w27, w25, w10, C
   bn.sel    w28, w26, w11, C
   bn.sub    w31, w31, w31  /* dummy instruction to clear flags */
+
+  /* Fail if s = 0, i.e. FG0.Z <= ([w28,w27] == 0) */
+  bn.or     w10, w27, w28
+  jal       x1, trigger_fault_if_fg0_z
 
   /* store s of signature in dmem: dmem[dptr_s] <= s = [w28, w27] */
   li        x2, 27
