@@ -564,8 +564,22 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // The path to the core unfortunately has to be duplicated for `$assertoff()` because that
         // system task only accepts literal strings.
         $assertoff(0, "tb.dut.top_egret.u_rv_core_ibex.u_core.gen_lockstep.u_ibex_lockstep");
+        // The bus adapters of the shadow core are outside of the lockstep. They count requests
+        // from the shadow core against responses for the main core, which no longer match up once
+        // the glitched shadow core issues different requests.
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_i_ibex_shadow_core.DontExceeedMaxReqs");
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_d_ibex_shadow_core.DontExceeedMaxReqs");
       end else begin
         $assertoff(0, "tb.dut.top_egret.u_rv_core_ibex.u_core.u_ibex_core");
+        // The shadow core keeps the original value of the input, so the two cores can issue
+        // different requests. The bus adapters of the shadow core count requests from the
+        // shadow core against responses for the main core, which then no longer match up.
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_i_ibex_shadow_core.DontExceeedMaxReqs");
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_d_ibex_shadow_core.DontExceeedMaxReqs");
       end
     end
 
