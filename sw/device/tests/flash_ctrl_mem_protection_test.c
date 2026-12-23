@@ -146,13 +146,16 @@ static const test_t kRegion[] = {
  * based on MP region properties and priority of each MP region.
  */
 static void test_mem_access(test_t region) {
-  uint32_t page_size = region.data_region.size;
+  uint32_t num_pages = region.data_region.size;
+  CHECK(num_pages <= ARRAYSIZE(region.randomdata));
+  CHECK(num_pages <= ARRAYSIZE(region.write_permission));
+  CHECK(num_pages <= ARRAYSIZE(region.read_permission));
   uintptr_t start_epage =
       (uintptr_t)(START_PAGE_ADDR +
                   FLASH_CTRL_PARAM_BYTES_PER_PAGE * region.page_start);
   uint32_t wdata[FLASH_CTRL_PARAM_BYTES_PER_PAGE / sizeof(uint32_t)];
 
-  for (uint32_t i = 0; i < page_size; i++) {
+  for (uint32_t i = 0; i < num_pages; i++) {
     for (size_t j = 0; j < ARRAYSIZE(wdata); j++)
       wdata[j] = region.randomdata[i] + j;
     if (region.write_permission[i]) {
@@ -219,8 +222,8 @@ bool test_main(void) {
         &flash, /*rd_en=*/true, /*prog_en=*/true, /*erase_en=*/true,
         /*scramble_en=*/false, /*ecc_en=*/false, /*high_endurance_en=*/false));
   }
-  // Program starts from kRegion[2], kRegion[1], and kRegion[0] in order.
-  for (int i = 2; i >= 0; i--) {
+  // Program starts from the last kRegion entry down to kRegion[0] in order.
+  for (int i = (int)ARRAYSIZE(kRegion) - 1; i >= 0; i--) {
     CHECK_DIF_OK(dif_flash_ctrl_set_data_region_properties(
         &flash, kRegion[i].region_index, kRegion[i].data_region));
     CHECK_DIF_OK(dif_flash_ctrl_set_data_region_enablement(
