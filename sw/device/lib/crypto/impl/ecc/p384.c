@@ -454,10 +454,12 @@ status_t p384_ecdsa_verify_finalize(const p384_ecdsa_signature_t *signature,
   // Read x_r (recovered R) out of ACC dmem.
   HARDENED_TRY(acc_dmem_read(kP384ScalarWords, kAccVarXr, x_r));
 
+  // Wipe DMEM.
+  HARDENED_TRY(acc_dmem_sec_wipe());
+
   *result = hardened_memeq(x_r, signature->r, kP384ScalarWords);
 
-  // Wipe DMEM.
-  return acc_dmem_sec_wipe();
+  return OTCRYPTO_OK;
 }
 
 status_t p384_ecdh_start(const p384_masked_scalar_t *private_key,

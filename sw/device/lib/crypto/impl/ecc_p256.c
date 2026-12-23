@@ -347,6 +347,11 @@ otcrypto_status_t otcrypto_ecdsa_p256_verify(
     const otcrypto_hash_digest_t message_digest,
     otcrypto_const_word32_buf_t signature, hardened_bool_t *verification_result,
     otcrypto_word32_buf_t recovered_r) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
   otcrypto_session_token_t session_token = 0;
   // Check the recovered R length (fail fast).
   if (launder32(recovered_r.len) != kP256ScalarWords) {
@@ -705,8 +710,12 @@ otcrypto_status_t otcrypto_ecdsa_p256_verify_async_finalize(
     otcrypto_const_word32_buf_t signature,
     otcrypto_session_token_t session_token,
     hardened_bool_t *verification_result, otcrypto_word32_buf_t recovered_r) {
-  if (verification_result == NULL || signature.data == NULL ||
-      recovered_r.data == NULL) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
+  if (signature.data == NULL || recovered_r.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
   // Check the recovered R length.
