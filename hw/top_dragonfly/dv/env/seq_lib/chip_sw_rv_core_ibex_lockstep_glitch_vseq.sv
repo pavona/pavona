@@ -596,6 +596,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // lead to failing assertions.
         "rf_raddr_a_o",
         "rf_raddr_b_o",
+        // A glitch in the value read from the register file can flip a branch, which changes the
+        // instruction fetch request.
+        "rf_rdata_a_ecc_i",
+        "rf_rdata_b_ecc_i",
         // Glitching the instruction cache tag or data may trigger an ECC error and cause the cache
         // to immediately refetch the corresponding address from memory. As a result, instr_req_o
         // may go high on the falling clock edge leading to failing assertions.
@@ -611,6 +615,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
               "tb.dut.top_dragonfly.u_xbar_main.tlul_assert_device_rv_dm__mem.gen_host");
           $assertoff(0,
               "tb.dut.top_dragonfly.u_xbar_main.tlul_assert_device_sram_ctrl_main__ram.gen_host");
+          // Once the two cores fetch different instructions, the shadow bus adapter counts requests
+          // from the shadow core against responses for the main core, which no longer match up.
+          $assertoff(0,
+              "tb.dut.top_dragonfly.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_i_ibex_shadow_core.DontExceeedMaxReqs");
         end
         "data_req_o",
         "data_we_o",
@@ -622,14 +630,6 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
           // The scoreboard cannot predict the response to a transfer that the glitch created.
           cfg.en_scb_tl_err_chk = 1'b0;
         end
-        // The RF read data obtained on Port b may feed into data_wdata_o even if Ibex isn't doing
-        // a store.
-        "rf_rdata_b_ecc_i": begin
-          if (glitched_inp_used) begin
-            $assertoff(0,
-                "tb.dut.top_dragonfly.u_xbar_main.tlul_assert_host_rv_core_ibex__cored.gen_device");
-          end
-        end
         // There are several SVAs inside ibex_top ensuring correct behavior of crash dump. When
         // glitching crash dump it's expected that one or multiple of these SVAs will fire.
         "crash_dump_o": begin
@@ -637,6 +637,13 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         end
         default: ;
       endcase
+
+      // The RF read data obtained on Port b may feed into data_wdata_o even if Ibex isn't doing
+      // a store.
+      if (port_name == "rf_rdata_b_ecc_i" && glitched_inp_used) begin
+        $assertoff(0,
+            "tb.dut.top_dragonfly.u_xbar_main.tlul_assert_host_rv_core_ibex__cored.gen_device");
+      end
 
       // A glitched transaction on the data interface because of a glitch cannot be predicted; the
       // assertion would not make sense for something we are testing.
