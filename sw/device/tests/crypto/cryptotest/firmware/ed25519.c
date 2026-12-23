@@ -18,7 +18,6 @@
 #define MODULE_ID MAKE_MODULE_ID('e', 'd', 'v')
 
 enum {
-  kEd25519PublicKeyBytes = 32,
   kEd25519PrivateKeyBytes = 32,
   kEd25519SignatureWords = 512 / 32,
 };
@@ -43,7 +42,8 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
   TRY(ujson_deserialize_cryptotest_ed25519_public_key_t(uj, &uj_public_key));
 
   // Set up the public key.
-  uint32_t pk_data[kEd25519PublicKeyBytes / sizeof(uint32_t)];
+  uint32_t
+      pk_data[OT_CEIL_DIV(ED25519_CMD_MAX_PUBLIC_KEY_BYTES, sizeof(uint32_t))];
   memset(pk_data, 0, sizeof(pk_data));
   memcpy(pk_data, uj_public_key.pk, uj_public_key.pk_len);
   otcrypto_unblinded_key_t public_key = {
@@ -159,7 +159,8 @@ static status_t handle_ed25519_siggen(ujson_t *uj) {
 
   // Verify the signature we just produced.
   if (status_ok(status)) {
-    uint32_t pk_data[kEd25519PublicKeyBytes / sizeof(uint32_t)];
+    uint32_t pk_data[OT_CEIL_DIV(ED25519_CMD_MAX_PUBLIC_KEY_BYTES,
+                                 sizeof(uint32_t))];
     memset(pk_data, 0, sizeof(pk_data));
     memcpy(pk_data, uj_data.pk, uj_data.pk_len);
     otcrypto_unblinded_key_t public_key = {
