@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -174,11 +175,12 @@ status_t flash_ctrl_testutils_write(
     dif_flash_ctrl_state_t *flash_state, uint32_t byte_address,
     uint32_t partition_id, const uint32_t *data,
     dif_flash_ctrl_partition_type_t partition_type, uint32_t word_count) {
-  // Cannot program partial words.
+  // Cannot program partial uint32_t words.
   // TODO: lowrisc/opentitan#13773 for more details.
   // When 13773 is supported, programs to non-scrambled or ecc enabled
   // pages can support byte writes.  While programs to scrambled or ecc
-  // enabled pages can support only flash item writes.
+  // enabled pages can support only
+  // flash word (FLASH_CTRL_PARAM_BYTES_PER_WORD bytes) writes.
   if (byte_address & (sizeof(uint32_t) - 1)) {
     LOG_ERROR("Unaligned address 0x%x", byte_address);
     return INVALID_ARGUMENT();
@@ -200,7 +202,7 @@ status_t flash_ctrl_testutils_write(
   status_t status = OK_STATUS();
   while (words_written < word_count) {
     // Writes must not cross programming resolution window boundaries, which
-    // occur at every prog_window_size words.
+    // occur at every prog_window_size uint32_t words.
     uint32_t window_limit =
         ((word_address + prog_window_size) & prog_window_mask) - word_address;
     uint32_t words_remaining = word_count - words_written;

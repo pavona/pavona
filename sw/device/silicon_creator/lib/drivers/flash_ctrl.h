@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 #ifndef OPENTITAN_SW_DEVICE_SILICON_CREATOR_LIB_DRIVERS_FLASH_CTRL_H_
@@ -182,7 +183,7 @@ enum {
 };
 
 /**
- * Value of a word in flash after erase.
+ * Value of a uint32_t word in flash after erase.
  */
 enum {
   kFlashCtrlErasedWord = UINT32_MAX,
@@ -296,13 +297,14 @@ void flash_ctrl_error_code_get(flash_ctrl_error_code_t *error_code);
 /**
  * Reads data from the data partition.
  *
- * The flash controller will truncate to the closest, lower word aligned
- * address. For example, if 0x13 is supplied, the controller will perform a read
- * at address 0x10.
+ * The flash controller will truncate to the closest, lower uint32_t word
+ * aligned address. For example, if 0x13 is supplied, the controller will
+ * perform a read at address 0x10.
  *
  * @param addr Address to read from.
- * @param word_count Number of bus words to read.
- * @param[out] data Buffer to store the read data. Must be word aligned.
+ * @param word_count Number of uint32_t words to read.
+ * @param[out] data Buffer to store the read data. Must be uint32_t word
+ *     aligned.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
@@ -312,14 +314,15 @@ rom_error_t flash_ctrl_data_read(uint32_t addr, uint32_t word_count,
 /**
  * Reads data from an information page.
  *
- * The flash controller will truncate to the closest, lower word aligned
- * address. For example, if 0x13 is supplied, the controller will start reading
- * at address 0x10.
+ * The flash controller will truncate to the closest, lower uint32_t word
+ * aligned address. For example, if 0x13 is supplied, the controller will
+ * start reading at address 0x10.
  *
  * @param info_page Information page to read from.
  * @param offset Offset from the start of the page.
- * @param word_count Number of bus words to read.
- * @param[out] data Buffer to store the read data. Must be word aligned.
+ * @param word_count Number of uint32_t words to read.
+ * @param[out] data Buffer to store the read data. Must be uint32_t word
+ *     aligned.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
@@ -331,14 +334,15 @@ rom_error_t flash_ctrl_info_read(const flash_ctrl_info_page_t *info_page,
  * Reads data from an information page, returning all zeros if a read error code
  * is encountered.
  *
- * The flash controller will truncate to the closest, lower word aligned
- * address. For example, if 0x13 is supplied, the controller will start reading
- * at address 0x10.
+ * The flash controller will truncate to the closest, lower uint32_t word
+ * aligned address. For example, if 0x13 is supplied, the controller will
+ * start reading at address 0x10.
  *
  * @param info_page Information page to read from.
  * @param offset Offset from the start of the page.
- * @param word_count Number of bus words to read.
- * @param[out] data Buffer to store the read data. Must be word aligned.
+ * @param word_count Number of uint32_t words to read.
+ * @param[out] data Buffer to store the read data. Must be uint32_t word
+ *     aligned.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
@@ -358,13 +362,13 @@ void flash_ctrl_info_lock(const flash_ctrl_info_page_t *info_page);
 /**
  * Writes data to the data partition.
  *
- * The flash controller will truncate to the closest, lower word aligned
- * address. For example, if 0x13 is supplied, the controller will start writing
- * at address 0x10.
+ * The flash controller will truncate to the closest, lower uint32_t word
+ * aligned address. For example, if 0x13 is supplied, the controller will
+ * start writing at address 0x10.
  *
  * @param addr Address to write to.
- * @param word_count Number of bus words to write.
- * @param data Data to write. Must be word aligned.
+ * @param word_count Number of uint32_t words to write.
+ * @param data Data to write. Must be uint32_t word aligned.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT
@@ -374,14 +378,14 @@ rom_error_t flash_ctrl_data_write(uint32_t addr, uint32_t word_count,
 /**
  * Writes data to an information page.
  *
- * The flash controller will truncate to the closest, lower word aligned
- * address. For example, if 0x13 is supplied, the controller will start writing
- * at address 0x10.
+ * The flash controller will truncate to the closest, lower uint32_t word
+ * aligned address. For example, if 0x13 is supplied, the controller will
+ * start writing at address 0x10.
  *
  * @param info_page Information page to write to.
  * @param offset Offset from the start of the page.
- * @param word_count Number of bus words to write.
- * @param data Data to write. Must be word aligned.
+ * @param word_count Number of uint32_t words to write.
+ * @param data Data to write. Must be uint32_t word aligned.
  * @return Result of the operation.
  */
 OT_WARN_UNUSED_RESULT

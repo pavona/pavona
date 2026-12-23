@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -144,7 +145,8 @@ extern const flash_info_field_t kFlashInfoFieldAttestationKeyGenVersion;
  * @param flash_state Flash controller instance.
  * @param field Flash info field information.
  * @param[out] data_out Output buffer.
- * @param num_words Number of words to read from flash and write to `data_out`.
+ * @param num_words Number of uint32_t words to read from flash and write to
+ *     `data_out`.
  * @return The result of the operation.
  */
 OT_WARN_UNUSED_RESULT
@@ -161,7 +163,8 @@ status_t manuf_flash_info_field_read(dif_flash_ctrl_state_t *flash_state,
  * @param flash_state Flash controller instance.
  * @param field Flash info field information.
  * @param data_in Input buffer.
- * @param num_words Number of words to read from flash and write to `data_out`.
+ * @param num_words Number of uint32_t words to read from `data_in` and write
+ *     to flash.
  * @param erase_page_before_write Whether to erase the page before writing it.
  * @return The result of the operation.
  */

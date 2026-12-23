@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -146,8 +147,8 @@ status_t flash_ctrl_testutils_erase_page(
 /**
  * Programs the flash starting from byte_address.
  * The write is broken into as many transactions as required for the supplied
- * word_count such that the program resolution is not exceeded in any
- * transaction.
+ * word_count (uint32_t words) such that the program resolution is not exceeded
+ * in any transaction.
  * Returns the result of transaction_end.
  *
  * @param flash_state A flash_ctrl state handle.
