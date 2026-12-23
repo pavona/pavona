@@ -396,7 +396,9 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (private_key->keyblob_length != sizeof(rsa_2048_private_key_t) ||
-          p.len != kRsa2048NumWords / 2) {
+          p.len != kRsa2048NumWords / 2 || is_even(p.data[0]) ||
+          is_even(q.data[0]) || (p.data[kRsa2048NumWords / 2 - 1] >> 31) != 1 ||
+          (q.data[kRsa2048NumWords / 2 - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_2048_private_key_t *sk =
@@ -410,7 +412,9 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
     }
     case kOtcryptoRsaSize3072: {
       if (private_key->keyblob_length != sizeof(rsa_3072_private_key_t) ||
-          p.len != kRsa3072NumWords / 2) {
+          p.len != kRsa3072NumWords / 2 || is_even(p.data[0]) ||
+          is_even(q.data[0]) || (p.data[kRsa3072NumWords / 2 - 1] >> 31) != 1 ||
+          (q.data[kRsa3072NumWords / 2 - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_3072_private_key_t *sk =
@@ -424,7 +428,9 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
     }
     case kOtcryptoRsaSize4096: {
       if (private_key->keyblob_length != sizeof(rsa_4096_private_key_t) ||
-          p.len != kRsa4096NumWords / 2) {
+          p.len != kRsa4096NumWords / 2 || is_even(p.data[0]) ||
+          is_even(q.data[0]) || (p.data[kRsa4096NumWords / 2 - 1] >> 31) != 1 ||
+          (q.data[kRsa4096NumWords / 2 - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_4096_private_key_t *sk =
