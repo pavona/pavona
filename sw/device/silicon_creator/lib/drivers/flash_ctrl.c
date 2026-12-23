@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -121,11 +122,11 @@ static void transaction_start(transaction_params_t params) {
 }
 
 /**
- * Copies `word_count` words from the read FIFO to the given buffer.
+ * Copies `word_count` uint32_t words from the read FIFO to the given buffer.
  *
  * Large reads may create back pressure.
  *
- * @param word_count Number of words to read from the FIFO.
+ * @param word_count Number of uint32_t words to read from the FIFO.
  * @param[out] data Output buffer.
  */
 static void fifo_read(size_t word_count, void *data) {
@@ -141,11 +142,11 @@ static void fifo_read(size_t word_count, void *data) {
 }
 
 /**
- * Copies `word_count` words from the given buffer to the program FIFO.
+ * Copies `word_count` uint32_t words from the given buffer to the program FIFO.
  *
  * Large writes may create back pressure.
  *
- * @param word_count Number of words to write to the FIFO.
+ * @param word_count Number of uint32_t words to write to the FIFO.
  * @param data Input buffer.
  */
 static void fifo_write(size_t word_count, const void *data) {
@@ -186,7 +187,7 @@ static rom_error_t wait_for_done(rom_error_t error) {
  *
  * @param addr Full byte address to write to.
  * @param partition The partition to write to.
- * @param word_count Number of bus words to write.
+ * @param word_count Number of uint32_t words to write.
  * @param data Data to write.
  * @param error Error code to return in case of a flash controller error.
  * @return Result of the operation.
@@ -199,7 +200,7 @@ static rom_error_t write(uint32_t addr, flash_ctrl_partition_t partition,
     kWindowWordCount = FLASH_CTRL_PARAM_REG_BUS_PGM_RES_BYTES / sizeof(uint32_t)
   };
 
-  // Find the number of words that can be written in the first window.
+  // Find the number of uint32_t words that can be written in the first window.
   uint32_t window_word_count =
       kWindowWordCount - ((addr / sizeof(uint32_t)) % kWindowWordCount);
   while (word_count > 0) {

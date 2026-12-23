@@ -1,4 +1,5 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
@@ -35,7 +36,7 @@ typedef struct dif_flash_ctrl_state {
 
   /* Private members below. */
 
-  /** Number of words remaining for the current transaction. */
+  /** Number of uint32_t words remaining for the current transaction. */
   uint32_t words_remaining;
   /** Whether a transaction is pending completion. */
   bool transaction_pending;
@@ -257,13 +258,13 @@ typedef enum dif_flash_ctrl_partition_type {
 } dif_flash_ctrl_partition_type_t;
 
 typedef enum dif_flash_ctrl_operation {
-  /** Read the specified number of words. */
+  /** Read the specified number of uint32_t words. */
   kDifFlashCtrlOpRead = 0,
-  /** Program the specified number of words (normal mode). */
+  /** Program the specified number of uint32_t words (normal mode). */
   kDifFlashCtrlOpProgram = 1,
   /**
-   * Program the specified number of words in repair mode. Support for this
-   * mode depends on the underlying flash technology. See
+   * Program the specified number of uint32_t words in repair mode. Support for
+   * this mode depends on the underlying flash technology. See
    * `dif_flash_ctrl_supports_repair_operation`.
    */
   kDifFlashCtrlOpProgramRepair = 5,
@@ -291,9 +292,10 @@ typedef struct dif_flash_ctrl_transaction {
   /**
    * Byte address (in the flash address space) to start the operation.
    *
-   * For operations at a granularity of words, the flash controller will
-   * truncate to the closest, lower word aligned address. For example, if 0x13
-   * is supplied for a read, the controller will perform a read at address 0x10.
+   * For operations at a granularity of uint32_t words, the flash controller
+   * will truncate to the closest, lower uint32_t word aligned address. For
+   * example, if 0x13 is supplied for a read, the controller will perform a read
+   * at address 0x10.
    *
    * Similarly, for page erase and bank erase operations, the flash controller
    * will truncate to the closest lower page-aligned or bank-aligned address,
@@ -330,9 +332,9 @@ dif_result_t dif_flash_ctrl_start(dif_flash_ctrl_state_t *handle,
  * Start a flash controller operation, with fewer safeguards. (unsafe version)
  *
  * Unlike `dif_flash_ctrl_start()`, this variant does not check whether the info
- * partition id is valid, whether the word count is valid, or whether the FIFOs
- * have been emptied. This function is intended to be used to trigger errors on
- * purpose, for testing the hardware responses.
+ * partition id is valid, whether the uint32_t word count is valid, or whether
+ * the FIFOs have been emptied. This function is intended to be used to trigger
+ * errors on purpose, for testing the hardware responses.
  *
  * Note that not all underlying flash memory supports the
  * `kDifFlashCtrlOpProgramRepair` operation. When specifying this in the `op`,
@@ -378,8 +380,8 @@ dif_result_t dif_flash_ctrl_get_erase_suspend_status(
  * This function is primarily for testing hardware error responses. If you are
  * not specifically trying to force an error, consider
  * `dif_flash_ctrl_prog_fifo_push()` instead. This function does not check if a
- * program transaction has begun, nor if the number of words would exceed the
- * size of the current transaction.
+ * program transaction has begun, nor if the number of uint32_t words would
+ * exceed the size of the current transaction.
  *
  * Attempts to write the contents of `data` to the program FIFO without
  * consideration for the current controller state.
@@ -388,7 +390,7 @@ dif_result_t dif_flash_ctrl_get_erase_suspend_status(
  * flash controller completed this transaction successfully.
  *
  * @param handle flash controller device to push data to.
- * @param word_count The number of words to write.
+ * @param word_count The number of uint32_t words to write.
  * @param data The data to write.
  * @return `kDifBadArg` if `handle` or `data` are null. `kDifOk` otherwise.
  */
@@ -405,8 +407,8 @@ dif_result_t dif_flash_ctrl_prog_fifo_push_unsafe(
  *
  * The following conditions are also required:
  *   - `data` must reference a contiguous, allocated, readable region of at
- *     least `word_count` words, violation of this will produce undefined
- *     behavior.
+ *     least `word_count` uint32_t words, violation of this will produce
+ *     undefined behavior.
  *   - The first call to this function after starting the program transaction
  *     the same `word_count` must not exceed what was supplied at the start of
  *     the program transaction.
@@ -422,9 +424,9 @@ dif_result_t dif_flash_ctrl_prog_fifo_push_unsafe(
  * flash controller completed this transaction successfully.
  *
  * @param handle flash controller device to push data to.
- * @param word_count The number of words to write.
+ * @param word_count The number of uint32_t words to write.
  * @param data The data to write.
- * program FIFO, will contain the number of words pushed.
+ * program FIFO, will contain the number of uint32_t words pushed.
  * @return `kDifBadArg` if `handle` or `data` are null or if the value of
  * `word_count` is illegal. `kDifError` if a program transaction was not
  * started. `kDifOk` otherwise.
@@ -441,16 +443,16 @@ dif_result_t dif_flash_ctrl_prog_fifo_push(dif_flash_ctrl_state_t *handle,
  * not specifically trying to force an error, consider
  * `dif_flash_ctrl_read_fifo_pop()` instead. This function does not check if a
  * transaction is currently in progress, nor if this would cause a read beyond
- * the number of words for the current operation.
+ * the number of uint32_t words for the current operation.
  *
- * Attempts to read `word_count` words from the read FIFO without consideration
- * for the current controller state.
+ * Attempts to read `word_count` uint32_t words from the read FIFO without
+ * consideration for the current controller state.
  *
  * It is up to the caller to call `dif_flash_ctrl_end()` to ensure the
  * flash controller completed this transaction successfully.
  *
  * @param handle flash controller device to push data to.
- * @param word_count The number of words to read.
+ * @param word_count The number of uint32_t words to read.
  * @param data_out The region in memory to store the data read off the FIFO.
  * @return `kDifBadArg` if `handle` or `data` are null. `kDifOk` otherwise.
  */
@@ -462,12 +464,12 @@ dif_result_t dif_flash_ctrl_read_fifo_pop_unsafe(dif_flash_ctrl_state_t *handle,
 /**
  * Read data from the read FIFO.
  *
- * Attempts to read `word_count` words from the read FIFO.
+ * Attempts to read `word_count` uint32_t words from the read FIFO.
  *
  * The following conditions are required:
  *   - `data_out` must reference a contiguous, allocated, writable region of at
- *     least `word_count` words, violation of this will produce undefined
- *     behavior.
+ *     least `word_count` uint32_t words, violation of this will produce
+ *     undefined behavior.
  *   - The first call to this function after starting the program transaction
  *     the same `word_count` must not exceed what was supplied at the start of
  * the read transaction.
@@ -483,9 +485,9 @@ dif_result_t dif_flash_ctrl_read_fifo_pop_unsafe(dif_flash_ctrl_state_t *handle,
  * flash controller completed this transaction successfully.
  *
  * @param handle flash controller device to pull data from.
- * @param word_count The number of words to read.
+ * @param word_count The number of uint32_t words to read.
  * @param data_out The region in memory to store the data read off the FIFO.
- * @param words_read_out Out-parameter, the number of words read.
+ * @param words_read_out Out-parameter, the number of uint32_t words read.
  * @return `kDifBadArg` if `handle` or `data_out` are null, or if the value of
  * `word_count` is illegal. `kDifOk` otherwise.
  */
@@ -585,8 +587,8 @@ typedef struct dif_flash_ctrl_output {
  * @param out Out parameter. Contains the transaction status and error codes.
  * @return `kDifBadArg` if `handle` or `out` are null, `kDifError` if no
  * transaction was pending, `kDifUnavailable` if the controller is still
- * processing the transaction, `kDifIpFifoFull` if there are still words
- * remaining for the FIFOs, and `kDifOk` otherwise.
+ * processing the transaction, `kDifIpFifoFull` if there are still uint32_t
+ * words remaining for the FIFOs, and `kDifOk` otherwise.
  */
 OT_WARN_UNUSED_RESULT
 dif_result_t dif_flash_ctrl_end(dif_flash_ctrl_state_t *handle,
