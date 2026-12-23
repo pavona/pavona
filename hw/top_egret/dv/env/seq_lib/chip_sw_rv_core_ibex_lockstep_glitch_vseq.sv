@@ -101,6 +101,22 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     return (inval_state == 2'b01 /* AWAIT_SCRAMBLE_KEY */);
   endfunction
 
+  // Returns whether register 0 of the given core reads as zero for dummy instructions as well. The
+  // register file keeps a separate value for them, which only a dummy instruction can change.
+  function automatic bit core_dummy_r0_is_zero(bit lockstep_core);
+    val_t r0_dummy;
+    string r0_dummy_path = lockstep_core ?
+        $sformatf("%s.gen_shadow_regfile_ff.register_file_shadow_i.g_dummy_r0.rf_r0_q",
+                  lockstep_path) :
+        $sformatf("%s.gen_regfile_ff.register_file_i.g_dummy_r0.rf_r0_q", ibex_top_path);
+    `DV_CHECK_FATAL(uvm_hdl_read(r0_dummy_path, r0_dummy))
+    // The shadow register file only stores the check bits and the main one only the data bits.
+    if (lockstep_core) begin
+      return (r0_dummy & mask(7)) == prim_secded_pkg::SecdedInv3932ZeroWord[38:32];
+    end
+    return (r0_dummy & mask(32)) == prim_secded_pkg::SecdedInv3932ZeroWord[31:0];
+  endfunction
+
   task automatic wait_core_rf_read_used(string rf_port, bit lockstep_core);
     `DV_SPINWAIT(
       forever begin
@@ -521,6 +537,13 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
 
     `ASSERT_I(GlitchedInpUsedKnown_A, !$isunknown(glitched_inp_used))
 
+    // A flip of `dummy_instr_id_o` makes register 0 read as the value stored for dummy
+    // instructions for one cycle. The flip only stays without effect while that value is zero.
+    if (port_name == "dummy_instr_id_o") begin
+      `DV_CHECK_FATAL(core_dummy_r0_is_zero(glitch_lockstep_core),
+                      "Register 0 reads as a nonzero value for dummy instructions.")
+    end
+
     // Sample port value prior to glitching.
     `DV_CHECK_FATAL(uvm_hdl_read(glitch_path, orig_val))
 
@@ -731,6 +754,11 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
             `uvm_info(`gfn, "Expecting no internal major alert because glitched input is not used.",
                       UVM_LOW)
           end
+        end else if (port_name == "dummy_instr_id_o") begin
+          // The lockstep does not compare this output, and the flip has no effect on the core.
+          exp_alert_major_internal = 1'b0;
+          `uvm_info(`gfn, "Expecting no internal major alert because the glitch has no effect.",
+                    UVM_LOW)
         end else begin
           // Always expect a major alert for a glitched output.
           exp_alert_major_internal = 1'b1;
