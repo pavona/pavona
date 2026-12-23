@@ -252,7 +252,8 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
       '{"data_we_o",               1, "", 0, 0},
       '{"data_be_o",               1, "", 0, 0},
       '{"data_addr_o",            32, "", 0, 0},
-      '{"data_wdata_o",            0, "MemDataWidth", 0, 0},
+      // The lockstep only compares the 32 data bits of `data_wdata_o`.
+      '{"data_wdata_o",           32, "", 0, 0},
       '{"data_rdata_i",            0, "MemDataWidth", 0, 0},
       '{"data_err_i",              1, "", 0, 0},
       '{"dummy_instr_id_o",        1, "", 0, 0},
