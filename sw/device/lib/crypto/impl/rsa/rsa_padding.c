@@ -316,47 +316,45 @@ static status_t hash(otcrypto_hash_mode_t hash_mode, const uint8_t *message,
  * Mask generation function MGF1 (RFC 8017, appendix B.2.1).
  *
  * The `mask` parameter is 32-bit aligned because this makes it more secure and
- * efficient to operate and compare with the mask. However, the mask length is
- * not necessarily a multiple of the word size. This routine guarantees that
- * any extra bytes at the end of the mask will be initialized, but does not
- * make any guarantees about their values.
+ * efficient to operate and compare with the mask. A caller that needs a mask
+ * whose byte-length is not a multiple of the word size should round up and
+ * ignore the extra bytes at the end.
  *
  * @param hash_mode Hash function to use.
  * @param seed Seed data.
  * @param seed_len Length of seed data in bytes.
- * @param mask_len Intended byte-length of the mask.
- * @param[out] mask Destination buffer for mask.
+ * @param mask_wordlen Length of the mask in 32-bit words.
+ * @param[out] mask Destination buffer for mask (`mask_wordlen` words).
  * @return Result of the operation (OK or error).
  */
 OT_WARN_UNUSED_RESULT
 static status_t mgf1(otcrypto_hash_mode_t hash_mode, const uint8_t *seed,
-                     size_t seed_len, size_t mask_len, uint32_t *mask) {
+                     size_t seed_len, size_t mask_wordlen, uint32_t *mask) {
   size_t digest_wordlen;
   HARDENED_TRY(digest_wordlen_get(hash_mode, &digest_wordlen));
-  size_t digest_bytelen = digest_wordlen * sizeof(uint32_t);
 
   HARDENED_CHECK_LE(seed_len, kRsa4096NumBytes);
   size_t hash_input_len = seed_len + sizeof(uint32_t);
   uint8_t hash_input[kRsa4096NumBytes + sizeof(uint32_t)];
   memcpy(hash_input, seed, seed_len);
   uint32_t i = 0;
-  while (launderw(0) < launderw(mask_len)) {
+  while (launderw(0) < launderw(mask_wordlen)) {
     uint32_t ctr = __builtin_bswap32(i);
     memcpy(hash_input + seed_len, &ctr, sizeof(uint32_t));
-    if (mask_len < digest_bytelen) {
+    if (mask_wordlen < digest_wordlen) {
       // Digest won't fit in mask (last iteration). Use a temporary buffer.
       uint32_t digest[kHmacMaxDigestWords];
       HARDENED_TRY(hash(hash_mode, hash_input, hash_input_len, digest));
-      hardened_memcpy(mask, digest, ceil_div(mask_len, sizeof(uint32_t)));
-      mask_len = 0;
+      hardened_memcpy(mask, digest, mask_wordlen);
+      mask_wordlen = 0;
     } else {
       HARDENED_TRY(hash(hash_mode, hash_input, hash_input_len, mask));
-      mask_len -= digest_bytelen;
+      mask_wordlen -= digest_wordlen;
     }
     mask += digest_wordlen;
     i++;
   }
-  HARDENED_CHECK_EQ(mask_len, 0);
+  HARDENED_CHECK_EQ(mask_wordlen, 0);
 
   return OTCRYPTO_OK;
 }
@@ -446,7 +444,7 @@ status_t rsa_padding_pss_encode(const otcrypto_hash_digest_t message_digest,
   // Compute the mask.
   uint32_t mask[kRsa4096NumWords];
   HARDENED_TRY(mgf1(message_digest.mode, (unsigned char *)h, digest_bytelen,
-                    db_bytelen, mask));
+                    db_wordlen, mask));
 
   // Compute maskedDB = DB ^ mask.
   for (size_t i = 0; i < db_wordlen; i++) {
@@ -523,7 +521,7 @@ status_t rsa_padding_pss_verify(const otcrypto_hash_digest_t message_digest,
   // needed.
   uint32_t mask[kRsa4096NumWords];
   HARDENED_TRY(mgf1(message_digest.mode, (unsigned char *)h, digest_bytelen,
-                    db_bytelen, mask));
+                    db_wordlen, mask));
   if (db_padded_bytelen > db_bytelen) {
     memset(((unsigned char *)mask) + db_bytelen, 0,
            db_padded_bytelen - db_bytelen);
@@ -622,9 +620,10 @@ status_t rsa_padding_oaep_encode(const otcrypto_hash_mode_t hash_mode,
   size_t digest_bytelen = digest_wordlen * sizeof(uint32_t);
   size_t encoded_message_bytelen = encoded_message_len * sizeof(uint32_t);
   size_t db_bytelen = encoded_message_bytelen - digest_bytelen - 1;
+  size_t db_wordlen = ceil_div(db_bytelen, sizeof(uint32_t));
   uint32_t db[kRsa4096NumWords];
   HARDENED_TRY(
-      mgf1(hash_mode, (unsigned char *)seed, digest_bytelen, db_bytelen, db));
+      mgf1(hash_mode, (unsigned char *)seed, digest_bytelen, db_wordlen, db));
 
   // Construct maskedDB = dbMask XOR (lhash || PS || 0x01 || M), where PS is
   // all-zero (step 2f). By computing the mask first, we can simply XOR with
@@ -642,7 +641,7 @@ status_t rsa_padding_oaep_encode(const otcrypto_hash_mode_t hash_mode,
 
   // Compute seedMask = MGF(maskedDB, hLen) (step 2g).
   uint32_t seed_mask[kHmacMaxDigestWords];
-  HARDENED_TRY(mgf1(hash_mode, (unsigned char *)db, db_bytelen, digest_bytelen,
+  HARDENED_TRY(mgf1(hash_mode, (unsigned char *)db, db_bytelen, digest_wordlen,
                     seed_mask));
 
   // Construct maskedSeed = seed XOR seedMask (step 2h).
@@ -694,7 +693,7 @@ status_t rsa_padding_oaep_decode(const otcrypto_hash_mode_t hash_mode,
 
   // Compute seedMask = MGF(maskedDB, hLen) (step 3c).
   uint32_t seed_mask[kHmacMaxDigestWords];
-  HARDENED_TRY(mgf1(hash_mode, (unsigned char *)db, db_bytelen, digest_bytelen,
+  HARDENED_TRY(mgf1(hash_mode, (unsigned char *)db, db_bytelen, digest_wordlen,
                     seed_mask));
 
   // Construct seed = maskedSeed XOR seedMask (step 3d).
@@ -705,7 +704,7 @@ status_t rsa_padding_oaep_decode(const otcrypto_hash_mode_t hash_mode,
   // Generate dbMask = MGF(seed, k - hLen - 1) (step 3e).
   uint32_t db_mask[kRsa4096NumWords];
   HARDENED_TRY(mgf1(hash_mode, (unsigned char *)seed, digest_bytelen,
-                    db_bytelen, db_mask));
+                    db_wordlen, db_mask));
 
   // Zero trailing bytes of DB and dbMask if needed.
   size_t num_trailing_bytes = db_wordlen * sizeof(uint32_t) - db_bytelen;
