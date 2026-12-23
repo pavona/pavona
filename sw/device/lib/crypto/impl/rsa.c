@@ -202,7 +202,8 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (public_key->key_length != sizeof(rsa_2048_public_key_t) ||
-          modulus.len != kRsa2048NumWords) {
+          modulus.len != kRsa2048NumWords ||
+          (modulus.data[kRsa2048NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_2048_public_key_t *pk = (rsa_2048_public_key_t *)public_key->key;
@@ -212,7 +213,8 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
     }
     case kOtcryptoRsaSize3072: {
       if (public_key->key_length != sizeof(rsa_3072_public_key_t) ||
-          modulus.len != kRsa3072NumWords) {
+          modulus.len != kRsa3072NumWords ||
+          (modulus.data[kRsa3072NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_3072_public_key_t *pk = (rsa_3072_public_key_t *)public_key->key;
@@ -222,7 +224,8 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
     }
     case kOtcryptoRsaSize4096: {
       if (public_key->key_length != sizeof(rsa_4096_public_key_t) ||
-          modulus.len != kRsa4096NumWords) {
+          modulus.len != kRsa4096NumWords ||
+          (modulus.data[kRsa4096NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_4096_public_key_t *pk = (rsa_4096_public_key_t *)public_key->key;
@@ -890,7 +893,8 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (cofactor_share0.len != sizeof(rsa_2048_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa2048NumWords) {
+          modulus.len != kRsa2048NumWords ||
+          (modulus.data[kRsa2048NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_2048_short_t cf;
@@ -908,7 +912,8 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     }
     case kOtcryptoRsaSize3072: {
       if (cofactor_share0.len != sizeof(rsa_3072_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa3072NumWords) {
+          modulus.len != kRsa3072NumWords ||
+          (modulus.data[kRsa3072NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_3072_short_t cf;
@@ -926,7 +931,8 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     }
     case kOtcryptoRsaSize4096: {
       if (cofactor_share0.len != sizeof(rsa_4096_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa4096NumWords) {
+          modulus.len != kRsa4096NumWords ||
+          (modulus.data[kRsa4096NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_4096_short_t cf;
