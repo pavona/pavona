@@ -256,8 +256,7 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
       '{"data_we_o",               1, "", 0, 0},
       '{"data_be_o",               1, "", 0, 0},
       '{"data_addr_o",            32, "", 0, 0},
-      // The lockstep only compares the 32 data bits of `data_wdata_o`.
-      '{"data_wdata_o",           32, "", 0, 0},
+      '{"data_wdata_o",            0, "MemDataWidth", 0, 0},
       '{"data_rdata_i",            0, "MemDataWidth", 0, 0},
       '{"data_err_i",              1, "", 0, 0},
       '{"dummy_instr_id_o",        1, "", 0, 0},
@@ -298,7 +297,9 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
       // '{"alert_major_internal_o",  1, "", 0, 0},
       // '{"alert_major_bus_o",       1, "", 0, 0},
       '{"core_busy_o",             1, "", 0, 0},
-      // The lockstep only compares the 32 data bits of `rf_wdata_wb_ecc_o`.
+      // The lockstep only compares the 32 data bits of `rf_wdata_wb_ecc_o`. The check bits that the
+      // shadow core drives above them are not glitched. They are only stored in the shadow
+      // register file, and a flip is not detected before the register is read.
       '{"rf_wdata_wb_ecc_o",      32, "", 0, 0},
       '{"rf_rdata_a_ecc_i",        0, "RegFileDataWidth", 0, 0},
       '{"rf_rdata_b_ecc_i",        0, "RegFileDataWidth", 0, 0}
@@ -661,6 +662,14 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
 
     // Path to the alert_major_internal signal inside the lockstep.
     alert_major_internal_path = $sformatf("%s.alert_major_internal_o", lockstep_path);
+    // The lockstep only compares the 32 data bits of `data_wdata_o`. The integrity bits above
+    // them go to the bus adapter of each core, and the requests of the two adapters are
+    // compared outside of the lockstep. A glitch in those bits shows on the alert of that
+    // comparison.
+    if (port_name == "data_wdata_o" && bit_idx >= 32) begin
+      alert_major_internal_path =
+          "tb.dut.top_egret.u_rv_core_ibex.alert_rv_d_tlul_comparison";
+    end
     alert_major_internal = 1'b0;
 
     // An alert should be triggered, so we check for that. Depending on the glitched signal and
