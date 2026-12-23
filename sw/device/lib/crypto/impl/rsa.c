@@ -760,6 +760,11 @@ otcrypto_status_t otcrypto_rsa_verify(
     const otcrypto_hash_digest_t message_digest,
     otcrypto_rsa_padding_t padding_mode, otcrypto_const_word32_buf_t signature,
     hardened_bool_t *verification_result) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
   if (public_key == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -1169,17 +1174,19 @@ otcrypto_status_t otcrypto_rsa_verify_async_finalize(
     const otcrypto_hash_digest_t message_digest,
     otcrypto_rsa_padding_t padding_mode, otcrypto_session_token_t session_token,
     hardened_bool_t *verification_result) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
   // Check for NULL pointers.
   if (public_key == NULL || public_key->key == NULL ||
-      message_digest.data == NULL || verification_result == NULL) {
+      message_digest.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
   // Check that the entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
-
-  // Initialize verification result to false by default.
-  *verification_result = kHardenedBoolFalse;
 
   // Ensure the key mode matches the padding mode.
   HARDENED_TRY(key_mode_padding_check(public_key->key_mode, padding_mode));
