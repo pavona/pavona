@@ -384,6 +384,7 @@ cc_library(
     hdrs = ["ed25519.h"],
     deps = [
         "//sw/device/lib/base:macros",
+        "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:ed25519",

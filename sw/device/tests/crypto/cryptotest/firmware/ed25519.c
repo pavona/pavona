@@ -5,6 +5,7 @@
 #include "ed25519.h"
 
 #include "sw/device/lib/base/macros.h"
+#include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
@@ -63,8 +64,17 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
       .len = 0,
   };
 
+  // Reject non-word-multiple signature lengths; word-multiple-but-wrong
+  // lengths are caught by the library's word-count check.
+  if (uj_signature.signature_len % sizeof(uint32_t) != 0) {
+    cryptotest_ed25519_verify_output_t uj_output =
+        kCryptotestEd25519VerifyOutputFailure;
+    RESP_OK(ujson_serialize_cryptotest_ed25519_verify_output_t, uj, &uj_output);
+    return OK_STATUS();
+  }
+
   // Set up the signature.
-  size_t sig_words = uj_signature.signature_len / sizeof(uint32_t);
+  size_t sig_words = ceil_div(uj_signature.signature_len, sizeof(uint32_t));
   uint32_t
       sig_data[OT_CEIL_DIV(ED25519_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   memset(sig_data, 0, sizeof(sig_data));
