@@ -29,19 +29,19 @@ enum {
 };
 
 #ifndef XMODEM_TESTLIB
-size_t xmodem_read(void *iohandle, uint8_t *data, size_t len,
-                   uint32_t timeout_ms) {
+static size_t xmodem_read(void *iohandle, uint8_t *data, size_t len,
+                          uint32_t timeout_ms) {
   (void)iohandle;
   return uart_read(data, len, timeout_ms);
 }
 
-void xmodem_write(void *iohandle, const uint8_t *data, size_t len) {
+static void xmodem_write(void *iohandle, const uint8_t *data, size_t len) {
   (void)iohandle;
   uart_write(data, len);
 }
 #endif
 
-void xmodem_putchar(void *iohandle, uint8_t ch) {
+static void xmodem_putchar(void *iohandle, uint8_t ch) {
   xmodem_write(iohandle, &ch, sizeof(ch));
 }
 

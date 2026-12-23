@@ -30,7 +30,7 @@ static bool is_signature_empty(const owner_signature_t *signature) {
   return true;
 }
 
-const owner_detached_signature_t *ownership_signature_scan(
+static const owner_detached_signature_t *ownership_signature_scan(
     uintptr_t start, size_t length, uint32_t command, const nonce_t *nonce) {
   if (length < sizeof(owner_detached_signature_t))
     return NULL;

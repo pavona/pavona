@@ -261,8 +261,8 @@ static pmp_region_configure_result_t pmp_csr_cfg_field_write(
  * @param address Address to be set.
  * @return `pmp_region_configure_result_t`.
  */
-pmp_region_configure_result_t pmp_csr_address_write(pmp_region_index_t region,
-                                                    uintptr_t address) {
+static pmp_region_configure_result_t pmp_csr_address_write(
+    pmp_region_index_t region, uintptr_t address) {
   uint32_t address_shifted = address >> PMP_ADDRESS_SHIFT;
   if (!pmp_addr_csr_write(region, address_shifted)) {
     return kPmpRegionConfigureError;

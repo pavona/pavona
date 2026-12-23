@@ -136,7 +136,7 @@ static uint32_t rom_ext_current_slot(void) {
   return side;
 }
 
-void rom_ext_check_rom_expectations(void) {
+static void rom_ext_check_rom_expectations(void) {
   // Check the ePMP state.
   SHUTDOWN_IF_ERROR(epmp_state_check());
   // Check sec_mmio expectations.
@@ -170,7 +170,7 @@ static rom_error_t rom_ext_init(boot_data_t *boot_data) {
   return kErrorOk;
 }
 
-void rom_ext_sram_exec(owner_sram_exec_mode_t mode) {
+static void rom_ext_sram_exec(owner_sram_exec_mode_t mode) {
   switch (launder32(mode)) {
     case kOwnerSramExecModeEnabled:
       // In enabled mode, we do not lock the register so owner code can disable

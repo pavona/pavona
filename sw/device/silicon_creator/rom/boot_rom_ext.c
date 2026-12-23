@@ -469,9 +469,9 @@ static rom_error_t rom_boot_rom_ext(const manifest_t *manifest,
 }
 
 #ifdef DISCRETE_OTP_MAP
-rom_error_t rom_verify_immutable_section(rom_error_t verify_result,
-                                         const manifest_t *manifest,
-                                         uintptr_t *imm_section_entry_point) {
+static rom_error_t rom_verify_immutable_section(
+    rom_error_t verify_result, const manifest_t *manifest,
+    uintptr_t *imm_section_entry_point) {
   *imm_section_entry_point = kHardenedBoolFalse;
   // Verify the immutable ROM_EXT section.
   uint32_t rom_ext_immutable_section_enabled =

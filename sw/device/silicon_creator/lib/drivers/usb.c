@@ -215,7 +215,7 @@ rom_error_t usb_ep_init(uint8_t ep, usb_ep_type_t type,
   return kErrorOk;
 }
 
-void fill_fifos(void) {
+static void fill_fifos(void) {
   while (!buffer_pool_empty()) {
     uint32_t status = abs_mmio_read32(kBase + USBDEV_USBSTAT_REG_OFFSET);
     uint32_t av_setup_depth =

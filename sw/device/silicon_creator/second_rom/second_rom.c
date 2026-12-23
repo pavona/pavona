@@ -79,7 +79,7 @@ static rom_error_t rom_init(void) {
  * then busy waits to allow it to occur. This function never returns because we
  * expect the host performing the bootstrap to reset the chip afterwards.
  */
-void wait_for_jtag_bootstrap(void) {
+static void wait_for_jtag_bootstrap(void) {
   dbg_printf("No valid ECDSA key found in CTN. Waiting for JTAG bootstrap.\n");
   while (true) {
   }
