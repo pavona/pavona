@@ -703,6 +703,9 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // on the glitched signal and core it may take several clock cycles for a potential alert to
         // fire. We wait for at most max_delay_clks cycles.
         for (int i = 0; i <= max_delay_clks; i++) begin
+          // The glitch is forced and released in the same time step as an alert read. Wait for the
+          // end of the time step so that the read sees the effect of the force or the release.
+          uvm_wait_for_nba_region();
           `uvm_info(`gfn, $sformatf("Checking for potential alert in cycle %0d.", i), UVM_LOW)
           `DV_CHECK_FATAL(uvm_hdl_read(alert_major_internal_path, alert_major_internal))
           if (alert_major_internal) begin
