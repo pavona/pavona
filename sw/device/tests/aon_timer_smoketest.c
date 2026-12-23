@@ -11,6 +11,7 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/aon_timer_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 static_assert(kDtAonTimerCount >= 1,
@@ -52,7 +53,7 @@ static void aon_timer_test_wakeup_timer(dif_aon_timer_t *aon) {
  * The ROM configures the watchdog to generates a NMI at bark, so we clean the
  * NMI.
  */
-void ottf_external_nmi_handler(void) {
+void ottf_external_nmi_handler(uint32_t *exc_info) {
   bool is_pending;
   // The watchdog bark external interrupt is also connected to the NMI input
   // of rv_core_ibex. We therefore expect the interrupt to be pending on the
