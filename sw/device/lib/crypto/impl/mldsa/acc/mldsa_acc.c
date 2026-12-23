@@ -295,10 +295,10 @@ static status_t mldsa_compute_mu(
 // tr = SHAKE256(pk, 64), computed in software.
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_compute_tr(
-    const uint32_t *pk, size_t pk_bytes,
+    const uint32_t *pk, size_t pk_words,
     uint32_t tr[kMldsaTrBytes / sizeof(uint32_t)]) {
   HARDENED_TRY(kmac_shake256_begin());
-  HARDENED_TRY(kmac_absorb((const uint8_t *)pk, pk_bytes));
+  HARDENED_TRY(kmac_absorb((const uint8_t *)pk, pk_words * sizeof(uint32_t)));
   kmac_process();
   return kmac_squeeze_end(kMldsaTrBytes / sizeof(uint32_t), kHardenedBoolFalse,
                           tr, NULL);
@@ -308,8 +308,8 @@ static status_t mldsa_compute_tr(
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_keygen(uint32_t mode, uint32_t min_insn_count,
                              uint32_t max_insn_count, const uint32_t *zeta,
-                             uint32_t *pk, size_t pk_bytes, uint32_t *sk,
-                             size_t sk_bytes) {
+                             uint32_t *pk, size_t pk_words, uint32_t *sk,
+                             size_t sk_words) {
   HARDENED_TRY(acc_load_app(kAccAppMldsa));
   HARDENED_TRY(acc_dmem_write(kAccMldsaModeWords, &mode, kAccVarMode));
   ACC_WIPE_IF_ERROR(acc_dmem_write(ceil_div(kMldsaSeedBytes, sizeof(uint32_t)),
@@ -317,13 +317,11 @@ static status_t mldsa_keygen(uint32_t mode, uint32_t min_insn_count,
   ACC_WIPE_IF_ERROR(acc_execute());
   ACC_WIPE_IF_ERROR(acc_busy_wait_for_done());
   ACC_CHECK_INSN_COUNT(min_insn_count, max_insn_count);
-  ACC_WIPE_IF_ERROR(
-      acc_dmem_read(ceil_div(pk_bytes, sizeof(uint32_t)), kAccVarPk, pk));
-  ACC_WIPE_IF_ERROR(
-      acc_dmem_read(ceil_div(sk_bytes, sizeof(uint32_t)), kAccVarSk, sk));
+  ACC_WIPE_IF_ERROR(acc_dmem_read(pk_words, kAccVarPk, pk));
+  ACC_WIPE_IF_ERROR(acc_dmem_read(sk_words, kAccVarSk, sk));
   status_t status = acc_dmem_sec_wipe();
   if (launder32(OT_UNSIGNED(status.value)) != kHardenedBoolTrue) {
-    hardened_memshred(sk, ceil_div(sk_bytes, sizeof(uint32_t)));
+    hardened_memshred(sk, sk_words);
   }
   return status;
 }
@@ -333,13 +331,12 @@ static status_t mldsa_keygen(uint32_t mode, uint32_t min_insn_count,
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_sign_with_mu(
     uint32_t mode, uint32_t min_insn_count, uint32_t max_insn_count,
-    const uint32_t *sk, size_t sk_bytes,
+    const uint32_t *sk, size_t sk_words,
     const uint32_t mu[kMldsaMuBytes / sizeof(uint32_t)], const uint32_t *rnd,
     uint32_t *sig, size_t sig_bytes) {
   HARDENED_TRY(acc_load_app(kAccAppMldsa));
   HARDENED_TRY(acc_dmem_write(kAccMldsaModeWords, &mode, kAccVarMode));
-  ACC_WIPE_IF_ERROR(
-      acc_dmem_write(ceil_div(sk_bytes, sizeof(uint32_t)), sk, kAccVarSk));
+  ACC_WIPE_IF_ERROR(acc_dmem_write(sk_words, sk, kAccVarSk));
   ACC_WIPE_IF_ERROR(
       acc_dmem_write(kMldsaMuBytes / sizeof(uint32_t), mu, kAccVarMu));
   ACC_WIPE_IF_ERROR(acc_dmem_write(ceil_div(kMldsaRndBytes, sizeof(uint32_t)),
@@ -354,7 +351,7 @@ static status_t mldsa_sign_with_mu(
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_sign(uint32_t mode, uint32_t min_insn_count,
                            uint32_t max_insn_count, const uint32_t *sk,
-                           size_t sk_bytes, const uint8_t *msg,
+                           size_t sk_words, const uint8_t *msg,
                            size_t msg_bytes, const uint8_t *ctx,
                            size_t ctx_bytes, const uint32_t *rnd, uint32_t *sig,
                            size_t sig_bytes) {
@@ -365,14 +362,14 @@ static status_t mldsa_sign(uint32_t mode, uint32_t min_insn_count,
   uint32_t mu[kMldsaMuBytes / sizeof(uint32_t)];
   HARDENED_TRY(mldsa_compute_mu(sk + kMldsaSkTrOffset / sizeof(uint32_t), ctx,
                                 ctx_bytes, NULL, msg, msg_bytes, mu));
-  return mldsa_sign_with_mu(mode, min_insn_count, max_insn_count, sk, sk_bytes,
+  return mldsa_sign_with_mu(mode, min_insn_count, max_insn_count, sk, sk_words,
                             mu, rnd, sig, sig_bytes);
 }
 
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_sign_pre_hash(
     uint32_t mode, uint32_t min_insn_count, uint32_t max_insn_count,
-    const uint32_t *sk, size_t sk_bytes, const uint8_t *ph, size_t ph_bytes,
+    const uint32_t *sk, size_t sk_words, const uint8_t *ph, size_t ph_bytes,
     const uint8_t *ctx, size_t ctx_bytes, otcrypto_mldsa_sign_mode_t hash_mode,
     const uint32_t *rnd, uint32_t *sig, size_t sig_bytes) {
   if (ctx_bytes > kMldsaMaxContextBytes) {
@@ -385,7 +382,7 @@ static status_t mldsa_sign_pre_hash(
   uint32_t mu[kMldsaMuBytes / sizeof(uint32_t)];
   HARDENED_TRY(mldsa_compute_mu(sk + kMldsaSkTrOffset / sizeof(uint32_t), ctx,
                                 ctx_bytes, oid, ph, ph_bytes, mu));
-  return mldsa_sign_with_mu(mode, min_insn_count, max_insn_count, sk, sk_bytes,
+  return mldsa_sign_with_mu(mode, min_insn_count, max_insn_count, sk, sk_words,
                             mu, rnd, sig, sig_bytes);
 }
 
@@ -393,13 +390,12 @@ static status_t mldsa_sign_pre_hash(
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_verify_with_mu(
     uint32_t mode, uint32_t min_insn_count, uint32_t max_insn_count,
-    const uint32_t *pk, size_t pk_bytes,
+    const uint32_t *pk, size_t pk_words,
     const uint32_t mu[kMldsaMuBytes / sizeof(uint32_t)], const uint32_t *sig,
     size_t sig_bytes, hardened_bool_t *verification_result) {
   HARDENED_TRY(acc_load_app(kAccAppMldsa));
   HARDENED_TRY(acc_dmem_write(kAccMldsaModeWords, &mode, kAccVarMode));
-  HARDENED_TRY(
-      acc_dmem_write(ceil_div(pk_bytes, sizeof(uint32_t)), pk, kAccVarPk));
+  HARDENED_TRY(acc_dmem_write(pk_words, pk, kAccVarPk));
   HARDENED_TRY(mldsa_dmem_write_padded(sig_bytes, sig, kAccVarSig));
   HARDENED_TRY(acc_dmem_write(kMldsaMuBytes / sizeof(uint32_t), mu, kAccVarMu));
   HARDENED_TRY(acc_execute());
@@ -420,7 +416,7 @@ static status_t mldsa_verify_with_mu(
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_verify(uint32_t mode, uint32_t min_insn_count,
                              uint32_t max_insn_count, const uint32_t *pk,
-                             size_t pk_bytes, const uint8_t *msg,
+                             size_t pk_words, const uint8_t *msg,
                              size_t msg_bytes, const uint8_t *ctx,
                              size_t ctx_bytes, const uint32_t *sig,
                              size_t sig_bytes,
@@ -432,18 +428,18 @@ static status_t mldsa_verify(uint32_t mode, uint32_t min_insn_count,
 
   // External mu: tr = SHAKE256(pk), then mu, both in SW; the ACC gets only mu.
   uint32_t tr[kMldsaTrBytes / sizeof(uint32_t)];
-  HARDENED_TRY(mldsa_compute_tr(pk, pk_bytes, tr));
+  HARDENED_TRY(mldsa_compute_tr(pk, pk_words, tr));
   uint32_t mu[kMldsaMuBytes / sizeof(uint32_t)];
   HARDENED_TRY(mldsa_compute_mu(tr, ctx, ctx_bytes, NULL, msg, msg_bytes, mu));
   return mldsa_verify_with_mu(mode, min_insn_count, max_insn_count, pk,
-                              pk_bytes, mu, sig, sig_bytes,
+                              pk_words, mu, sig, sig_bytes,
                               verification_result);
 }
 
 OT_WARN_UNUSED_RESULT
 static status_t mldsa_verify_pre_hash(uint32_t mode, uint32_t min_insn_count,
                                       uint32_t max_insn_count,
-                                      const uint32_t *pk, size_t pk_bytes,
+                                      const uint32_t *pk, size_t pk_words,
                                       const uint8_t *ph, size_t ph_bytes,
                                       const uint8_t *ctx, size_t ctx_bytes,
                                       otcrypto_mldsa_sign_mode_t hash_mode,
@@ -458,11 +454,11 @@ static status_t mldsa_verify_pre_hash(uint32_t mode, uint32_t min_insn_count,
 
   // External mu: tr = SHAKE256(pk), then mu, both in SW; the ACC gets only mu.
   uint32_t tr[kMldsaTrBytes / sizeof(uint32_t)];
-  HARDENED_TRY(mldsa_compute_tr(pk, pk_bytes, tr));
+  HARDENED_TRY(mldsa_compute_tr(pk, pk_words, tr));
   uint32_t mu[kMldsaMuBytes / sizeof(uint32_t)];
   HARDENED_TRY(mldsa_compute_mu(tr, ctx, ctx_bytes, oid, ph, ph_bytes, mu));
   return mldsa_verify_with_mu(mode, min_insn_count, max_insn_count, pk,
-                              pk_bytes, mu, sig, sig_bytes,
+                              pk_words, mu, sig, sig_bytes,
                               verification_result);
 }
 
@@ -472,7 +468,7 @@ status_t mldsa_acc_44_keygen(const uint32_t zeta[kMldsaSeedWords],
                              uint32_t sk[kMldsa44SecretKeyWords]) {
   return mldsa_keygen(kAccMldsaModeKeygen44, kMldsa44KeygenMinInstructionCount,
                       kMldsa44KeygenMaxInstructionCount, zeta, pk,
-                      kMldsa44PublicKeyBytes, sk, kMldsa44SecretKeyBytes);
+                      kMldsa44PublicKeyWords, sk, kMldsa44SecretKeyWords);
 }
 
 status_t mldsa_acc_65_keygen(const uint32_t zeta[kMldsaSeedWords],
@@ -480,7 +476,7 @@ status_t mldsa_acc_65_keygen(const uint32_t zeta[kMldsaSeedWords],
                              uint32_t sk[kMldsa65SecretKeyWords]) {
   return mldsa_keygen(kAccMldsaModeKeygen65, kMldsa65KeygenMinInstructionCount,
                       kMldsa65KeygenMaxInstructionCount, zeta, pk,
-                      kMldsa65PublicKeyBytes, sk, kMldsa65SecretKeyBytes);
+                      kMldsa65PublicKeyWords, sk, kMldsa65SecretKeyWords);
 }
 
 status_t mldsa_acc_87_keygen(const uint32_t zeta[kMldsaSeedWords],
@@ -488,7 +484,7 @@ status_t mldsa_acc_87_keygen(const uint32_t zeta[kMldsaSeedWords],
                              uint32_t sk[kMldsa87SecretKeyWords]) {
   return mldsa_keygen(kAccMldsaModeKeygen87, kMldsa87KeygenMinInstructionCount,
                       kMldsa87KeygenMaxInstructionCount, zeta, pk,
-                      kMldsa87PublicKeyBytes, sk, kMldsa87SecretKeyBytes);
+                      kMldsa87PublicKeyWords, sk, kMldsa87SecretKeyWords);
 }
 #endif  // !ACC_MLDSA_HARDENED
 
@@ -498,7 +494,7 @@ status_t mldsa_acc_44_sign(const uint32_t sk[kMldsa44SecretKeyWords],
                            const uint32_t rnd[kMldsaRndWords],
                            uint32_t sig[kMldsa44SignatureWords]) {
   return mldsa_sign(kAccMldsaModeSign44, kMldsa44SignMinInstructionCount,
-                    kMldsa44SignMaxInstructionCount, sk, kMldsa44SecretKeyBytes,
+                    kMldsa44SignMaxInstructionCount, sk, kMldsa44SecretKeyWords,
                     msg, msg_bytes, ctx, ctx_bytes, rnd, sig,
                     kMldsa44SignatureBytes);
 }
@@ -509,7 +505,7 @@ status_t mldsa_acc_65_sign(const uint32_t sk[kMldsa65SecretKeyWords],
                            const uint32_t rnd[kMldsaRndWords],
                            uint32_t sig[kMldsa65SignatureWords]) {
   return mldsa_sign(kAccMldsaModeSign65, kMldsa65SignMinInstructionCount,
-                    kMldsa65SignMaxInstructionCount, sk, kMldsa65SecretKeyBytes,
+                    kMldsa65SignMaxInstructionCount, sk, kMldsa65SecretKeyWords,
                     msg, msg_bytes, ctx, ctx_bytes, rnd, sig,
                     kMldsa65SignatureBytes);
 }
@@ -520,7 +516,7 @@ status_t mldsa_acc_87_sign(const uint32_t sk[kMldsa87SecretKeyWords],
                            const uint32_t rnd[kMldsaRndWords],
                            uint32_t sig[kMldsa87SignatureWords]) {
   return mldsa_sign(kAccMldsaModeSign87, kMldsa87SignMinInstructionCount,
-                    kMldsa87SignMaxInstructionCount, sk, kMldsa87SecretKeyBytes,
+                    kMldsa87SignMaxInstructionCount, sk, kMldsa87SecretKeyWords,
                     msg, msg_bytes, ctx, ctx_bytes, rnd, sig,
                     kMldsa87SignatureBytes);
 }
@@ -532,7 +528,7 @@ status_t mldsa_acc_44_verify(const uint32_t pk[kMldsa44PublicKeyWords],
                              hardened_bool_t *verification_result) {
   return mldsa_verify(kAccMldsaModeVerify44, kMldsa44VerifyMinInstructionCount,
                       kMldsa44VerifyMaxInstructionCount, pk,
-                      kMldsa44PublicKeyBytes, msg, msg_bytes, ctx, ctx_bytes,
+                      kMldsa44PublicKeyWords, msg, msg_bytes, ctx, ctx_bytes,
                       sig, kMldsa44SignatureBytes, verification_result);
 }
 
@@ -543,7 +539,7 @@ status_t mldsa_acc_65_verify(const uint32_t pk[kMldsa65PublicKeyWords],
                              hardened_bool_t *verification_result) {
   return mldsa_verify(kAccMldsaModeVerify65, kMldsa65VerifyMinInstructionCount,
                       kMldsa65VerifyMaxInstructionCount, pk,
-                      kMldsa65PublicKeyBytes, msg, msg_bytes, ctx, ctx_bytes,
+                      kMldsa65PublicKeyWords, msg, msg_bytes, ctx, ctx_bytes,
                       sig, kMldsa65SignatureBytes, verification_result);
 }
 
@@ -554,7 +550,7 @@ status_t mldsa_acc_87_verify(const uint32_t pk[kMldsa87PublicKeyWords],
                              hardened_bool_t *verification_result) {
   return mldsa_verify(kAccMldsaModeVerify87, kMldsa87VerifyMinInstructionCount,
                       kMldsa87VerifyMaxInstructionCount, pk,
-                      kMldsa87PublicKeyBytes, msg, msg_bytes, ctx, ctx_bytes,
+                      kMldsa87PublicKeyWords, msg, msg_bytes, ctx, ctx_bytes,
                       sig, kMldsa87SignatureBytes, verification_result);
 }
 
@@ -564,7 +560,7 @@ status_t mldsa_acc_44_sign_mu(const uint32_t sk[kMldsa44SecretKeyWords],
                               uint32_t sig[kMldsa44SignatureWords]) {
   return mldsa_sign_with_mu(
       kAccMldsaModeSign44, kMldsa44SignMinInstructionCount,
-      kMldsa44SignMaxInstructionCount, sk, kMldsa44SecretKeyBytes, mu, rnd, sig,
+      kMldsa44SignMaxInstructionCount, sk, kMldsa44SecretKeyWords, mu, rnd, sig,
       kMldsa44SignatureBytes);
 }
 
@@ -574,7 +570,7 @@ status_t mldsa_acc_65_sign_mu(const uint32_t sk[kMldsa65SecretKeyWords],
                               uint32_t sig[kMldsa65SignatureWords]) {
   return mldsa_sign_with_mu(
       kAccMldsaModeSign65, kMldsa65SignMinInstructionCount,
-      kMldsa65SignMaxInstructionCount, sk, kMldsa65SecretKeyBytes, mu, rnd, sig,
+      kMldsa65SignMaxInstructionCount, sk, kMldsa65SecretKeyWords, mu, rnd, sig,
       kMldsa65SignatureBytes);
 }
 
@@ -584,7 +580,7 @@ status_t mldsa_acc_87_sign_mu(const uint32_t sk[kMldsa87SecretKeyWords],
                               uint32_t sig[kMldsa87SignatureWords]) {
   return mldsa_sign_with_mu(
       kAccMldsaModeSign87, kMldsa87SignMinInstructionCount,
-      kMldsa87SignMaxInstructionCount, sk, kMldsa87SecretKeyBytes, mu, rnd, sig,
+      kMldsa87SignMaxInstructionCount, sk, kMldsa87SecretKeyWords, mu, rnd, sig,
       kMldsa87SignatureBytes);
 }
 
@@ -595,7 +591,7 @@ status_t mldsa_acc_44_verify_mu(const uint32_t pk[kMldsa44PublicKeyWords],
   *verification_result = kHardenedBoolFalse;
   return mldsa_verify_with_mu(
       kAccMldsaModeVerify44, kMldsa44VerifyMinInstructionCount,
-      kMldsa44VerifyMaxInstructionCount, pk, kMldsa44PublicKeyBytes, mu, sig,
+      kMldsa44VerifyMaxInstructionCount, pk, kMldsa44PublicKeyWords, mu, sig,
       kMldsa44SignatureBytes, verification_result);
 }
 
@@ -606,7 +602,7 @@ status_t mldsa_acc_65_verify_mu(const uint32_t pk[kMldsa65PublicKeyWords],
   *verification_result = kHardenedBoolFalse;
   return mldsa_verify_with_mu(
       kAccMldsaModeVerify65, kMldsa65VerifyMinInstructionCount,
-      kMldsa65VerifyMaxInstructionCount, pk, kMldsa65PublicKeyBytes, mu, sig,
+      kMldsa65VerifyMaxInstructionCount, pk, kMldsa65PublicKeyWords, mu, sig,
       kMldsa65SignatureBytes, verification_result);
 }
 
@@ -617,7 +613,7 @@ status_t mldsa_acc_87_verify_mu(const uint32_t pk[kMldsa87PublicKeyWords],
   *verification_result = kHardenedBoolFalse;
   return mldsa_verify_with_mu(
       kAccMldsaModeVerify87, kMldsa87VerifyMinInstructionCount,
-      kMldsa87VerifyMaxInstructionCount, pk, kMldsa87PublicKeyBytes, mu, sig,
+      kMldsa87VerifyMaxInstructionCount, pk, kMldsa87PublicKeyWords, mu, sig,
       kMldsa87SignatureBytes, verification_result);
 }
 
@@ -629,7 +625,7 @@ status_t mldsa_acc_44_sign_pre_hash(const uint32_t sk[kMldsa44SecretKeyWords],
                                     uint32_t sig[kMldsa44SignatureWords]) {
   return mldsa_sign_pre_hash(
       kAccMldsaModeSign44, kMldsa44SignMinInstructionCount,
-      kMldsa44SignMaxInstructionCount, sk, kMldsa44SecretKeyBytes, ph, ph_bytes,
+      kMldsa44SignMaxInstructionCount, sk, kMldsa44SecretKeyWords, ph, ph_bytes,
       ctx, ctx_bytes, hash_mode, rnd, sig, kMldsa44SignatureBytes);
 }
 
@@ -641,7 +637,7 @@ status_t mldsa_acc_65_sign_pre_hash(const uint32_t sk[kMldsa65SecretKeyWords],
                                     uint32_t sig[kMldsa65SignatureWords]) {
   return mldsa_sign_pre_hash(
       kAccMldsaModeSign65, kMldsa65SignMinInstructionCount,
-      kMldsa65SignMaxInstructionCount, sk, kMldsa65SecretKeyBytes, ph, ph_bytes,
+      kMldsa65SignMaxInstructionCount, sk, kMldsa65SecretKeyWords, ph, ph_bytes,
       ctx, ctx_bytes, hash_mode, rnd, sig, kMldsa65SignatureBytes);
 }
 
@@ -653,7 +649,7 @@ status_t mldsa_acc_87_sign_pre_hash(const uint32_t sk[kMldsa87SecretKeyWords],
                                     uint32_t sig[kMldsa87SignatureWords]) {
   return mldsa_sign_pre_hash(
       kAccMldsaModeSign87, kMldsa87SignMinInstructionCount,
-      kMldsa87SignMaxInstructionCount, sk, kMldsa87SecretKeyBytes, ph, ph_bytes,
+      kMldsa87SignMaxInstructionCount, sk, kMldsa87SecretKeyWords, ph, ph_bytes,
       ctx, ctx_bytes, hash_mode, rnd, sig, kMldsa87SignatureBytes);
 }
 
@@ -665,7 +661,7 @@ status_t mldsa_acc_44_verify_pre_hash(
     hardened_bool_t *verification_result) {
   return mldsa_verify_pre_hash(
       kAccMldsaModeVerify44, kMldsa44VerifyMinInstructionCount,
-      kMldsa44VerifyMaxInstructionCount, pk, kMldsa44PublicKeyBytes, ph,
+      kMldsa44VerifyMaxInstructionCount, pk, kMldsa44PublicKeyWords, ph,
       ph_bytes, ctx, ctx_bytes, hash_mode, sig, kMldsa44SignatureBytes,
       verification_result);
 }
@@ -678,7 +674,7 @@ status_t mldsa_acc_65_verify_pre_hash(
     hardened_bool_t *verification_result) {
   return mldsa_verify_pre_hash(
       kAccMldsaModeVerify65, kMldsa65VerifyMinInstructionCount,
-      kMldsa65VerifyMaxInstructionCount, pk, kMldsa65PublicKeyBytes, ph,
+      kMldsa65VerifyMaxInstructionCount, pk, kMldsa65PublicKeyWords, ph,
       ph_bytes, ctx, ctx_bytes, hash_mode, sig, kMldsa65SignatureBytes,
       verification_result);
 }
@@ -691,7 +687,7 @@ status_t mldsa_acc_87_verify_pre_hash(
     hardened_bool_t *verification_result) {
   return mldsa_verify_pre_hash(
       kAccMldsaModeVerify87, kMldsa87VerifyMinInstructionCount,
-      kMldsa87VerifyMaxInstructionCount, pk, kMldsa87PublicKeyBytes, ph,
+      kMldsa87VerifyMaxInstructionCount, pk, kMldsa87PublicKeyWords, ph,
       ph_bytes, ctx, ctx_bytes, hash_mode, sig, kMldsa87SignatureBytes,
       verification_result);
 }
@@ -717,7 +713,7 @@ static status_t mldsa_keygen_hardened(uint32_t mode, uint32_t min_insn_count,
                                       uint32_t max_insn_count,
                                       const uint32_t *zeta_share0,
                                       const uint32_t *zeta_share1, uint32_t *pk,
-                                      size_t pk_bytes, uint32_t *sk, size_t k,
+                                      size_t pk_words, uint32_t *sk, size_t k,
                                       size_t num_eta_polys, size_t polyeta) {
   size_t acc_sk_words =
       (kMldsaSkPubBytes + k * kMldsaPolyT0PackedBytes) / sizeof(uint32_t);
@@ -732,8 +728,7 @@ static status_t mldsa_keygen_hardened(uint32_t mode, uint32_t min_insn_count,
   ACC_WIPE_IF_ERROR(acc_execute());
   ACC_WIPE_IF_ERROR(acc_busy_wait_for_done());
   ACC_CHECK_INSN_COUNT(min_insn_count, max_insn_count);
-  ACC_WIPE_IF_ERROR(
-      acc_dmem_read(ceil_div(pk_bytes, sizeof(uint32_t)), kAccVarPk, pk));
+  ACC_WIPE_IF_ERROR(acc_dmem_read(pk_words, kAccVarPk, pk));
   // Read the three ACC regions straight into the component-major keyblob.
   ACC_WIPE_IF_ERROR(
       acc_dmem_read(kMldsaRhoBytes / sizeof(uint32_t), kAccVarSk, sk));
@@ -834,7 +829,7 @@ status_t mldsa_acc_44_keygen_hardened(
   return mldsa_keygen_hardened(kAccMldsaModeKeygen44,
                                kMldsa44KeygenMinInstructionCount,
                                kMldsa44KeygenMaxInstructionCount, zeta_share0,
-                               zeta_share1, pk, kMldsa44PublicKeyBytes, sk, 4,
+                               zeta_share1, pk, kMldsa44PublicKeyWords, sk, 4,
                                /*num_eta_polys=*/8, /*polyeta=*/96);
 }
 
@@ -846,7 +841,7 @@ status_t mldsa_acc_65_keygen_hardened(
   return mldsa_keygen_hardened(kAccMldsaModeKeygen65,
                                kMldsa65KeygenMinInstructionCount,
                                kMldsa65KeygenMaxInstructionCount, zeta_share0,
-                               zeta_share1, pk, kMldsa65PublicKeyBytes, sk, 6,
+                               zeta_share1, pk, kMldsa65PublicKeyWords, sk, 6,
                                /*num_eta_polys=*/11, /*polyeta=*/128);
 }
 
@@ -858,7 +853,7 @@ status_t mldsa_acc_87_keygen_hardened(
   return mldsa_keygen_hardened(kAccMldsaModeKeygen87,
                                kMldsa87KeygenMinInstructionCount,
                                kMldsa87KeygenMaxInstructionCount, zeta_share0,
-                               zeta_share1, pk, kMldsa87PublicKeyBytes, sk, 8,
+                               zeta_share1, pk, kMldsa87PublicKeyWords, sk, 8,
                                /*num_eta_polys=*/15, /*polyeta=*/96);
 }
 
