@@ -12,6 +12,7 @@
 #include "sw/device/lib/crypto/include/datatypes.h"
 #include "sw/device/lib/crypto/include/key_transport.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 
@@ -371,6 +372,7 @@ status_t handle_hkdf(ujson_t *uj, hkdf_test_scratch_t *s) {
   // Deserialize test arguments from UART
   TRY(ujson_deserialize_cryptotest_hkdf_hash_alg_t(uj, &uj_hash_alg));
   TRY(ujson_deserialize_cryptotest_hkdf_input_t(uj, uj_input));
+  TRY_CHECK(uj_input->okm_len <= HKDF_CMD_MAX_OKM_BYTES);
 
   otcrypto_key_mode_t key_mode;
   switch (uj_hash_alg) {

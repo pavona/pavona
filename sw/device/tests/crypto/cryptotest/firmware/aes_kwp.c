@@ -45,8 +45,10 @@ status_t handle_aes_kwp(ujson_t *uj) {
   // Build the KEK with two shares: share0 = key XOR mask, share1 = mask.
   uint32_t kek_share0[kAesMaxKeyWords];
   memset(kek_share0, 0, sizeof(kek_share0));
+  TRY_CHECK(uj_data.key_length <= sizeof(kek_share0));
+  TRY_CHECK(uj_data.key_length % sizeof(uint32_t) == 0);
   memcpy(kek_share0, uj_data.key, uj_data.key_length);
-  size_t kek_words = uj_data.key_length / sizeof(uint32_t);
+  size_t kek_words = ceil_div(uj_data.key_length, sizeof(uint32_t));
   for (size_t i = 0; i < kek_words; i++) {
     kek_share0[i] ^= kKeyMask[i];
   }

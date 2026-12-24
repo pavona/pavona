@@ -13,6 +13,7 @@
 #include "sw/device/lib/crypto/include/key_transport.h"
 #include "sw/device/lib/crypto/include/kmac_kdf.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 
@@ -36,6 +37,7 @@ status_t handle_kdf_kmac(ujson_t *uj, kdf_kmac_test_scratch_t *s) {
   // Deserialize test arguments from UART
   TRY(ujson_deserialize_cryptotest_kdf_kmac_mode_t(uj, &uj_mode));
   TRY(ujson_deserialize_cryptotest_kdf_kmac_input_t(uj, uj_input));
+  TRY_CHECK(uj_input->key_out_len <= KDF_KMAC_CMD_MAX_KEY_OUT_BYTES);
 
   otcrypto_key_mode_t key_mode;
   switch (uj_mode) {

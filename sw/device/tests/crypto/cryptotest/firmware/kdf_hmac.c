@@ -14,6 +14,7 @@
 #include "sw/device/lib/crypto/include/kdf_ctr.h"
 #include "sw/device/lib/crypto/include/key_transport.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 
@@ -36,6 +37,7 @@ status_t handle_kdf_hmac(ujson_t *uj, kdf_hmac_test_scratch_t *s) {
   TRY(ujson_deserialize_cryptotest_kdf_hmac_mode_t(uj, &uj_mode));
   TRY(ujson_deserialize_cryptotest_kdf_hmac_hash_alg_t(uj, &uj_hash_alg));
   TRY(ujson_deserialize_cryptotest_kdf_hmac_input_t(uj, uj_input));
+  TRY_CHECK(uj_input->key_out_len <= KDF_HMAC_CMD_MAX_KEY_OUT_BYTES);
 
   otcrypto_key_mode_t key_mode;
   switch (uj_hash_alg) {
