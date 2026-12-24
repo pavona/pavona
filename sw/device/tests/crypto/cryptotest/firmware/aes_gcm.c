@@ -5,6 +5,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/aes_gcm.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
@@ -159,7 +160,7 @@ status_t handle_aes_gcm_op(ujson_t *uj, aes_gcm_test_scratch_t *s) {
       .len = uj_data->input_length,
   };
 
-  uint32_t tag_data[AES_GCM_CMD_MAX_TAG_BYTES / sizeof(uint32_t)];
+  uint32_t tag_data[OT_CEIL_DIV(AES_GCM_CMD_MAX_TAG_BYTES, sizeof(uint32_t))];
 
   hardened_bool_t tag_valid = kHardenedBoolTrue;
 

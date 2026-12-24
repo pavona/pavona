@@ -5,6 +5,7 @@
 #include "mlkem.h"
 
 #include "sw/device/lib/base/hardened_memory.h"
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -126,7 +127,8 @@ static status_t handle_mlkem_keygen_decaps(ujson_t *uj,
 
 #ifdef ACC_MLKEM_HARDENED
   // Seed is masked, so buffer is twice as long.
-  uint32_t seed_words[2 * MLKEM_CMD_MAX_SEED_BYTES / sizeof(uint32_t)];
+  uint32_t
+      seed_words[2 * OT_CEIL_DIV(MLKEM_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   uint32_t *seed_share0 = seed_words;
   uint32_t *seed_share1 = &seed_words[seed_len_words];
   memcpy(seed_share0, d.seed, d.seed_len);
@@ -141,7 +143,7 @@ static status_t handle_mlkem_keygen_decaps(ujson_t *uj,
   otcrypto_const_word32_buf_t seed = {.data = seed_words,
                                       .len = 2 * seed_len_words};
 #else
-  uint32_t seed_words[MLKEM_CMD_MAX_SEED_BYTES / sizeof(uint32_t)];
+  uint32_t seed_words[OT_CEIL_DIV(MLKEM_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   memcpy(seed_words, d.seed, d.seed_len);
   otcrypto_const_word32_buf_t seed = {.data = seed_words,
                                       .len = seed_len_words};
@@ -312,7 +314,8 @@ static status_t handle_mlkem_keygen(ujson_t *uj, mlkem_test_scratch_t *s) {
 
 #ifdef ACC_MLKEM_HARDENED
   // Seed is masked, so buffer is twice as long.
-  uint32_t seed_words[2 * MLKEM_CMD_MAX_SEED_BYTES / sizeof(uint32_t)];
+  uint32_t
+      seed_words[2 * OT_CEIL_DIV(MLKEM_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   uint32_t *seed_share0 = seed_words;
   uint32_t *seed_share1 = &seed_words[seed_len_words];
   memcpy(seed_share0, d.seed, d.seed_len);
@@ -327,7 +330,7 @@ static status_t handle_mlkem_keygen(ujson_t *uj, mlkem_test_scratch_t *s) {
   otcrypto_const_word32_buf_t seed = {.data = seed_words,
                                       .len = 2 * seed_len_words};
 #else
-  uint32_t seed_words[MLKEM_CMD_MAX_SEED_BYTES / sizeof(uint32_t)];
+  uint32_t seed_words[OT_CEIL_DIV(MLKEM_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   memcpy(seed_words, d.seed, d.seed_len);
   otcrypto_const_word32_buf_t seed = {.data = seed_words,
                                       .len = seed_len_words};
@@ -358,7 +361,7 @@ static status_t handle_mlkem_keygen(ujson_t *uj, mlkem_test_scratch_t *s) {
   memcpy(out->ek, s->pk, pk_bytes);
   out->ek_len = pk_bytes;
 #ifdef ACC_MLKEM_HARDENED
-  size_t k = (sk_bytes - 96) / 768;
+  size_t k = d.parameter_set / 256;
   TRY(mlkem_unmask_sk(&sk, k, out->dk));
 #else
   // Unprotected: the keyblob is the plain dk.
@@ -410,7 +413,7 @@ static status_t handle_mlkem_encaps(ujson_t *uj, mlkem_test_scratch_t *s) {
   if (d.seed_len % sizeof(uint32_t) != 0) {
     return send_encaps_fail(uj, s);
   }
-  uint32_t m_words[MLKEM_CMD_MAX_SEED_BYTES / sizeof(uint32_t)];
+  uint32_t m_words[OT_CEIL_DIV(MLKEM_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   memcpy(m_words, d.seed, d.seed_len);
   otcrypto_const_word32_buf_t m = {.data = m_words,
                                    .len = d.seed_len / sizeof(uint32_t)};
@@ -512,7 +515,7 @@ static status_t handle_mlkem_decaps(ujson_t *uj, mlkem_test_scratch_t *s) {
   // Format the plaintext dk as the ACC masked dk with a zero second share:
   // per poly s0 = plain, s1 = 0 (interleaved); ek||H(ek) public; z0 = z, z1 =
   // 0.
-  size_t k = (d.dk_len - 96) / 768;
+  size_t k = d.parameter_set / 256;
   for (size_t p = 0; p < k; p++) {
     memcpy(kb + 768 * p, d.dk + 384 * p, 384);
   }

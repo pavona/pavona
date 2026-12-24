@@ -4,6 +4,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/hmac.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -19,9 +20,6 @@
 const unsigned int kOtcryptoHmacTagBytesSha256 = 32;
 const unsigned int kOtcryptoHmacTagBytesSha384 = 48;
 const unsigned int kOtcryptoHmacTagBytesSha512 = 64;
-
-const int MaxTagBytes = kOtcryptoHmacTagBytesSha512;
-const int MaxTagWords = MaxTagBytes / sizeof(uint32_t);
 
 // Random value for masking, as large as the longest test key. This value
 // should not affect the result.
@@ -116,7 +114,7 @@ status_t handle_hmac(ujson_t *uj, hmac_test_scratch_t *s) {
   };
 
   // Create tag
-  uint32_t tag_buf[MaxTagWords];
+  uint32_t tag_buf[OT_CEIL_DIV(HMAC_CMD_MAX_TAG_BYTES, sizeof(uint32_t))];
   otcrypto_word32_buf_t tag = {
       .len = tag_bytes / sizeof(uint32_t),
       .data = tag_buf,

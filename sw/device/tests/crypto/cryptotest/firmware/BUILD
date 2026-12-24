@@ -34,11 +34,14 @@ cc_library(
     srcs = ["aes_kwp.c"],
     hdrs = ["aes_kwp.h"],
     deps = [
+        "//sw/device/lib/base:macros",
+        "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/drivers:aes",
         "//sw/device/lib/crypto/impl/aes_kwp",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:aes_kwp_commands",
@@ -50,6 +53,7 @@ cc_library(
     srcs = ["aes_gcm.c"],
     hdrs = ["aes_gcm.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:aes_gcm",
@@ -119,6 +123,7 @@ cc_library(
         "//sw/device/lib/crypto/impl:keyblob",
         "//sw/device/lib/crypto/include:datatypes",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:drbg_commands",
@@ -152,6 +157,7 @@ cc_library(
     srcs = ["hkdf.c"],
     hdrs = ["hkdf.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -161,6 +167,7 @@ cc_library(
         "//sw/device/lib/crypto/impl:keyblob",
         "//sw/device/lib/crypto/include:datatypes",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:hkdf_commands",
@@ -172,6 +179,7 @@ cc_library(
     srcs = ["hmac.c"],
     hdrs = ["hmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:hmac",
@@ -189,6 +197,7 @@ cc_library(
     srcs = ["rsa.c"],
     hdrs = ["rsa.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/drivers:entropy",
@@ -203,6 +212,7 @@ cc_library(
         "//sw/device/lib/crypto/impl/sha2:sha512",
         "//sw/device/lib/crypto/include:datatypes",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:rsa_commands",
@@ -232,6 +242,7 @@ cc_library(
     srcs = ["kdf_hmac.c"],
     hdrs = ["kdf_hmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -242,6 +253,7 @@ cc_library(
         "//sw/device/lib/crypto/impl:keyblob",
         "//sw/device/lib/crypto/include:datatypes",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:kdf_hmac_commands",
@@ -253,6 +265,7 @@ cc_library(
     srcs = ["kdf_kmac.c"],
     hdrs = ["kdf_kmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -261,6 +274,7 @@ cc_library(
         "//sw/device/lib/crypto/impl:kmac_kdf",
         "//sw/device/lib/crypto/include:datatypes",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:kdf_kmac_commands",
@@ -272,6 +286,7 @@ cc_library(
     srcs = ["kmac.c"],
     hdrs = ["kmac.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:integrity",
@@ -279,6 +294,7 @@ cc_library(
         "//sw/device/lib/crypto/impl:kmac",
         "//sw/device/lib/crypto/include:datatypes",
         "//sw/device/lib/runtime:log",
+        "//sw/device/lib/testing/test_framework:check",
         "//sw/device/lib/testing/test_framework:ujson_ottf",
         "//sw/device/lib/ujson",
         "//sw/device/tests/crypto/cryptotest/json:kmac_commands",
@@ -290,6 +306,7 @@ cc_library(
     srcs = ["mldsa.c"],
     hdrs = ["mldsa.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -311,6 +328,7 @@ cc_library(
     srcs = ["mldsa.c"],
     hdrs = ["mldsa.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -330,6 +348,7 @@ cc_library(
     hdrs = ["mlkem.h"],
     deps = [
         "//sw/device/lib/base:hardened_memory",
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -351,6 +370,7 @@ cc_library(
     srcs = ["mlkem.c"],
     hdrs = ["mlkem.h"],
     deps = [
+        "//sw/device/lib/base:macros",
         "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
@@ -369,6 +389,8 @@ cc_library(
     srcs = ["ed25519.c"],
     hdrs = ["ed25519.h"],
     deps = [
+        "//sw/device/lib/base:macros",
+        "//sw/device/lib/base:math",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/base:status",
         "//sw/device/lib/crypto/impl:ed25519",

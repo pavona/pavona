@@ -4,6 +4,8 @@
 
 #include "ed25519.h"
 
+#include "sw/device/lib/base/macros.h"
+#include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/impl/integrity.h"
@@ -17,7 +19,6 @@
 #define MODULE_ID MAKE_MODULE_ID('e', 'd', 'v')
 
 enum {
-  kEd25519PublicKeyBytes = 32,
   kEd25519PrivateKeyBytes = 32,
   kEd25519SignatureWords = 512 / 32,
 };
@@ -42,7 +43,8 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
   TRY(ujson_deserialize_cryptotest_ed25519_public_key_t(uj, &uj_public_key));
 
   // Set up the public key.
-  uint32_t pk_data[kEd25519PublicKeyBytes / sizeof(uint32_t)];
+  uint32_t
+      pk_data[OT_CEIL_DIV(ED25519_CMD_MAX_PUBLIC_KEY_BYTES, sizeof(uint32_t))];
   memset(pk_data, 0, sizeof(pk_data));
   memcpy(pk_data, uj_public_key.pk, uj_public_key.pk_len);
   otcrypto_unblinded_key_t public_key = {
@@ -62,9 +64,19 @@ static status_t handle_ed25519_sigver(ujson_t *uj) {
       .len = 0,
   };
 
+  // Reject non-word-multiple signature lengths; word-multiple-but-wrong
+  // lengths are caught by the library's word-count check.
+  if (uj_signature.signature_len % sizeof(uint32_t) != 0) {
+    cryptotest_ed25519_verify_output_t uj_output =
+        kCryptotestEd25519VerifyOutputFailure;
+    RESP_OK(ujson_serialize_cryptotest_ed25519_verify_output_t, uj, &uj_output);
+    return OK_STATUS();
+  }
+
   // Set up the signature.
-  size_t sig_words = uj_signature.signature_len / sizeof(uint32_t);
-  uint32_t sig_data[ED25519_CMD_MAX_SIGNATURE_BYTES / sizeof(uint32_t)];
+  size_t sig_words = ceil_div(uj_signature.signature_len, sizeof(uint32_t));
+  uint32_t
+      sig_data[OT_CEIL_DIV(ED25519_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   memset(sig_data, 0, sizeof(sig_data));
   memcpy(sig_data, uj_signature.signature, uj_signature.signature_len);
   otcrypto_const_word32_buf_t signature = {
@@ -121,7 +133,8 @@ static status_t handle_ed25519_siggen(ujson_t *uj) {
   }
 
   // Set up the private key.
-  uint32_t sk_data[kEd25519PrivateKeyBytes / sizeof(uint32_t)];
+  uint32_t
+      sk_data[OT_CEIL_DIV(ED25519_CMD_MAX_PRIVATE_KEY_BYTES, sizeof(uint32_t))];
   memset(sk_data, 0, sizeof(sk_data));
   memcpy(sk_data, uj_data.sk, uj_data.sk_len);
   otcrypto_blinded_key_t private_key = {
@@ -156,7 +169,8 @@ static status_t handle_ed25519_siggen(ujson_t *uj) {
 
   // Verify the signature we just produced.
   if (status_ok(status)) {
-    uint32_t pk_data[kEd25519PublicKeyBytes / sizeof(uint32_t)];
+    uint32_t pk_data[OT_CEIL_DIV(ED25519_CMD_MAX_PUBLIC_KEY_BYTES,
+                                 sizeof(uint32_t))];
     memset(pk_data, 0, sizeof(pk_data));
     memcpy(pk_data, uj_data.pk, uj_data.pk_len);
     otcrypto_unblinded_key_t public_key = {

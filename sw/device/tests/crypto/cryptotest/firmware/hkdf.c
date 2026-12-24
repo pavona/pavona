@@ -4,6 +4,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/hkdf.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -11,12 +12,13 @@
 #include "sw/device/lib/crypto/include/datatypes.h"
 #include "sw/device/lib/crypto/include/key_transport.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 
 // Random value for masking, as large as the longest test IKM. This value
 // should not affect the result.
-static const uint32_t kTestMask[HKDF_CMD_MAX_IKM_BYTES / sizeof(uint32_t)] = {
+static const uint32_t kTestMask[] = {
     0x1D3BE631, 0x04241CDC, 0xAC15AB1E, 0x2464798F, 0x0EFFF6AD, 0x65E95FE7,
     0x628191B0, 0x75190C5C, 0x8BDA0D1B, 0x8361201C, 0x1F2707E3, 0x54F9D02F,
     0xCEFAA12E, 0xCDBE939A, 0x54778F66, 0xE5B7EA14, 0x38EC171C, 0x1D8036F7,
@@ -360,6 +362,8 @@ static const uint32_t kTestMask[HKDF_CMD_MAX_IKM_BYTES / sizeof(uint32_t)] = {
     0x1C00465E, 0x95B40AC9, 0x05B9DE01, 0x8208E72C, 0x32C48797, 0xB655533C,
     0xE8CEFFB2, 0xF586BE63,
 };
+static_assert(sizeof(kTestMask) >= HKDF_CMD_MAX_IKM_BYTES,
+              "The mask must cover the longest test IKM");
 
 status_t handle_hkdf(ujson_t *uj, hkdf_test_scratch_t *s) {
   // Declare test arguments
@@ -368,6 +372,7 @@ status_t handle_hkdf(ujson_t *uj, hkdf_test_scratch_t *s) {
   // Deserialize test arguments from UART
   TRY(ujson_deserialize_cryptotest_hkdf_hash_alg_t(uj, &uj_hash_alg));
   TRY(ujson_deserialize_cryptotest_hkdf_input_t(uj, uj_input));
+  TRY_CHECK(uj_input->okm_len <= HKDF_CMD_MAX_OKM_BYTES);
 
   otcrypto_key_mode_t key_mode;
   switch (uj_hash_alg) {
@@ -448,7 +453,7 @@ status_t handle_hkdf(ujson_t *uj, hkdf_test_scratch_t *s) {
   uint32_t *okm_share0;
   uint32_t *okm_share1;
   TRY(keyblob_to_shares(&okm, &okm_share0, &okm_share1));
-  uint32_t okm_buf[HKDF_CMD_MAX_OKM_BYTES / sizeof(uint32_t)];
+  uint32_t okm_buf[OT_CEIL_DIV(HKDF_CMD_MAX_OKM_BYTES, sizeof(uint32_t))];
   for (size_t i = 0; i < okm_words; i++) {
     okm_buf[i] = okm_share0[i] ^ okm_share1[i];
   }
