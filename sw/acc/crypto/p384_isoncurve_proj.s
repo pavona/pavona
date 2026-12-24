@@ -20,7 +20,7 @@
  * both sides of the Weierstrass equation zy^2 = x^3 + axz^2 + bz^3  mod p.
  *
  * Finally, both sides of the equation are compared. This routine produces an
- * error if the equation fails, so it should only be used in cases where this
+ * error if z = 0 or the equation fails, so it should only be used where this
  * would indicate an ongoing attack (e.g. after a scalar multiplication for a
  * point that was already checked).
  *
@@ -41,6 +41,10 @@
 p384_isoncurve_proj_check:
 
   jal       x1, p384_isoncurve_proj
+
+  /* Fail if z = 0, i.e. FG0.Z <= ([w5,w4] = bz^3 mod p == 0) */
+  bn.or     w0, w4, w5
+  jal       x1, trigger_fault_if_fg0_z
 
   /* load result to WDRs for comparison */
   li        x2, 2

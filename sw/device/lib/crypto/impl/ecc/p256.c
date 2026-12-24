@@ -430,10 +430,12 @@ status_t p256_ecdsa_verify_finalize(const p256_ecdsa_signature_t *signature,
   // Read x_r (recovered R) out of ACC dmem.
   HARDENED_TRY(acc_dmem_read(kP256ScalarWords, kAccVarXr, x_r));
 
+  // Wipe DMEM.
+  HARDENED_TRY(acc_dmem_sec_wipe());
+
   *result = hardened_memeq(x_r, signature->r, kP256ScalarWords);
 
-  // Wipe DMEM.
-  return acc_dmem_sec_wipe();
+  return OTCRYPTO_OK;
 }
 
 status_t p256_ecdh_start(const p256_masked_scalar_t *private_key,
