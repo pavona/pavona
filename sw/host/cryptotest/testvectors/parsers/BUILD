@@ -147,10 +147,12 @@ py_binary(
 )
 
 py_binary(
-    name = "nist_acvp_eddsa_parser",
-    srcs = ["nist_acvp_eddsa_parser.py"],
+    name = "nist_acvp_ed25519_parser",
+    srcs = ["nist_acvp_ed25519_parser.py"],
     deps = [
+        ":acvp_util",
         requirement("jsonschema"),
+        requirement("pycryptodome"),
     ],
 )
 

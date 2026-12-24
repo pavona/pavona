@@ -28,9 +28,29 @@
         "type": "integer"
       },
       "algorithm": {
-        "description": "Should be ed25519",
+        "description": "The ACVP algorithm the test came from",
         "type": "string",
-        "enum": ["ed25519"]
+        "enum": ["EDDSA"]
+      },
+      "mode": {
+        "description": "ACVP mode the test came from",
+        "type": "string"
+      },
+      "revision": {
+        "description": "ACVP algorithm revision the test came from",
+        "type": "string"
+      },
+      "is_sample": {
+        "description": "Whether the ACVP vector set is a sample",
+        "type": "boolean"
+      },
+      "vs_id": {
+        "description": "ACVP vector set ID the test came from",
+        "type": "integer"
+      },
+      "tg_id": {
+        "description": "ACVP test group ID the test came from",
+        "type": "integer"
       },
       "operation": {
         "description": "Ed25519 operation",
@@ -43,7 +63,7 @@
         "enum": ["eddsa", "hash_eddsa"]
       },
       "message": {
-        "description": "Message or pre-hashed message",
+        "description": "Message",
         "$ref": "#/$defs/byte_array"
       },
       "public_key": {

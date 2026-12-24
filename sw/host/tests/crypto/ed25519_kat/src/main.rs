@@ -6,9 +6,10 @@ use anyhow::Result;
 use arrayvec::ArrayVec;
 use clap::Parser;
 use serde::Deserialize;
-use std::fs;
+use serde_json::json;
 use std::time::Duration;
 
+use cryptotest_acvp::{AcvpIds, AcvpOpts, Fields, ResponseBuilder, hex, read_vectors};
 use cryptotest_commands::commands::CryptotestCommand;
 use cryptotest_commands::ed25519_commands::{
     CryptotestEd25519Message, CryptotestEd25519PublicKey, CryptotestEd25519SiggenData,
@@ -34,6 +35,9 @@ struct Opts {
 
     #[arg(long, num_args = 1..)]
     ed25519_json: Vec<String>,
+
+    #[command(flatten)]
+    acvp: AcvpOpts,
 }
 
 #[derive(Debug, Deserialize)]
@@ -41,8 +45,9 @@ struct Ed25519TestCase {
     #[serde(default)]
     vendor: String,
     #[serde(default)]
-    test_case_id: usize,
-    algorithm: String,
+    test_case_id: u64,
+    #[serde(flatten)]
+    acvp: AcvpIds,
     operation: String,
     sign_mode: String,
     message: Vec<u8>,
@@ -56,7 +61,9 @@ struct Ed25519TestCase {
     context: Vec<u8>,
     #[serde(default)]
     expected_signature: Vec<u8>,
-    result: bool,
+    /// Absent where the outcome is the answer, as in ACVP sigVer.
+    #[serde(default)]
+    result: Option<bool>,
 }
 
 fn run_ed25519_verify(
@@ -111,6 +118,7 @@ fn run_ed25519_sign(
     test_case: &Ed25519TestCase,
     opts: &Opts,
     spi_console: &SpiConsoleDevice,
+    responses: &mut ResponseBuilder,
 ) -> Result<bool> {
     Ed25519Subcommand::Ed25519Siggen.send(spi_console)?;
 
@@ -142,15 +150,25 @@ fn run_ed25519_sign(
     .send(spi_console)?;
 
     let output = CryptotestEd25519SiggenOutput::recv(spi_console, opts.timeout, false, false)?;
-    Ok(output.success == test_case.result
-        && output.signature[..output.signature_len] == *test_case.expected_signature)
+    let signature = &output.signature[..output.signature_len];
+    if test_case.vendor == "acvp" {
+        let mut group_fields = Fields::new();
+        group_fields.insert("q".to_string(), json!(hex(&test_case.public_key)));
+        responses.set_group_fields(&test_case.acvp, group_fields);
+        let mut fields = Fields::new();
+        fields.insert("signature".to_string(), json!(hex(signature)));
+        responses.add(&test_case.acvp, test_case.test_case_id, fields);
+    }
+    Ok(output.success
+        && (test_case.expected_signature.is_empty() || signature == test_case.expected_signature))
 }
 
 fn run_ed25519_testcase(
     test_case: &Ed25519TestCase,
     opts: &Opts,
     spi_console: &SpiConsoleDevice,
-    failures: &mut Vec<String>,
+    fail_counter: &mut u32,
+    responses: &mut ResponseBuilder,
 ) -> Result<()> {
     log::info!(
         "vendor: {}, test case: {}, operation: {}",
@@ -158,27 +176,33 @@ fn run_ed25519_testcase(
         test_case.test_case_id,
         test_case.operation
     );
-    assert_eq!(test_case.algorithm.as_str(), "ed25519");
 
     CryptotestCommand::Ed25519.send(spi_console)?;
 
     let success = match test_case.operation.as_str() {
-        "verify" => run_ed25519_verify(test_case, opts, spi_console)?,
-        "sign" => run_ed25519_sign(test_case, opts, spi_console)?,
+        "verify" => {
+            let success = run_ed25519_verify(test_case, opts, spi_console)?;
+            if test_case.vendor == "acvp" {
+                let mut fields = Fields::new();
+                fields.insert("testPassed".to_string(), json!(success));
+                responses.add(&test_case.acvp, test_case.test_case_id, fields);
+            }
+            success
+        }
+        "sign" => run_ed25519_sign(test_case, opts, spi_console, responses)?,
         _ => panic!("Unsupported Ed25519 operation: {}", test_case.operation),
     };
 
-    if test_case.result != success {
+    if let Some(result) = test_case.result
+        && result != success
+    {
         log::info!(
             "FAILED test #{}: expected = {}, actual = {}",
             test_case.test_case_id,
-            test_case.result,
+            result,
             success
         );
-        failures.push(format!(
-            "ed25519 {} #{}",
-            test_case.operation, test_case.test_case_id
-        ));
+        *fail_counter += 1;
     }
     Ok(())
 }
@@ -188,28 +212,28 @@ fn test_ed25519(opts: &Opts, transport: &TransportWrapper) -> Result<()> {
     let spi_console_device = SpiConsoleDevice::new(&*spi, None, /*ignore_frame_num=*/ false)?;
     let _ = UartConsole::wait_for(&spi_console_device, r"Running ", opts.timeout)?;
 
-    let mut test_counter = 0u32;
-    let mut failures = vec![];
-    let test_vector_files = &opts.ed25519_json;
-    for file in test_vector_files {
-        let raw_json = fs::read_to_string(file)?;
-        let ed25519_tests: Vec<Ed25519TestCase> = serde_json::from_str(&raw_json)?;
+    let cases: Vec<Ed25519TestCase> = read_vectors(opts.acvp.vectors(&opts.ed25519_json))?;
 
-        for ed25519_test in &ed25519_tests {
-            test_counter += 1;
-            log::info!("Test counter: {}", test_counter);
-            run_ed25519_testcase(ed25519_test, opts, &spi_console_device, &mut failures)?;
-        }
+    let mut fail_counter = 0u32;
+    let mut responses = ResponseBuilder::new();
+    for (counter, case) in cases.iter().enumerate() {
+        log::info!("Test counter: {}", counter + 1);
+        run_ed25519_testcase(
+            case,
+            opts,
+            &spi_console_device,
+            &mut fail_counter,
+            &mut responses,
+        )?;
     }
     assert_eq!(
         0,
-        failures.len(),
-        "Failed {} out of {} tests. Failures: {:?}",
-        failures.len(),
-        test_counter,
-        failures
+        fail_counter,
+        "Failed {} out of {} tests.",
+        fail_counter,
+        cases.len()
     );
-    Ok(())
+    responses.finish(&opts.acvp)
 }
 
 fn main() -> Result<()> {

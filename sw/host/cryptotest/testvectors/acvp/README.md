@@ -33,6 +33,7 @@ The supported algorithms below mark those with deferred test cases.
 - [AES-KWP](https://pages.nist.gov/ACVP/draft-celi-acvp-symmetric.html): encrypt, decrypt.
 - [ctrDRBG](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.html) with AES-256 and without a derivation function: AFT, revision SP800-90Ar1.
 - [ECDSA](https://pages.nist.gov/ACVP/draft-fussell-acvp-ecdsa.html): sigGen, sigVer.
+- [EDDSA](https://pages.nist.gov/ACVP/draft-celi-acvp-eddsa.html) with Ed25519: sigGen (deferred) and sigVer with pure Ed25519 and HashEd25519, revision 1.0.
 - [HMAC-SHA2-256, HMAC-SHA2-384, HMAC-SHA2-512](https://pages.nist.gov/ACVP/draft-fussell-acvp-mac.html): AFT, revision 2.0.
 - [KDA HKDF](https://pages.nist.gov/ACVP/draft-hammett-acvp-kas-kdf-hkdf.html) with SHA2-256, SHA2-384 and SHA2-512: AFT, VAL, revision Sp800-56Cr2.
 - [KDF](https://pages.nist.gov/ACVP/draft-celi-acvp-kbkdf.html) with HMAC-SHA2-256, HMAC-SHA2-384 and HMAC-SHA2-512: counter and feedback mode, AFT (deferred), revision 1.0.
@@ -98,6 +99,17 @@ The device runs the whole Monte Carlo test.
 - Hash algorithms with digests smaller than 256 bits for P-256 and 384 bits for P-384.
   These are not supported in the cryptolib by design.
 - SP 800-106 message randomization.
+
+The parser chooses the public key for sigGen test vectors.
+
+### EDDSA
+
+- Ed448.
+  The cryptolib does not implement it.
+- keyGen.
+  The cryptolib does not implement Ed25519 key generation.
+- keyVer.
+  The cryptolib exposes no public key validation API.
 
 The parser chooses the public key for sigGen test vectors.
 
@@ -210,7 +222,7 @@ The device runs the whole Monte Carlo test, all 100 outer and 1000 inner iterati
 A vector set is answered the same way whether it comes from a certification session or from the pinned test data: the prompt goes in, and a response comes out.
 The parsers turn a prompt into the inputs the harness sends to the device, and the harness assembles the device's outputs into a response.
 
-The pinned vector sets run as part of the AES-KWP, ECDSA, HKDF, HMAC, KDF, ML-DSA, ML-KEM, SHA2, SHA3 and SHAKE known-answer tests:
+The pinned vector sets run as part of the AES-KWP, ECDSA, EdDSA, HKDF, HMAC, KDF, ML-DSA, ML-KEM, SHA2, SHA3 and SHAKE known-answer tests:
 
 ```sh
 ./bazelisk.sh test //sw/device/tests/crypto/cryptotest:aes_kwp_kat_fpga_cw340_test_rom
@@ -220,7 +232,7 @@ The pinned vector sets run as part of the AES-KWP, ECDSA, HKDF, HMAC, KDF, ML-DS
 ./bazelisk.sh test //sw/device/tests/crypto/cryptotest:sha3_256_kat_fpga_cw340_test_rom
 ```
 
-The `hkdf_kat` target covers KDA HKDF, the `kdf_hmac_kat` target covers KDF, and the `hmac_sha256_kat`, `hmac_sha384_kat` and `hmac_sha512_kat` targets cover HMAC.
+The `ed25519_kat` target covers EdDSA, the `hkdf_kat` target covers KDA HKDF, the `kdf_hmac_kat` target covers KDF, and the `hmac_sha256_kat`, `hmac_sha384_kat` and `hmac_sha512_kat` targets cover HMAC.
 The `sha256_kat`, `sha384_kat`, `sha512_kat`, `sha3_224_kat`, `sha3_384_kat`, `sha3_512_kat`, `shake128_kat` and `shake256_kat` targets cover the other SHA2, SHA3 and SHAKE variants.
 
 These compare the assembled response against the expected results that come with each prompt.
