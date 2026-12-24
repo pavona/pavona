@@ -111,7 +111,7 @@ otcrypto_status_t otcrypto_rsa_keygen(otcrypto_rsa_size_t size,
  * `key_length` fields accordingly.
  *
  * @param size RSA size parameter.
- * @param modulus RSA modulus (n).
+ * @param modulus RSA modulus (n), odd with the top bit set.
  * @param exponent RSA public exponent (e).
  * @param[out] public_key Destination public key struct.
  * @return Result of the RSA key construction.
@@ -144,8 +144,8 @@ otcrypto_status_t otcrypto_rsa_public_key_deconstruct(
  * `keyblob_length`, and `key_length` fields accordingly.
  *
  * @param size RSA size parameter.
- * @param p First cofactor of RSA modulus (p).
- * @param q Second cofactor of RSA modulus (q).
+ * @param p First cofactor of RSA modulus (p), odd with the top bit set.
+ * @param q Second cofactor of RSA modulus (q), odd with the top bit set.
  * @param d_p First CRT component of the RSA private exponent d (d_p).
  * @param d_q Second CRT component of the RSA private exponent d (d_q).
  * @param i_q CRT reconstruction coefficient for given cofactors (i_q).
@@ -175,8 +175,8 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
  * The caller should allocate space for the private key and set the `keyblob`,
  * `keyblob_length`, and `key_length` fields accordingly.
  *
- * @param p First cofactor of RSA modulus (p).
- * @param q Second cofactor of RSA modulus (q).
+ * @param p First cofactor of RSA modulus (p), odd with the top bit set.
+ * @param q Second cofactor of RSA modulus (q), odd with the top bit set.
  * @param d_p First CRT component of the RSA private exponent d (d_p).
  * @param d_q Second CRT component of the RSA private exponent d (d_q).
  * @param i_q CRT reconstruction coefficient for given cofactors (i_q).
@@ -201,8 +201,8 @@ otcrypto_status_t otcrypto_rsa_private_key_construct_and_check(
  * See `otcrypto_rsa_private_key_construct_and_check` for details on the
  * requirements for input and output buffers.
  *
- * @param p First cofactor of RSA modulus (p).
- * @param q Second cofactor of RSA modulus (q).
+ * @param p First cofactor of RSA modulus (p), odd with the top bit set.
+ * @param q Second cofactor of RSA modulus (q), odd with the top bit set.
  * @param d_p First CRT component of the RSA private exponent d (d_p).
  * @param d_q Second CRT component of the RSA private exponent d (d_q).
  * @param i_q CRT reconstruction coefficient for given cofactors (i_q).
@@ -270,7 +270,7 @@ otcrypto_status_t otcrypto_rsa_private_key_deconstruct(
  * fields.
  *
  * @param size RSA size parameter.
- * @param modulus RSA modulus (n).
+ * @param modulus RSA modulus (n), odd with the top bit set.
  * @param e RSA public exponent (e).
  * @param cofactor_share0 First share of the prime cofactor (p or q).
  * @param cofactor_share1 Second share of the prime cofactor (p or q).
@@ -436,7 +436,7 @@ otcrypto_status_t otcrypto_rsa_keygen_async_finalize(
  * on the requirements for input buffers.
  *
  * @param size RSA size parameter.
- * @param modulus RSA modulus (n).
+ * @param modulus RSA modulus (n), odd with the top bit set.
  * @param e RSA public exponent (e).
  * @param cofactor_share0 First share of the prime cofactor (p or q).
  * @param cofactor_share1 Second share of the prime cofactor (p or q).

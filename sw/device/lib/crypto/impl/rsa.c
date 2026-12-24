@@ -5,6 +5,8 @@
 
 #include "sw/device/lib/crypto/include/rsa.h"
 
+#include <stdbool.h>
+
 #include "sw/device/lib/base/hardened_memory.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/crypto/drivers/acc.h"
@@ -51,6 +53,8 @@ otcrypto_status_t otcrypto_rsa_keygen(otcrypto_rsa_size_t size,
   return otcrypto_rsa_keygen_async_finalize(session_token, public_key,
                                             private_key);
 }
+
+static inline bool is_even(uint32_t v) { return (v & 1) == 0; }
 
 /**
  * Check if a key mode is intended for RSA.
@@ -202,7 +206,8 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (public_key->key_length != sizeof(rsa_2048_public_key_t) ||
-          modulus.len != kRsa2048NumWords) {
+          modulus.len != kRsa2048NumWords || is_even(modulus.data[0]) ||
+          (modulus.data[kRsa2048NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_2048_public_key_t *pk = (rsa_2048_public_key_t *)public_key->key;
@@ -212,7 +217,8 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
     }
     case kOtcryptoRsaSize3072: {
       if (public_key->key_length != sizeof(rsa_3072_public_key_t) ||
-          modulus.len != kRsa3072NumWords) {
+          modulus.len != kRsa3072NumWords || is_even(modulus.data[0]) ||
+          (modulus.data[kRsa3072NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_3072_public_key_t *pk = (rsa_3072_public_key_t *)public_key->key;
@@ -222,7 +228,8 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
     }
     case kOtcryptoRsaSize4096: {
       if (public_key->key_length != sizeof(rsa_4096_public_key_t) ||
-          modulus.len != kRsa4096NumWords) {
+          modulus.len != kRsa4096NumWords || is_even(modulus.data[0]) ||
+          (modulus.data[kRsa4096NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_4096_public_key_t *pk = (rsa_4096_public_key_t *)public_key->key;
@@ -389,7 +396,9 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (private_key->keyblob_length != sizeof(rsa_2048_private_key_t) ||
-          p.len != kRsa2048NumWords / 2) {
+          p.len != kRsa2048NumWords / 2 || is_even(p.data[0]) ||
+          is_even(q.data[0]) || (p.data[kRsa2048NumWords / 2 - 1] >> 31) != 1 ||
+          (q.data[kRsa2048NumWords / 2 - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_2048_private_key_t *sk =
@@ -403,7 +412,9 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
     }
     case kOtcryptoRsaSize3072: {
       if (private_key->keyblob_length != sizeof(rsa_3072_private_key_t) ||
-          p.len != kRsa3072NumWords / 2) {
+          p.len != kRsa3072NumWords / 2 || is_even(p.data[0]) ||
+          is_even(q.data[0]) || (p.data[kRsa3072NumWords / 2 - 1] >> 31) != 1 ||
+          (q.data[kRsa3072NumWords / 2 - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_3072_private_key_t *sk =
@@ -417,7 +428,9 @@ otcrypto_status_t otcrypto_rsa_private_key_construct(
     }
     case kOtcryptoRsaSize4096: {
       if (private_key->keyblob_length != sizeof(rsa_4096_private_key_t) ||
-          p.len != kRsa4096NumWords / 2) {
+          p.len != kRsa4096NumWords / 2 || is_even(p.data[0]) ||
+          is_even(q.data[0]) || (p.data[kRsa4096NumWords / 2 - 1] >> 31) != 1 ||
+          (q.data[kRsa4096NumWords / 2 - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_4096_private_key_t *sk =
@@ -760,6 +773,11 @@ otcrypto_status_t otcrypto_rsa_verify(
     const otcrypto_hash_digest_t message_digest,
     otcrypto_rsa_padding_t padding_mode, otcrypto_const_word32_buf_t signature,
     hardened_bool_t *verification_result) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
   if (public_key == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -885,7 +903,8 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (cofactor_share0.len != sizeof(rsa_2048_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa2048NumWords) {
+          modulus.len != kRsa2048NumWords || is_even(modulus.data[0]) ||
+          (modulus.data[kRsa2048NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_2048_short_t cf;
@@ -903,7 +922,8 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     }
     case kOtcryptoRsaSize3072: {
       if (cofactor_share0.len != sizeof(rsa_3072_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa3072NumWords) {
+          modulus.len != kRsa3072NumWords || is_even(modulus.data[0]) ||
+          (modulus.data[kRsa3072NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_3072_short_t cf;
@@ -921,7 +941,8 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     }
     case kOtcryptoRsaSize4096: {
       if (cofactor_share0.len != sizeof(rsa_4096_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa4096NumWords) {
+          modulus.len != kRsa4096NumWords || is_even(modulus.data[0]) ||
+          (modulus.data[kRsa4096NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
       rsa_4096_short_t cf;
@@ -1169,17 +1190,19 @@ otcrypto_status_t otcrypto_rsa_verify_async_finalize(
     const otcrypto_hash_digest_t message_digest,
     otcrypto_rsa_padding_t padding_mode, otcrypto_session_token_t session_token,
     hardened_bool_t *verification_result) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
   // Check for NULL pointers.
   if (public_key == NULL || public_key->key == NULL ||
-      message_digest.data == NULL || verification_result == NULL) {
+      message_digest.data == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
 
   // Check that the entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());
-
-  // Initialize verification result to false by default.
-  *verification_result = kHardenedBoolFalse;
 
   // Ensure the key mode matches the padding mode.
   HARDENED_TRY(key_mode_padding_check(public_key->key_mode, padding_mode));
