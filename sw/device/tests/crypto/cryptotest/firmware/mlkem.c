@@ -361,7 +361,7 @@ static status_t handle_mlkem_keygen(ujson_t *uj, mlkem_test_scratch_t *s) {
   memcpy(out->ek, s->pk, pk_bytes);
   out->ek_len = pk_bytes;
 #ifdef ACC_MLKEM_HARDENED
-  size_t k = (sk_bytes - 96) / 768;
+  size_t k = d.parameter_set / 256;
   TRY(mlkem_unmask_sk(&sk, k, out->dk));
 #else
   // Unprotected: the keyblob is the plain dk.
@@ -515,7 +515,7 @@ static status_t handle_mlkem_decaps(ujson_t *uj, mlkem_test_scratch_t *s) {
   // Format the plaintext dk as the ACC masked dk with a zero second share:
   // per poly s0 = plain, s1 = 0 (interleaved); ek||H(ek) public; z0 = z, z1 =
   // 0.
-  size_t k = (d.dk_len - 96) / 768;
+  size_t k = d.parameter_set / 256;
   for (size_t p = 0; p < k; p++) {
     memcpy(kb + 768 * p, d.dk + 384 * p, 384);
   }
