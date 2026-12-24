@@ -241,7 +241,8 @@ elif part["hw_digest"] or part["sw_digest"] or part["zeroizable"]:
   skip_size = 8
   part_regular_size = f"({part_regular_size} - {skip_size})"
 %>\
-    otp_broadcast.${part["name"].lower()}_data = otp_${part["name"].lower()}_data_t'(part_buf_data[${part_name_camel}Offset +: ${part_regular_size}]);
+    otp_broadcast.${part["name"].lower()}_data =
+      otp_${part["name"].lower()}_data_t'(part_buf_data[${part_name_camel}Offset +: ${part_regular_size}]);
     % if has_unused_chunk:
     unused ^= ^part_buf_data[${part_name_camel}Offset + ${part_regular_size} +: ${skip_size}];
     % endif
