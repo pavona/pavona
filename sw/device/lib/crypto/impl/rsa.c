@@ -5,6 +5,8 @@
 
 #include "sw/device/lib/crypto/include/rsa.h"
 
+#include <stdbool.h>
+
 #include "sw/device/lib/base/hardened_memory.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/crypto/drivers/acc.h"
@@ -51,6 +53,8 @@ otcrypto_status_t otcrypto_rsa_keygen(otcrypto_rsa_size_t size,
   return otcrypto_rsa_keygen_async_finalize(session_token, public_key,
                                             private_key);
 }
+
+static inline bool is_even(uint32_t v) { return (v & 1) == 0; }
 
 /**
  * Check if a key mode is intended for RSA.
@@ -202,7 +206,7 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (public_key->key_length != sizeof(rsa_2048_public_key_t) ||
-          modulus.len != kRsa2048NumWords ||
+          modulus.len != kRsa2048NumWords || is_even(modulus.data[0]) ||
           (modulus.data[kRsa2048NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
@@ -213,7 +217,7 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
     }
     case kOtcryptoRsaSize3072: {
       if (public_key->key_length != sizeof(rsa_3072_public_key_t) ||
-          modulus.len != kRsa3072NumWords ||
+          modulus.len != kRsa3072NumWords || is_even(modulus.data[0]) ||
           (modulus.data[kRsa3072NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
@@ -224,7 +228,7 @@ otcrypto_status_t otcrypto_rsa_public_key_construct(
     }
     case kOtcryptoRsaSize4096: {
       if (public_key->key_length != sizeof(rsa_4096_public_key_t) ||
-          modulus.len != kRsa4096NumWords ||
+          modulus.len != kRsa4096NumWords || is_even(modulus.data[0]) ||
           (modulus.data[kRsa4096NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
@@ -893,7 +897,7 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
   switch (size) {
     case kOtcryptoRsaSize2048: {
       if (cofactor_share0.len != sizeof(rsa_2048_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa2048NumWords ||
+          modulus.len != kRsa2048NumWords || is_even(modulus.data[0]) ||
           (modulus.data[kRsa2048NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
@@ -912,7 +916,7 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     }
     case kOtcryptoRsaSize3072: {
       if (cofactor_share0.len != sizeof(rsa_3072_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa3072NumWords ||
+          modulus.len != kRsa3072NumWords || is_even(modulus.data[0]) ||
           (modulus.data[kRsa3072NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }
@@ -931,7 +935,7 @@ otcrypto_status_t otcrypto_rsa_keypair_from_cofactor_async_start(
     }
     case kOtcryptoRsaSize4096: {
       if (cofactor_share0.len != sizeof(rsa_4096_short_t) / sizeof(uint32_t) ||
-          modulus.len != kRsa4096NumWords ||
+          modulus.len != kRsa4096NumWords || is_even(modulus.data[0]) ||
           (modulus.data[kRsa4096NumWords - 1] >> 31) != 1) {
         return OTCRYPTO_BAD_ARGS;
       }

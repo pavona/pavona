@@ -111,7 +111,7 @@ otcrypto_status_t otcrypto_rsa_keygen(otcrypto_rsa_size_t size,
  * `key_length` fields accordingly.
  *
  * @param size RSA size parameter.
- * @param modulus RSA modulus (n), most significant bit must be 1.
+ * @param modulus RSA modulus (n), odd with the top bit set.
  * @param exponent RSA public exponent (e).
  * @param[out] public_key Destination public key struct.
  * @return Result of the RSA key construction.
@@ -270,7 +270,7 @@ otcrypto_status_t otcrypto_rsa_private_key_deconstruct(
  * fields.
  *
  * @param size RSA size parameter.
- * @param modulus RSA modulus (n), most significant bit must be 1.
+ * @param modulus RSA modulus (n), odd with the top bit set.
  * @param e RSA public exponent (e).
  * @param cofactor_share0 First share of the prime cofactor (p or q).
  * @param cofactor_share1 Second share of the prime cofactor (p or q).
@@ -436,7 +436,7 @@ otcrypto_status_t otcrypto_rsa_keygen_async_finalize(
  * on the requirements for input buffers.
  *
  * @param size RSA size parameter.
- * @param modulus RSA modulus (n), most significant bit must be 1.
+ * @param modulus RSA modulus (n), odd with the top bit set.
  * @param e RSA public exponent (e).
  * @param cofactor_share0 First share of the prime cofactor (p or q).
  * @param cofactor_share1 Second share of the prime cofactor (p or q).
