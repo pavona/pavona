@@ -211,7 +211,7 @@ ECDH_TESTVECTOR_TARGETS = [
         "p384",
     ]
 ] + [
-    "//sw/host/cryptotest/testvectors/data:nist_cavp_ecdh_sp_800_56a_json",
+    "//sw/host/cryptotest/testvectors/data:acvp_ecdh_json",
 ]
 
 ECDH_TESTVECTOR_ARGS = " ".join([
@@ -221,6 +221,9 @@ ECDH_TESTVECTOR_ARGS = " ".join([
 
 cryptotest(
     name = "ecdh_kat",
+    extra_exec_envs = {
+        "//hw/top_egret:fpga_cw340_pqc_test_rom": "fpga_cw340",
+    },
     slow_test = True,
     test_args = ECDH_TESTVECTOR_ARGS,
     test_harness = "//sw/host/tests/crypto/ecdh_kat:harness",

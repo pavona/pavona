@@ -32,6 +32,7 @@ The supported algorithms below mark those with deferred test cases.
 - [AES-GCM](https://pages.nist.gov/ACVP/draft-celi-acvp-symmetric.html): AFT, external IV generation.
 - [AES-KWP](https://pages.nist.gov/ACVP/draft-celi-acvp-symmetric.html): encrypt, decrypt.
 - [ctrDRBG](https://pages.nist.gov/ACVP/draft-vassilev-acvp-drbg.html) with AES-256 and without a derivation function: AFT, revision SP800-90Ar1.
+- [ECDH](https://pages.nist.gov/ACVP/draft-hammett-acvp-kas-ssc-ecc.html): AFT, VAL.
 - [ECDSA](https://pages.nist.gov/ACVP/draft-fussell-acvp-ecdsa.html): sigGen, sigVer.
 - [HMAC-SHA2-256, HMAC-SHA2-384, HMAC-SHA2-512](https://pages.nist.gov/ACVP/draft-fussell-acvp-mac.html): AFT, revision 2.0.
 - [KDA HKDF](https://pages.nist.gov/ACVP/draft-hammett-acvp-kas-kdf-hkdf.html) with SHA2-256, SHA2-384 and SHA2-512: AFT, VAL, revision Sp800-56Cr2.
@@ -88,6 +89,15 @@ The device runs the whole Monte Carlo test.
   The cryptolib has no prediction resistance mode.
 - Output lengths that are not a multiple of 32 bits.
   The cryptolib returns whole 32-bit words.
+
+### ECDH
+
+- Any curve except P-256 or P-384.
+  No other curves are implemented.
+- Hashing of the ECDH shared secret Z.
+  cryptolib's ECDH implementation does not hash the shared secret.
+- Shared secret computation for any KAS scheme other than ephemeralUnified.
+  cryptolib's ECDH implementation only derives the ECDH shared secret, so no other KAS scheme is supported.
 
 ### ECDSA
 
@@ -210,10 +220,11 @@ The device runs the whole Monte Carlo test, all 100 outer and 1000 inner iterati
 A vector set is answered the same way whether it comes from a certification session or from the pinned test data: the prompt goes in, and a response comes out.
 The parsers turn a prompt into the inputs the harness sends to the device, and the harness assembles the device's outputs into a response.
 
-The pinned vector sets run as part of the AES-KWP, ECDSA, HKDF, HMAC, KDF, ML-DSA, ML-KEM, SHA2, SHA3 and SHAKE known-answer tests:
+The pinned vector sets run as part of the AES-KWP, ECDH, ECDSA, HKDF, HMAC, KDF, ML-DSA, ML-KEM, SHA2, SHA3 and SHAKE known-answer tests:
 
 ```sh
 ./bazelisk.sh test //sw/device/tests/crypto/cryptotest:aes_kwp_kat_fpga_cw340_test_rom
+./bazelisk.sh test //sw/device/tests/crypto/cryptotest:ecdh_kat_fpga_cw340_test_rom
 ./bazelisk.sh test //sw/device/tests/crypto/cryptotest:ecdsa_kat_fpga_cw340_test_rom
 ./bazelisk.sh test --define=acc_has_pqc=true //sw/device/tests/crypto/cryptotest:mldsa_kat_fpga_cw340_pqc_test_rom
 ./bazelisk.sh test --define=acc_has_pqc=true //sw/device/tests/crypto/cryptotest:mlkem_kat_fpga_cw340_pqc_test_rom

@@ -58,6 +58,11 @@ pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02X}")).collect()
 }
 
+/// Converts little-endian values to big-endian, and vice versa
+pub fn swap_byte_order(bytes: &[u8]) -> Vec<u8> {
+    bytes.iter().rev().copied().collect()
+}
+
 /// ACVP options, to be flattened into a harness's own `Opts`.
 #[derive(Debug, Args)]
 pub struct AcvpOpts {
