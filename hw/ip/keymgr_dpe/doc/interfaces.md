@@ -10,20 +10,21 @@ Referring to the [Comportable guideline for peripheral device functionality](../
 
 ## [Inter-Module Signals](../../../../doc/contributing/hw/comportability#inter-signal-handling)
 
-| Port Name       | Package::Struct              | Type    | Act   |   Width | Description   |
-|:----------------|:-----------------------------|:--------|:------|--------:|:--------------|
-| edn             | edn_pkg::edn                 | req_rsp | req   |       1 |               |
-| aes_key         | keymgr_pkg::hw_key_req       | uni     | req   |       1 |               |
-| kmac_key        | keymgr_pkg::hw_key_req       | uni     | req   |       1 |               |
-| acc_key         | keymgr_pkg::acc_key_req      | uni     | req   |       1 |               |
-| kmac_data       | kmac_pkg::app                | req_rsp | req   |       1 |               |
-| otp_key         | otp_ctrl_pkg::otp_keymgr_key | uni     | rcv   |       1 |               |
-| otp_device_id   | otp_ctrl_pkg::otp_device_id  | uni     | rcv   |       1 |               |
-| lc_keymgr_en    | lc_ctrl_pkg::lc_tx           | uni     | rcv   |       1 |               |
-| lc_keymgr_div   | lc_ctrl_pkg::lc_keymgr_div   | uni     | rcv   |       1 |               |
-| rom_digest      | rom_ctrl_pkg::keymgr_data    | uni     | rcv   |       2 |               |
-| kmac_en_masking | logic                        | uni     | rcv   |       1 |               |
-| tl              | tlul_pkg::tl                 | req_rsp | rsp   |       1 |               |
+| Port Name          | Package::Struct              | Type    | Act   |   Width | Description   |
+|:-------------------|:-----------------------------|:--------|:------|--------:|:--------------|
+| edn                | edn_pkg::edn                 | req_rsp | req   |       1 |               |
+| aes_key            | keymgr_pkg::hw_key_req       | uni     | req   |       1 |               |
+| kmac_key           | keymgr_pkg::hw_key_req       | uni     | req   |       1 |               |
+| acc_key            | keymgr_pkg::acc_key_req      | uni     | req   |       1 |               |
+| kmac_data          | kmac_pkg::app                | req_rsp | req   |       1 |               |
+| kmac_sensitive_key | prim_mubi_pkg::mubi4         | uni     | req   |       1 |               |
+| otp_key            | otp_ctrl_pkg::otp_keymgr_key | uni     | rcv   |       1 |               |
+| otp_device_id      | otp_ctrl_pkg::otp_device_id  | uni     | rcv   |       1 |               |
+| lc_keymgr_en       | lc_ctrl_pkg::lc_tx           | uni     | rcv   |       1 |               |
+| lc_keymgr_div      | lc_ctrl_pkg::lc_keymgr_div   | uni     | rcv   |       1 |               |
+| rom_digest         | rom_ctrl_pkg::keymgr_data    | uni     | rcv   |       2 |               |
+| kmac_en_masking    | logic                        | uni     | rcv   |       1 |               |
+| tl                 | tlul_pkg::tl                 | req_rsp | rsp   |       1 |               |
 
 ## Interrupts
 
@@ -51,6 +52,7 @@ Referring to the [Comportable guideline for peripheral device functionality](../
 | KEYMGR_DPE.LC_CTRL.INTERSIG.MUBI          | Life cycle control signal is multibit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | KEYMGR_DPE.CONSTANTS.CONSISTENCY          | Basic consistency checks (all 0's or all 1's) for keymgr diversification constants                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | KEYMGR_DPE.INTERSIG.CONSISTENCY           | Basic consistency checks (all 0's or all 1's) for otp diversification inputs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| KEYMGR_DPE.INTERNAL.KEY.SW_NOACCESS       | Internal keys are not accessible by software.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | KEYMGR_DPE.HW.KEY.SW_NOACCESS             | Sideload keys are not directly accessible by software.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | KEYMGR_DPE.OUTPUT_KEYS.CTRL.REDUN         | Software and sideload keys are redundantly controlled. Each generate operation creates a valid and a data enable (software and sideload specific). In order for a key to be populated into the software register, both the software valid and the software data enable must be asserted.  The same is true for sideload. This makes it more difficult for an attack to fault a sideload key into the software key slot. An attacker would need to fault both the software valid and the software data enable. During a sideload operation, if an attacker manages to fault the valid but not the data enable, the software key is populated with random data.  If an attacker manages to fault the data enable but not the valid, then the software key retains its previous value. |
 | KEYMGR_DPE.CTRL.FSM.SPARSE                | Main control fsm is sparsely encoded.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |

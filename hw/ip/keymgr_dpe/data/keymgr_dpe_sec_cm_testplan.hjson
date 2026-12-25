@@ -84,6 +84,12 @@
       tests: []
     }
     {
+      name: sec_cm_internal_key_sw_noaccess
+      desc: "Verify the countermeasure(s) INTERNAL.KEY.SW_NOACCESS."
+      stage: V2S
+      tests: []
+    }
+    {
       name: sec_cm_output_keys_ctrl_redun
       desc: "Verify the countermeasure(s) OUTPUT_KEYS.CTRL.REDUN."
       stage: V2S

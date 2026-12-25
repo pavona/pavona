@@ -50,7 +50,8 @@ module tb;
   kmac #(
     .EnMasking(`EN_MASKING),
     .SwKeyMasked(`SW_KEY_MASKED),
-    .NumAppIntf(kmac_app_agent_pkg::NUM_APP_INTF)
+    .NumAppIntf(kmac_app_agent_pkg::NUM_APP_INTF),
+    .AppIdxKeyMgr(AppKeymgr)
   ) dut (
     .clk_i              (clk            ),
     .rst_ni             (rst_n          ),
@@ -71,8 +72,9 @@ module tb;
     .keymgr_key_i       (kmac_sideload_key),
 
     // KeyMgr KDF datapath
-    .app_i              (app_req ),
-    .app_o              (app_rsp ),
+    .app_i                  (app_req ),
+    .app_o                  (app_rsp ),
+    .keymgr_sensitive_key_i (kmac_if.keymgr_sensitive_key_i),
 
     // Interrupts
     .intr_kmac_done_o   (interrupts[KmacDone]      ),

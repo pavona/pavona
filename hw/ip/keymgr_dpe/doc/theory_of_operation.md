@@ -80,6 +80,7 @@ Until the initial advance is invoked and keymgr_DPE reaches to `Available` state
 During `Available`, keymgr_DPE accepts further advance and key generation requests.
 When transitioning from `Reset` to `Available`, as a SCA counter-measure, random values obtained from the entropy source are used to populate the key slot first in a manner that both shares have the same random mask.
 Then the root key is XORed on top of this randomness, in order to have fresh randomness for UDS at every power cycle.
+In the same cycle in which the root key is latched, all sideload key slots (AES, KMAC, ACC and HMAC) are cleared: they are invalidated and their contents are overwritten with entropy.
 During these transitions, keymgr_DPE's working state will be reported as `Reset`, until the latching is done and keymgr_DPE is ready to accept further commands.
 
 ### Disabled
@@ -219,6 +220,12 @@ During advance operations, KDF inputs are 0 padded to `AdvDataWidth` bits. Depen
 During key generation operations, KDF inputs are 0 padded to `GenDataWidth` bits. Some diversification constants are:
 * `dest_seed` is a 256-bit diversification value for each cryptographic key type {AES, KMAC, ACC}.
 * `output_key` is a 256-bit diversification value for distinguishing software and sideload keys.
+
+#### Sensitive key indicator
+
+The internal key, which must never be visible to software, is handed to the KMAC engine over the same sideload interface that also carries the sideload key of that engine.
+To protect it, keymgr_dpe provides a sensitive key indicator (`mubi4`):
+* `kmac_sensitive_key_o` is `kMultiBitBool4True` while KMAC is the KDF engine and the internal key is valid, i.e. it is being forwarded to KMAC.
 
 ### Life Cycle Connection
 The function of the key manager is directly managed by the [life cycle controller](../../lc_ctrl/doc/theory_of_operation.md#key_manager_en).

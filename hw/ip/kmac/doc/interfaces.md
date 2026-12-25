@@ -10,15 +10,16 @@ Referring to the [Comportable guideline for peripheral device functionality](../
 
 ## [Inter-Module Signals](../../../../doc/contributing/hw/comportability#inter-signal-handling)
 
-| Port Name      | Package::Struct        | Type    | Act   | Width      | Description   |
-|:---------------|:-----------------------|:--------|:------|:-----------|:--------------|
-| keymgr_key     | keymgr_pkg::hw_key_req | uni     | rcv   | 1          |               |
-| app            | kmac_pkg::app          | req_rsp | rsp   | NumAppIntf |               |
-| entropy        | edn_pkg::edn           | req_rsp | req   | 1          |               |
-| idle           | prim_mubi_pkg::mubi4   | uni     | req   | 1          |               |
-| en_masking     | logic                  | uni     | req   | 1          |               |
-| lc_escalate_en | lc_ctrl_pkg::lc_tx     | uni     | rcv   | 1          |               |
-| tl             | tlul_pkg::tl           | req_rsp | rsp   | 1          |               |
+| Port Name            | Package::Struct        | Type    | Act   | Width      | Description   |
+|:---------------------|:-----------------------|:--------|:------|:-----------|:--------------|
+| keymgr_key           | keymgr_pkg::hw_key_req | uni     | rcv   | 1          |               |
+| app                  | kmac_pkg::app          | req_rsp | rsp   | NumAppIntf |               |
+| keymgr_sensitive_key | prim_mubi_pkg::mubi4   | uni     | rcv   | 1          |               |
+| entropy              | edn_pkg::edn           | req_rsp | req   | 1          |               |
+| idle                 | prim_mubi_pkg::mubi4   | uni     | req   | 1          |               |
+| en_masking           | logic                  | uni     | req   | 1          |               |
+| lc_escalate_en       | lc_ctrl_pkg::lc_tx     | uni     | rcv   | 1          |               |
+| tl                   | tlul_pkg::tl           | req_rsp | rsp   | 1          |               |
 
 ## Interrupts
 
@@ -37,22 +38,23 @@ Referring to the [Comportable guideline for peripheral device functionality](../
 
 ## Security Countermeasures
 
-| Countermeasure ID                 | Description                                                                                            |
-|:----------------------------------|:-------------------------------------------------------------------------------------------------------|
-| KMAC.BUS.INTEGRITY                | End-to-end bus integrity scheme.                                                                       |
-| KMAC.LC_ESCALATE_EN.INTERSIG.MUBI | The global escalation input signal from the life cycle is multibit encoded                             |
-| KMAC.SW_KEY.KEY.MASKING           | Data storage and secret key are two share to guard against 1st order attack.                           |
-| KMAC.KEY.SIDELOAD                 | Key from KeyMgr is sideloaded.                                                                         |
-| KMAC.CFG_SHADOWED.CONFIG.SHADOW   | Shadowed CFG register.                                                                                 |
-| KMAC.FSM.SPARSE                   | FSMs in KMAC are sparsely encoded.                                                                     |
-| KMAC.CTR.REDUN                    | Round counter, key index counter, sentmsg counter and hash counter use prim_count for redundancy       |
-| KMAC.PACKER.CTR.REDUN             | Packer Position counter uses prim_count for redundancy                                                 |
-| KMAC.CFG_SHADOWED.CONFIG.REGWEN   | CFG_SHADOWED is protected by REGWEN                                                                    |
-| KMAC.FSM.GLOBAL_ESC               | Escalation moves all sparse FSMs into an invalid state.                                                |
-| KMAC.FSM.LOCAL_ESC                | Local fatal faults move all sparse FSMs into an invalid state.                                         |
-| KMAC.LOGIC.INTEGRITY              | The reset net for the internal state register and critical nets around the output register are buried. |
-| KMAC.ABSORBED.CTRL.MUBI           | `absorbed` signal is mubi4_t type to protect against FI attacks.                                       |
-| KMAC.SW_CMD.CTRL.SPARSE           | `sw_cmd` and related signals are sparse encoded to protect against FI attacks.                         |
+| Countermeasure ID                       | Description                                                                                            |
+|:----------------------------------------|:-------------------------------------------------------------------------------------------------------|
+| KMAC.BUS.INTEGRITY                      | End-to-end bus integrity scheme.                                                                       |
+| KMAC.LC_ESCALATE_EN.INTERSIG.MUBI       | The global escalation input signal from the life cycle is multibit encoded                             |
+| KMAC.KEYMGR_SENSITIVE_KEY.INTERSIG.MUBI | The sensitive key indicator from the key manager is multibit encoded. Invalid values count as true.    |
+| KMAC.SW_KEY.KEY.MASKING                 | Data storage and secret key are two share to guard against 1st order attack.                           |
+| KMAC.KEY.SIDELOAD                       | Key from KeyMgr is sideloaded.                                                                         |
+| KMAC.CFG_SHADOWED.CONFIG.SHADOW         | Shadowed CFG register.                                                                                 |
+| KMAC.FSM.SPARSE                         | FSMs in KMAC are sparsely encoded.                                                                     |
+| KMAC.CTR.REDUN                          | Round counter, key index counter, sentmsg counter and hash counter use prim_count for redundancy       |
+| KMAC.PACKER.CTR.REDUN                   | Packer Position counter uses prim_count for redundancy                                                 |
+| KMAC.CFG_SHADOWED.CONFIG.REGWEN         | CFG_SHADOWED is protected by REGWEN                                                                    |
+| KMAC.FSM.GLOBAL_ESC                     | Escalation moves all sparse FSMs into an invalid state.                                                |
+| KMAC.FSM.LOCAL_ESC                      | Local fatal faults move all sparse FSMs into an invalid state.                                         |
+| KMAC.LOGIC.INTEGRITY                    | The reset net for the internal state register and critical nets around the output register are buried. |
+| KMAC.ABSORBED.CTRL.MUBI                 | `absorbed` signal is mubi4_t type to protect against FI attacks.                                       |
+| KMAC.SW_CMD.CTRL.SPARSE                 | `sw_cmd` and related signals are sparse encoded to protect against FI attacks.                         |
 
 
 <!-- END CMDGEN -->
