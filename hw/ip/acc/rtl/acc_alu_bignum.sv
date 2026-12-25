@@ -3104,7 +3104,7 @@ generate
     if (AccPQCEn) begin : gen_blanking_alu_y_res_pqc
       `ASSERT(BlankingBignumAluYResUsed_A,
               !adder_y_res_used
-              && !(operation_i.op == AluOpBignumSubm && gen_adder_pqc.adder_x_res[WLEN+1])
+              && !(operation_i.op == AluOpBignumSubm && gen_adder_pqc.adder_x_carry_out[15])
               |-> {x_res_operand_a_mux_out, gen_adder_pqc.adder_y_op_b} == '0,
               clk_i, !rst_ni || alu_predec_error_o || !operation_commit_i)
     end else begin : gen_blanking_alu_y_res
