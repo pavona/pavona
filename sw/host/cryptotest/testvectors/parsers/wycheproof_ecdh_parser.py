@@ -64,7 +64,7 @@ def parse_test_vectors(raw_data):
                         f"Skipped tcId {test['tcId']}: ValueError when parsing DER sequence: {e}."
                     )
                     continue
-                if CURVE_NAME[public_key.curve] != EC_NAME_MAPPING[group["curve"]]:
+                if CURVE_NAME.get(public_key.curve) != EC_NAME_MAPPING[group["curve"]]:
                     logging.info(
                         f"Skipped tcId {test['tcId']}: Curve in DER did not match test vector."
                     )
