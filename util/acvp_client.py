@@ -44,6 +44,7 @@ VECTOR_SETS = {
     ("KDA", "HKDF"): ("hkdf", "hkdf"),
     ("HMAC-SHA2-384", ""): ("hmac_sha384", "hmac"),
     ("HMAC-SHA2-512", ""): ("hmac_sha512", "hmac"),
+    ("KAS-ECC-SSC", ""): ("ecdh", "ecdh"),
     ("KDF", ""): ("kdf_hmac", "kdf_hmac"),
     ("KDF", "KMAC"): ("kdf_kmac", "kdf_kmac"),
     ("KTS-IFC", ""): ("rsa", "kts"),

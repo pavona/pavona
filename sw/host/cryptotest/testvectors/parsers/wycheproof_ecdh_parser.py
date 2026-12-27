@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Copyright lowRISC contributors (OpenTitan project).
+# Copyright zeroRISC Inc.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
@@ -49,7 +50,7 @@ def parse_test_vectors(raw_data):
             test_vec = {
                 "vendor": "wycheproof",
                 "test_case_id": test['tcId'],
-                "algorithm": "ecdh",
+                "operation": "derive",
                 "curve": EC_NAME_MAPPING[group["curve"]],
                 "d": list(bytes.fromhex(test["private"])),
                 "z": list(bytes.fromhex(test["shared"])),

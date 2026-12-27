@@ -422,12 +422,6 @@ use_repo(xkcp, "xkcp")
 hsm = use_extension("//third_party/hsm:extensions.bzl", "hsm")
 use_repo(hsm, "cloud_kms_hsm", "opensc", "sc_hsm", "softhsm2")
 
-nist_cavp = use_extension("//third_party/nist_cavp_testvectors:extensions.bzl", "nist_cavp")
-use_repo(
-    nist_cavp,
-    "nist_cavp_ecdh_sp_800_56a",
-)
-
 wycheproof = use_extension("//third_party/wycheproof:extensions.bzl", "wycheproof")
 use_repo(wycheproof, "wycheproof")
 
