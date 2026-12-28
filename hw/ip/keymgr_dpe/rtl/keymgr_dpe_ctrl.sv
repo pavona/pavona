@@ -231,7 +231,7 @@ module keymgr_dpe_ctrl
     end
   end
 
-  assign prng_en_o = random_req | wipe_req | prng_en_dis_inv_q[0];
+  assign prng_en_o = erase_req | random_req | wipe_req | prng_en_dis_inv_q[0];
 
   //////////////////////////
   // Main Control FSM
@@ -295,7 +295,10 @@ module keymgr_dpe_ctrl
       // keymgr slots, so that the sensitive secret values that loaded later are protected against
       // simple Hamming weight leakages.
       SlotDestRandomize: begin
-        key_slots_d[slot_dst_sel_i] = '0;
+        key_slots_d[slot_dst_sel_i].valid = 0;
+        key_slots_d[slot_dst_sel_i].boot_stage = BootStageCreator;
+        key_slots_d[slot_dst_sel_i].max_key_version = '0;
+        key_slots_d[slot_dst_sel_i].key_policy = '0;
         for (int j = 0; j < Shares; j++) begin
           // Initialize pre-UDS value with equal randomness for SCA resistance
           key_slots_d[slot_dst_sel_i].key[j][cnt*EntropyWidth +: EntropyWidth] = entropy_i[0];
@@ -333,10 +336,13 @@ module keymgr_dpe_ctrl
       // This is different than `SlotWipeAll`, which removes all secrets inside keymgr_DPE when
       // a fault is observed.
       SlotErase: begin
-        key_slots_d[slot_dst_sel_i] = '0;
+        key_slots_d[slot_dst_sel_i].valid = 0;
+        key_slots_d[slot_dst_sel_i].boot_stage = BootStageCreator;
+        key_slots_d[slot_dst_sel_i].max_key_version = '0;
+        key_slots_d[slot_dst_sel_i].key_policy = '0;
         for (int j = 0; j < Shares; j++) begin
-          // Clear all shares with equal randomness for SCA resistance
-          key_slots_d[slot_dst_sel_i].key[j][cnt*EntropyWidth +: EntropyWidth] = entropy_i[0];
+          // `SlotErase` is active for one clock cycle, so use repeated entropy
+          key_slots_d[slot_dst_sel_i].key[j] = {EntropyRounds{entropy_i[0]}};
         end
       end
 
@@ -348,8 +354,12 @@ module keymgr_dpe_ctrl
       SlotWipeInternalOnly: begin
         for (int i = 0; i < DpeNumSlots; i++) begin
           // Note that '0 for `key_policy` is a safe default, as it is the most restrictive policy
-          key_slots_d[i] = '0;
+          key_slots_d[i].valid = 0;
+          key_slots_d[i].boot_stage = BootStageCreator;
+          key_slots_d[i].max_key_version = '0;
+          key_slots_d[i].key_policy = '0;
           for (int j = 0; j < Shares; j++) begin
+            // Clear shares with repeated entropy to wipe as fast as possible
             key_slots_d[i].key[j] = {EntropyRounds{entropy_i[j]}};
           end
         end
