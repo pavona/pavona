@@ -21,7 +21,7 @@ Then activate it and install the dependencies:
 
 ```sh
 source $REPO_TOP/.venv/bin/activate
-pip3 install -r $REPO_TOP/python-requirements.txt --require-hashes
+uv sync --locked
 ```
 
 We recommend matching the Python version `MODULE.bazel` pins for the Bazel toolchain, so that a tool behaves the same whether you run it or Bazel does.

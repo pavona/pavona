@@ -246,14 +246,7 @@
             '';
           };
       in
-        mkShell {
-          packages = [
-            fhs
-          ];
-          shellHook = ''
-            exec ${fhs}/bin/dev-fhs
-          '';
-        }
+        fhs.env
     ) {
       verible = root.nix.packages.versioned-verible;
       sv-lang = root.nix.packages.versioned-sv-lang;

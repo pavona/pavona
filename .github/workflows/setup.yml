@@ -14,7 +14,7 @@ on:
       - util/container/**
       - apt-requirements.txt
       - Brewfile
-      - python-requirements.txt
+      - uv.lock
       - pyproject.toml
       - MODULE.bazel
       - MODULE.bazel.lock
@@ -99,7 +99,7 @@ jobs:
         run: |
           python3.12 -m venv ~/.local/share/venv
           echo "$HOME/.local/share/venv/bin" >> "$GITHUB_PATH"
-          ~/.local/share/venv/bin/pip install -r python-requirements.txt --require-hashes
+          uv sync --locked
       - name: Build device software
         run: ./bazelisk.sh build //sw/device/examples/hello_world:hello_world_sim_dv
       - name: Run UART smoketest on Verilator
