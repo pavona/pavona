@@ -211,7 +211,7 @@ static void alert_handler_test(const dif_pwrmgr_t *pwrmgr) {
   CHECK_DIF_OK(dif_pwrmgr_alert_force(pwrmgr, alert));
 }
 
-void test_initialize(void) {
+static void test_initialize(void) {
   CHECK_DIF_OK(dif_entropy_src_init_from_dt(kDtEntropySrc, &entropy_src));
   CHECK_DIF_OK(dif_csrng_init_from_dt(kDtCsrng, &csrng));
   CHECK_DIF_OK(dif_edn_init_from_dt(kDtEdn0, &edn0));
@@ -230,7 +230,7 @@ void test_initialize(void) {
       dt_pwrmgr_alert_to_alert_id(kDtPwrmgrAon, kDtPwrmgrAlertFatalFault)));
 }
 
-status_t execute_test(void) {
+static status_t execute_test(void) {
   CHECK_DIF_OK(dif_rv_core_ibex_read_fpga_info(&ibex, &fpga_info));
   uint32_t loop = (fpga_info != 0) ? kFpgaLoop : 1;
 

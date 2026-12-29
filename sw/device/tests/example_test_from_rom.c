@@ -14,6 +14,7 @@
 #include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/lib/testing/test_rom/test_rom.h"
 
 static dif_pinmux_t pinmux;
 static dif_uart_t uart0;

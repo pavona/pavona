@@ -386,6 +386,9 @@ OT_WARN_UNUSED_RESULT
 uint32_t spi_device_flash_status_get(void);
 #endif
 
+OT_WARN_UNUSED_RESULT
+uint32_t spi_device_control(void);
+
 /**
  * Enables the SPI mailbox at the given SPI address.
  *

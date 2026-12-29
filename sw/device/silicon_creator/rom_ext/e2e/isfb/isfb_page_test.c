@@ -18,7 +18,7 @@ OTTF_DEFINE_TEST_CONFIG();
 
 dif_flash_ctrl_state_t flash_state;
 
-status_t isfb_page_properties(dif_flash_ctrl_state_t *f) {
+static status_t isfb_page_properties(dif_flash_ctrl_state_t *f) {
   dif_flash_ctrl_info_region_t region = {
       .bank = 0,
       .partition_id = 0,
@@ -32,7 +32,7 @@ status_t isfb_page_properties(dif_flash_ctrl_state_t *f) {
   return OK_STATUS();
 }
 
-status_t isfb_page_erase(dif_flash_ctrl_state_t *f) {
+static status_t isfb_page_erase(dif_flash_ctrl_state_t *f) {
   uint32_t info0_page5 = 5 * FLASH_CTRL_PARAM_BYTES_PER_PAGE;
   TRY(flash_ctrl_testutils_erase_page(f, info0_page5,
                                       /*partition_id=*/0,
@@ -60,7 +60,7 @@ status_t isfb_page_erase(dif_flash_ctrl_state_t *f) {
   return OK_STATUS();
 }
 
-status_t isfb_page_test(dif_flash_ctrl_state_t *f) {
+static status_t isfb_page_test(dif_flash_ctrl_state_t *f) {
   TRY(isfb_page_properties(f));
   const manifest_t *manifest = manifest_def_get();
   const manifest_ext_isfb_erase_t *erase;

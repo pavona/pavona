@@ -80,7 +80,7 @@ status_t handle_cryptolib_sca_asym_prime(ujson_t *uj);
  * @param uj An initialized uJSON context.
  * @return OK or error.
  */
-status_t handle_cryptolib_sca_asym_p256_base_mul_fsvr(ujson_t *uj);
+status_t handle_cryptolib_sca_asym_p256_base_mul_fvsr(ujson_t *uj);
 
 /**
  * The cryptolib sca p256 base mul handler with daisy chaining.
@@ -94,7 +94,7 @@ status_t handle_cryptolib_sca_asym_p256_base_mul_fsvr(ujson_t *uj);
  * @param uj An initialized uJSON context.
  * @return OK or error.
  */
-status_t handle_cryptolib_sca_asym_p256_base_mul_daisy_chain(ujson_t *uj);
+status_t handle_cryptolib_sca_asym_p256_base_mul_daisy_chaining(ujson_t *uj);
 
 /**
  * The cryptolib sca p256 point mul handler.
@@ -161,7 +161,7 @@ status_t handle_cryptolib_sca_asym_p384_base_mul_fvsr(ujson_t *uj);
  * @param uj An initialized uJSON context.
  * @return OK or error.
  */
-status_t handle_cryptolib_sca_asym_p384_base_mul_daisy_chain(ujson_t *uj);
+status_t handle_cryptolib_sca_asym_p384_base_mul_daisy_chaining(ujson_t *uj);
 
 /**
  * The cryptolib sca p384 point mul handler.
@@ -336,7 +336,7 @@ status_t handle_cryptolib_sca_asym_x25519_ecdh(ujson_t *uj);
  * @param uj An initialized uJSON context.
  * @return OK or error.
  */
-status_t handle_cryptolib_sca_asym_ed25519_base_mul_fsvr(ujson_t *uj);
+status_t handle_cryptolib_sca_asym_ed25519_base_mul_fvsr(ujson_t *uj);
 
 /**
  * The cryptolib sca ed25519 base mul handler with daisy chaining.

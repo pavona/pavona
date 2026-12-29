@@ -164,7 +164,7 @@ const shake_test_t shake_tests[] = {
 /**
  * Run SHA-3 test cases using single blocking absorb/squeeze operations.
  */
-void run_sha3_test(dif_kmac_t *kmac) {
+static void run_sha3_test(dif_kmac_t *kmac) {
   dif_kmac_operation_state_t operation_state;
   for (int i = 0; i < ARRAYSIZE(sha3_tests); ++i) {
     sha3_test_t test = sha3_tests[i];
@@ -196,7 +196,7 @@ void run_sha3_test(dif_kmac_t *kmac) {
 /**
  * Run a SHA-3 test case with varying alignments.
  */
-void run_sha3_alignment_test(dif_kmac_t *kmac) {
+static void run_sha3_alignment_test(dif_kmac_t *kmac) {
   // Examples taken from NIST FIPS-202 Algorithm Test Vectors:
   // https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Algorithm-Validation-Program/documents/sha3/sha-3bytetestvectors.zip
   const char kMsg[] =
@@ -261,7 +261,7 @@ void run_sha3_alignment_test(dif_kmac_t *kmac) {
 /**
  * Run SHAKE test cases using single blocking absorb/squeeze operations.
  */
-void run_shake_test(dif_kmac_t *kmac) {
+static void run_shake_test(dif_kmac_t *kmac) {
   dif_kmac_operation_state_t operation_state;
 
   for (int i = 0; i < ARRAYSIZE(shake_tests); ++i) {

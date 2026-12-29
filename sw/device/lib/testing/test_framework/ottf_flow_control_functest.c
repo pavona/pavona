@@ -17,7 +17,7 @@
 
 OTTF_DEFINE_TEST_CONFIG(.enable_uart_flow_control = true);
 
-status_t ottf_flow_control_test(ujson_t *uj) {
+static status_t ottf_flow_control_test(ujson_t *uj) {
   // Adjust the delay in the wait loop so that the host test harness
   // has enough time to starting sending data us on the UART.  Because
   // we aren't reading in the wait loop, we should get flow-control

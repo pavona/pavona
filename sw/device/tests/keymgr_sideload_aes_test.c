@@ -48,8 +48,9 @@ static void init_peripheral_handles(void) {
       mmio_region_from_addr(TOP_EGRET_KEYMGR_BASE_ADDR), &keymgr));
 }
 
-status_t aes_crypt(dif_aes_t aes, dif_aes_data_t in_data,
-                   enum dif_aes_operation crypt_op, dif_aes_data_t *out_data) {
+static status_t aes_crypt(dif_aes_t aes, dif_aes_data_t in_data,
+                          enum dif_aes_operation crypt_op,
+                          dif_aes_data_t *out_data) {
   // Setup ECB encryption/decryption transaction using sideload key.
   dif_aes_transaction_t transaction = {
       .operation = crypt_op,
@@ -85,7 +86,7 @@ status_t aes_crypt(dif_aes_t aes, dif_aes_data_t in_data,
   return OK_STATUS();
 }
 
-void aes_test(void) {
+static void aes_test(void) {
   // Generate sideload key for AES interface at current keymgr state.
   dif_keymgr_versioned_key_params_t sideload_params = kKeyVersionedParams;
   sideload_params.dest = kDifKeymgrVersionedKeyDestAes;

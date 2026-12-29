@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/silicon_creator/rom/boot_second_rom.h"
+
 #include "hw/top/dt/rom_ctrl.h"
 #include "sw/device/lib/base/csr.h"
 #include "sw/device/lib/base/memory.h"

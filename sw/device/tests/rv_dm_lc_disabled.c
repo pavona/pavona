@@ -6,6 +6,7 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/lc_ctrl_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 #include "sw/device/silicon_creator/lib/drivers/epmp.h"
 
@@ -23,7 +24,7 @@ void ottf_load_store_fault_handler(uint32_t *exc_info) {
   access_exception_seen = true;
 }
 
-status_t execute_test(bool debug_func) {
+static status_t execute_test(bool debug_func) {
   mmio_region_t region =
       mmio_region_from_addr(dt_rv_dm_reg_block(kDtRvDm, kDtRvDmRegBlockMem));
 

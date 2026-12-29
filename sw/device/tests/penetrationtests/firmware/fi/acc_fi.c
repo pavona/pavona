@@ -123,7 +123,7 @@ static status_t clear_acc(void) {
  *
  * @returns Error bits.
  */
-status_t read_acc_err_bits(dif_acc_err_bits_t *err_acc) {
+static status_t read_acc_err_bits(dif_acc_err_bits_t *err_acc) {
   TRY(dif_acc_get_err_bits(&acc, err_acc));
   return OK_STATUS();
 }
@@ -133,7 +133,7 @@ status_t read_acc_err_bits(dif_acc_err_bits_t *err_acc) {
  *
  * @returns Load checksum.
  */
-status_t read_acc_load_checksum(uint32_t *checksum) {
+static status_t read_acc_load_checksum(uint32_t *checksum) {
   TRY(dif_acc_get_load_checksum(&acc, checksum));
   return OK_STATUS();
 }
@@ -141,7 +141,7 @@ status_t read_acc_load_checksum(uint32_t *checksum) {
 /**
  * Clear the ACC load checksum.
  */
-status_t clear_acc_load_checksum(void) {
+static status_t clear_acc_load_checksum(void) {
   TRY(dif_acc_clear_load_checksum(&acc));
   return OK_STATUS();
 }

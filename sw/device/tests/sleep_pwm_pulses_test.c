@@ -93,7 +93,7 @@ static const dif_pwm_channel_config_t default_ch_cfg_ = {
 
 // Configure pwm channel register for all 6 channels.
 // This also contain disable and enable each channel.
-void config_pwm_channels(dif_pwm_t *pwm) {
+static void config_pwm_channels(dif_pwm_t *pwm) {
   dif_pwm_channel_config_t channel_config_ = default_ch_cfg_;
 
   for (size_t i = 0; i < PWM_PARAM_N_OUTPUTS; ++i) {

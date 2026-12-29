@@ -14,6 +14,7 @@
 #include "sw/device/lib/testing/rand_testutils.h"
 #include "sw/device/lib/testing/rv_plic_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 OTTF_DEFINE_TEST_CONFIG();
@@ -83,8 +84,8 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t devid,
  * DV/host env checks all PIN value. SW simply drives the GPIO and invert the
  * value for retention.
  */
-void gpio_test(dif_pwrmgr_t *pwrmgr, dif_pinmux_t *pinmux, dif_gpio_t *gpio,
-               int round) {
+static void gpio_test(dif_pwrmgr_t *pwrmgr, dif_pinmux_t *pinmux,
+                      dif_gpio_t *gpio, int round) {
   uint8_t gpio_val = 0;
   dif_pinmux_pad_kind_t pad_kind;
   dif_pinmux_sleep_mode_t pad_mode;
@@ -155,7 +156,7 @@ void gpio_test(dif_pwrmgr_t *pwrmgr, dif_pinmux_t *pinmux, dif_gpio_t *gpio,
  * gpio_init() configures first 8 GPIO external pins.
  * Notice dragonfly requires no pinmux selections since it uses DIOs.
  */
-void gpio_init(const dif_pinmux_t *pinmux, const dif_gpio_t *gpio) {
+static void gpio_init(const dif_pinmux_t *pinmux, const dif_gpio_t *gpio) {
   // Drive GPIO first
   CHECK_DIF_OK(
       dif_gpio_output_set_enabled_all(gpio, (dif_gpio_state_t)gpio_mask));

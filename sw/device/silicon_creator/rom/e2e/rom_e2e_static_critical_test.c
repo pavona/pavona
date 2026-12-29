@@ -11,12 +11,13 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/hmac_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 #include "sw/device/silicon_creator/lib/base/boot_measurements.h"
 #include "sw/device/silicon_creator/lib/base/sec_mmio.h"
 #include "sw/device/silicon_creator/lib/manifest_def.h"
 
-uint32_t hmac_reg_base(void) {
+static uint32_t hmac_reg_base(void) {
   return dt_hmac_reg_block(kDtHmac, kDtHmacRegBlockCore);
 }
 
@@ -31,7 +32,7 @@ OTTF_DEFINE_TEST_CONFIG();
   CHECK((uintptr_t)(addr_) % sizeof(uint32_t) == 0, \
         #addr_ " must be word aligned");
 
-void boot_measurements_test(void) {
+static void boot_measurements_test(void) {
   const manifest_t *manifest = manifest_def_get();
   CHECK(manifest->usage_constraints.selector_bits == 0);
   const char *signed_region_start =
@@ -65,7 +66,7 @@ void boot_measurements_test(void) {
                   ARRAYSIZE(act_digest.digest));
 }
 
-void sec_mmio_pos_test(void) {
+static void sec_mmio_pos_test(void) {
   enum {
     kRndOffset = 13,
     kRomCheckValue = 6,
@@ -105,7 +106,7 @@ void ottf_exception_handler(uint32_t *exc_info) {
   }
 }
 
-void sec_mmio_neg_test(void) {
+static void sec_mmio_neg_test(void) {
   exception_expected = true;
   sec_mmio_check_counters(0);
   CHECK(false, "Should not be here");

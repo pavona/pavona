@@ -29,7 +29,7 @@ enum {
   kSramValuePass = 0x53534150,  // PASS
 };
 
-OT_USED OT_SECTION(".rom_ext_immutable") void rom_ext_non_mutable(void) {
+static OT_USED OT_SECTION(".rom_ext_immutable") void rom_ext_non_mutable(void) {
   // Print "Immutable" to the UART console.
   const uint64_t kStr1 = IMMUTABLE_MESSAGE;
   //                        e

@@ -143,7 +143,7 @@ static void run_hmac_clear_interrupt(void) {
 
 // The following function reports error when attempts to write data into the
 // message FIFO (MSG_FIFO) while the SHA engine is disabled.
-status_t run_test_pushmsg_when_shadisabled(
+static status_t run_test_pushmsg_when_shadisabled(
     const dif_hmac_t *hmac, const char *data, size_t len, const uint8_t *key,
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
@@ -163,7 +163,7 @@ status_t run_test_pushmsg_when_shadisabled(
 
 // The following function reports error when attempts to write data into the
 // message FIFO (MSG_FIFO) when hmac is already in process
-status_t run_test_pushmsg_when_disallowed(
+static status_t run_test_pushmsg_when_disallowed(
     const dif_hmac_t *hmac, const char *data, size_t len, const uint8_t *key,
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
@@ -183,7 +183,7 @@ status_t run_test_pushmsg_when_disallowed(
 // The following function reports error when the HMAC has been incorrectly
 // configured by software. This could include an invalid key length for HMAC
 // mode
-status_t run_test_invalidconfig_keylength(
+static status_t run_test_invalidconfig_keylength(
     const dif_hmac_t *hmac, const char *data, size_t len, const uint8_t *key,
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
@@ -222,7 +222,7 @@ status_t run_test_invalidconfig_keylength(
 // The following function reports error is reported when the HMAC has been
 // incorrectly configured by software. This could include an invalid digest size
 // for SHA-2/HMAC modes or an invalid key length for HMAC mode
-status_t run_test_invalidconfig_digest(
+static status_t run_test_invalidconfig_digest(
     const dif_hmac_t *hmac, const char *data, size_t len, const uint8_t *key,
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
@@ -261,9 +261,9 @@ status_t run_test_invalidconfig_digest(
 // The following function reports error is reported when the HMAC has been
 // incorrectly configured by software. This could include an invalid digest size
 // for SHA-2/HMAC modes or an invalid key length for HMAC mode
-status_t run_test_updatekey(const dif_hmac_t *hmac, const char *data,
-                            size_t len, const uint8_t *key,
-                            const dif_hmac_digest_t *expected_digest) {
+static status_t run_test_updatekey(const dif_hmac_t *hmac, const char *data,
+                                   size_t len, const uint8_t *key,
+                                   const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
   test_start(hmac, key);
   CHECK_STATUS_OK(hmac_testutils_push_message(hmac, data, len));
@@ -280,7 +280,7 @@ status_t run_test_updatekey(const dif_hmac_t *hmac, const char *data,
 }
 
 //   Reported when CMD.start is received when SHA is disabled
-status_t run_test_hashstartwhendisabled(
+static status_t run_test_hashstartwhendisabled(
     const dif_hmac_t *hmac, const char *data, size_t len, const uint8_t *key,
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();
@@ -305,7 +305,7 @@ status_t run_test_hashstartwhendisabled(
 }
 
 //   Reported when CMD.start is received while the HMAC is running
-status_t run_test_hashstartwhenactive(
+static status_t run_test_hashstartwhenactive(
     const dif_hmac_t *hmac, const char *data, size_t len, const uint8_t *key,
     const dif_hmac_digest_t *expected_digest) {
   run_hmac_enable_interrupt();

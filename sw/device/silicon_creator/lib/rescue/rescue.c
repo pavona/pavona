@@ -62,7 +62,7 @@ static inline bool is_rom_ext_update_allowed(rescue_state_t *state) {
           state->boot_log->rom_ext_slot == kBootSlotA);
 }
 
-rom_error_t flash_firmware_block(rescue_state_t *state) {
+static rom_error_t flash_firmware_block(rescue_state_t *state) {
   uint32_t bank_offset =
       state->mode == kRescueModeFirmwareSlotB ? kFlashBankSize : 0;
   if (state->flash_offset == 0) {
@@ -110,7 +110,7 @@ rom_error_t flash_firmware_block(rescue_state_t *state) {
   return kErrorOk;
 }
 
-rom_error_t flash_owner_block(rescue_state_t *state) {
+static rom_error_t flash_owner_block(rescue_state_t *state) {
   if (state->bootdata->ownership_state == kOwnershipStateUnlockedAny ||
       state->bootdata->ownership_state == kOwnershipStateUnlockedSelf ||
       state->bootdata->ownership_state == kOwnershipStateUnlockedEndorsed ||

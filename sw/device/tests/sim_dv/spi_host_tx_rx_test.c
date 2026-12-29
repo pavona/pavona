@@ -127,8 +127,8 @@ static const pinmux_select_t pinmux_in_config[] = {
 /**
  * Initialize the provided SPI host.
  */
-void init_spi_host(dif_spi_host_t *spi_host,
-                   uint32_t peripheral_clock_freq_hz) {
+static void init_spi_host(dif_spi_host_t *spi_host,
+                          uint32_t peripheral_clock_freq_hz) {
   dif_spi_host_config_t config = {
       .spi_clock = peripheral_clock_freq_hz / 2,
       .peripheral_clock_freq_hz = peripheral_clock_freq_hz,
@@ -147,7 +147,7 @@ void init_spi_host(dif_spi_host_t *spi_host,
  * This peripheral is 'muxed', so configure the pinmux as well as pads.
  */
 #if defined(OPENTITAN_IS_EGRET)
-void setup_pinmux_pads_spi_host1(void) {
+static void setup_pinmux_pads_spi_host1(void) {
   // Set weak pull-ups, fast slew rate and strong drive strengh for the pads
   dif_pinmux_pad_attr_t out_attr;
   dif_pinmux_pad_attr_t in_attr = {

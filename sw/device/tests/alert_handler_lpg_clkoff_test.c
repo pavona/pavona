@@ -29,6 +29,7 @@
 #include "sw/device/lib/testing/rv_plic_testutils.h"
 #include "sw/device/lib/testing/test_framework/FreeRTOSConfig.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 #include "hw/top/acc_regs.h"
@@ -435,8 +436,8 @@ static void alert_handler_config_peripherals(uint32_t num_peripherals,
 /**
  *  A utility function to enable/disable hintable and gateable clocks
  */
-void set_peripheral_clock(const test_t *peripheral,
-                          dif_toggle_t new_clk_state) {
+static void set_peripheral_clock(const test_t *peripheral,
+                                 dif_toggle_t new_clk_state) {
   dif_toggle_t clk_state;
   if (peripheral->is_hintable) {
     // Set the new clock state
@@ -464,7 +465,7 @@ void set_peripheral_clock(const test_t *peripheral,
  * A utility function to wait enough until the alert handler pings a peripheral
  * alert
  */
-void wait_enough_for_alert_ping(void) {
+static void wait_enough_for_alert_ping(void) {
   // wait enough
   if (kDeviceType == kDeviceFpgaCw310) {
     // NUM_ALERTS*2*margin_of_safety*(2**DW)*(1/kClockFreqPeripheralHz)

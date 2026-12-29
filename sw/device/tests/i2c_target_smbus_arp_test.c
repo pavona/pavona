@@ -35,6 +35,7 @@
 #include "sw/device/lib/testing/rv_plic_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_console.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf_commands.h"
@@ -204,7 +205,7 @@ static uint8_t message[32];
  * Process i2c interrupts. Only a few interrupts should ever occur during this
  * test. All work is deferred to the bottom half.
  */
-void i2c_isr(dif_i2c_irq_t irq) {
+static void i2c_isr(dif_i2c_irq_t irq) {
   switch (irq) {
     case kDifI2cIrqFmtThreshold:
     case kDifI2cIrqRxThreshold:

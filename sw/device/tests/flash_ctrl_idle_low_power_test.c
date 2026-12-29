@@ -17,6 +17,7 @@
 #include "sw/device/lib/testing/rand_testutils.h"
 #include "sw/device/lib/testing/rstmgr_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 OTTF_DEFINE_TEST_CONFIG();
@@ -81,7 +82,7 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t devid,
  * The ROM configures the watchdog to generates a NMI at bark, so we clean the
  * NMI and wait the external irq handler next.
  */
-void ottf_external_nmi_handler(void) {
+void ottf_external_nmi_handler(uint32_t *exc_info) {
   bool is_pending;
   // The watchdog bark external interrupt is also connected to the NMI input
   // of rv_core_ibex. We therefore expect the interrupt to be pending on the

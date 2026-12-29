@@ -56,7 +56,7 @@ static const uint32_t kOtpIfetchHwRelativeOffset =
  */
 OT_NAKED
 OT_SECTION(".data")
-void execute_code_in_sram(void) { asm volatile("jalr zero, 0(ra)"); }
+static void execute_code_in_sram(void) { asm volatile("jalr zero, 0(ra)"); }
 
 static bool otp_ifetch_enabled(void) {
   dif_otp_ctrl_t otp;
@@ -148,7 +148,7 @@ void ottf_exception_handler(uint32_t *exc_info) {
  * case in line with the expected result based on LC_STATE and
  * OTP IFETCH.
  */
-void do_execute_test(bool debug_func, bool ifetch_en) {
+static void do_execute_test(bool debug_func, bool ifetch_en) {
   bool csr_enabled_exception_expected;
   bool csr_disabled_exception_expected;
 

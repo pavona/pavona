@@ -16,6 +16,7 @@
 //   - `.text`, only 2 instructions to trigger an instruction access fault, and
 //   - `.static_critical`, required by the linker script.
 
+void _ottf_start(void);
 void _ottf_start(void) {
   ((void (*)(void))TOP_EGRET_SRAM_CTRL_MAIN_RAM_BASE_ADDR)();
 }

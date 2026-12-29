@@ -58,7 +58,7 @@ static const uint32_t kGettysburgDigest[] = {
 static const char kGettysburgDigestBigEndian[] =
     "1e6fd4030f9034cd775708a396c324ed420ec587eb3dd433e29f6ac08b8cc7ba";
 
-rom_error_t hmac_sha256_test(void) {
+static rom_error_t hmac_sha256_test(void) {
   hmac_digest_t digest;
   hmac_sha256(kGettysburgPrelude, sizeof(kGettysburgPrelude) - 1, &digest);
 
@@ -105,7 +105,7 @@ static const alignas(uint32_t) unalignedhash_t kGettysburgPreludeUnaligned = {
         "proposition that all men are created equal.",
 };
 
-rom_error_t hmac_hmac_sha256_test(void) {
+static rom_error_t hmac_hmac_sha256_test(void) {
   hmac_digest_t digest;
   sc_hmac_hmac_sha256(kGettysburgPrelude, sizeof(kGettysburgPrelude) - 1,
                       kHmacKey,
@@ -120,7 +120,7 @@ rom_error_t hmac_hmac_sha256_test(void) {
   return kErrorOk;
 }
 
-rom_error_t hmac_hmac_sha256_unaligned_test(void) {
+static rom_error_t hmac_hmac_sha256_unaligned_test(void) {
   hmac_digest_t digest;
   sc_hmac_hmac_sha256(kGettysburgPreludeUnaligned.payload,
                       sizeof(kGettysburgPreludeUnaligned.payload) - 1, kHmacKey,
@@ -135,7 +135,7 @@ rom_error_t hmac_hmac_sha256_unaligned_test(void) {
   return kErrorOk;
 }
 
-rom_error_t hmac_process_nowait_test(void) {
+static rom_error_t hmac_process_nowait_test(void) {
   hmac_digest_t digest;
   hmac_sha256_init();
   hmac_sha256_update(kGettysburgPrelude, sizeof(kGettysburgPrelude) - 1);
@@ -152,7 +152,7 @@ rom_error_t hmac_process_nowait_test(void) {
   return kErrorOk;
 }
 
-rom_error_t hmac_process_wait_test(void) {
+static rom_error_t hmac_process_wait_test(void) {
   hmac_digest_t digest;
   hmac_sha256_init();
   hmac_sha256_update(kGettysburgPrelude, sizeof(kGettysburgPrelude) - 1);
@@ -171,7 +171,7 @@ rom_error_t hmac_process_wait_test(void) {
   return kErrorOk;
 }
 
-rom_error_t hmac_truncated_test(void) {
+static rom_error_t hmac_truncated_test(void) {
   uint32_t digest[3];
   hmac_sha256_init();
   hmac_sha256_update(kGettysburgPrelude, sizeof(kGettysburgPrelude) - 1);
@@ -188,7 +188,7 @@ rom_error_t hmac_truncated_test(void) {
   return kErrorOk;
 }
 
-rom_error_t hmac_bigendian_test(void) {
+static rom_error_t hmac_bigendian_test(void) {
   uint32_t result[8];
   CHECK_STATUS_OK(
       hexstr_decode(&result, sizeof(result), kGettysburgDigestBigEndian));
@@ -210,7 +210,7 @@ rom_error_t hmac_bigendian_test(void) {
   return kErrorOk;
 }
 
-rom_error_t hmac_bigendian_truncated_test(void) {
+static rom_error_t hmac_bigendian_truncated_test(void) {
   uint32_t result[8];
   CHECK_STATUS_OK(
       hexstr_decode(&result, sizeof(result), kGettysburgDigestBigEndian));
@@ -235,7 +235,7 @@ rom_error_t hmac_bigendian_truncated_test(void) {
 static_assert(sizeof(kGettysburgPrelude) - 1 > kSha256BlockBytes,
               "Test assumes that the test message is longer than a SHA-256 "
               "message block.");
-rom_error_t hmac_save_restore_test(void) {
+static rom_error_t hmac_save_restore_test(void) {
   // Start a little-endian computation with the first block of input.
   unsigned char *input = (unsigned char *)kGettysburgPrelude;
   size_t remaining_input_len = sizeof(kGettysburgPrelude) - 1;
@@ -288,7 +288,7 @@ rom_error_t hmac_save_restore_test(void) {
 static_assert(sizeof(kGettysburgPrelude) - 1 > 2 * kSha256BlockBytes,
               "Test assumes that the test message is more than 2x longer than "
               "a SHA-256 message block.");
-rom_error_t hmac_save_restore_repeated_test(void) {
+static rom_error_t hmac_save_restore_repeated_test(void) {
   // Start a little-endian computation with the first block of input.
   unsigned char *input = (unsigned char *)kGettysburgPrelude;
   size_t remaining_input_len = sizeof(kGettysburgPrelude) - 1;

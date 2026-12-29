@@ -56,7 +56,7 @@ static status_t initialize_clkmgr(void) {
                                            kDifToggleEnabled);
 }
 
-status_t execute_test(dif_aes_t *aes) {
+static status_t execute_test(dif_aes_t *aes) {
   // Mask the key. Note that this should not be done manually. Software is
   // expected to get the key in two shares right from the beginning.
   uint8_t key_share0[sizeof(kAesModesKey256)];

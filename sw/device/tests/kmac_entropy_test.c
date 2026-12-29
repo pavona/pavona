@@ -120,7 +120,7 @@ const kmac_test_t kKmacTestVector = {
 };
 
 // Function to disable entropy complex
-status_t disable_entropy_complex(void) {
+static status_t disable_entropy_complex(void) {
   // Using entropy test utility to stop all EDN0, EDN1, CSRNG, and the Entropy
   // Source
   TRY(entropy_testutils_stop_all());
@@ -129,7 +129,7 @@ status_t disable_entropy_complex(void) {
 }
 
 // Function to enable entropy complex
-status_t enable_entropy_complex(void) {
+static status_t enable_entropy_complex(void) {
   // Using entropy test utility to enable all EDN0, EDN1, CSRNG, and the
   // Entropy Source
   TRY(entropy_testutils_auto_mode_init());
@@ -137,7 +137,7 @@ status_t enable_entropy_complex(void) {
   return OK_STATUS();
 }
 
-status_t test_kmac_entropy_stall(void) {
+static status_t test_kmac_entropy_stall(void) {
   LOG_INFO("Running KMAC ENTROPY STALL test...");
 
   // Initialize KMAC HWIP
@@ -223,7 +223,7 @@ status_t test_kmac_entropy_stall(void) {
   return OK_STATUS();
 }
 
-status_t test_kmac_entropy(void) {
+static status_t test_kmac_entropy(void) {
   LOG_INFO("Running KMAC ENTROPY test...");
 
   // Initialize KMAC HWIP

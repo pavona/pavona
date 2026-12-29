@@ -11,6 +11,8 @@
 // NOTE: the function names below do NOT, and cannot, conform to the style
 // guide, since they are specific implementations of FreeRTOS defined functions.
 
+void vApplicationMallocFailedHook(void);
+
 /**
  * This is called if configUSE_MALLOC_FAILED_HOOK is set to 1 in
  * FreeRTOSConfig.h, and a call to pvPortMalloc() fails.

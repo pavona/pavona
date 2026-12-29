@@ -134,7 +134,7 @@ static void check_lock_otp_partition(const dif_otp_ctrl_t *otp) {
 }
 
 /** Key manager configuration steps performed in ROM. */
-rom_error_t keymgr_rom_test(void) {
+static rom_error_t keymgr_rom_test(void) {
   ASSERT_OK(sc_keymgr_state_check(kScKeymgrStateReset));
   if (retention_sram_get()
           ->creator
@@ -227,7 +227,7 @@ rom_error_t keymgr_rom_test(void) {
 }
 
 /** Key manager configuration steps performed in ROM_EXT. */
-rom_error_t keymgr_rom_ext_test(void) {
+static rom_error_t keymgr_rom_ext_test(void) {
   // The software binding register lock is reset after advancing the key
   // manager, so we need to call this function to update sec_mmio expectation
   // table.
@@ -256,7 +256,7 @@ rom_error_t keymgr_rom_ext_test(void) {
   return kErrorOk;
 }
 
-rom_error_t keymgr_disable_test(void) {
+static rom_error_t keymgr_disable_test(void) {
   sc_keymgr_disable();
   CHECK(sc_keymgr_state_check(kScKeymgrStateDisabled) == kErrorOk,
         "Keymgr should be in the disabled state.");

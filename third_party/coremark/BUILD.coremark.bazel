@@ -18,6 +18,7 @@ cc_library(
     ],
     copts = [
         "-Wno-implicit-fallthrough",
+        "-Wno-missing-prototypes",
         "-Wno-strict-prototypes",
         "-Wno-implicit-int-conversion",
         "-Wno-sign-conversion",

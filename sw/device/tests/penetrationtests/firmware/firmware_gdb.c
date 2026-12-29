@@ -39,7 +39,7 @@ static dif_rv_core_ibex_t rv_core_ibex;
 // Markers in the dis file to be able to trace certain functions
 #define PENTEST_MARKER_LABEL(name) asm volatile(#name ":" ::: "memory")
 
-status_t handle_gdb_init(ujson_t *uj) {
+static status_t handle_gdb_init(ujson_t *uj) {
   // Configure the device.
   TRY(pentest_setup_device(uj, true, false));
 
@@ -64,7 +64,7 @@ status_t handle_gdb_init(ujson_t *uj) {
 // status out is put through a launder32 function in order to have the compiler
 // not optimize the return (this is not needed in case the return logic is more
 // complex).
-OT_NOINLINE status_t set_to_true_helper(bool *result) {
+static OT_NOINLINE status_t set_to_true_helper(bool *result) {
   if (*result) {
     return OTCRYPTO_BAD_ARGS;
   }
@@ -81,7 +81,7 @@ OT_NOINLINE status_t set_to_true_helper(bool *result) {
 }
 
 // The secure guideline check for the calling of a function.
-status_t handle_gdb_try_test(ujson_t *uj) {
+static status_t handle_gdb_try_test(ujson_t *uj) {
   pentest_registered_alerts_t reg_alerts = pentest_get_triggered_alerts();
   pentest_registered_loc_alerts_t reg_loc_alerts =
       pentest_get_triggered_loc_alerts();
@@ -127,7 +127,7 @@ status_t handle_gdb_try_test(ujson_t *uj) {
 }
 
 // The secure guideline of implementing a switch case.
-status_t handle_gdb_switch_test(ujson_t *uj) {
+static status_t handle_gdb_switch_test(ujson_t *uj) {
   pentest_registered_alerts_t reg_alerts = pentest_get_triggered_alerts();
   pentest_registered_loc_alerts_t reg_loc_alerts =
       pentest_get_triggered_loc_alerts();
@@ -194,7 +194,7 @@ status_t handle_gdb_switch_test(ujson_t *uj) {
 }
 
 // The secure guideline to make an if loop.
-status_t handle_gdb_if_test(ujson_t *uj) {
+static status_t handle_gdb_if_test(ujson_t *uj) {
   pentest_registered_alerts_t reg_alerts = pentest_get_triggered_alerts();
   pentest_registered_loc_alerts_t reg_loc_alerts =
       pentest_get_triggered_loc_alerts();
@@ -245,7 +245,7 @@ status_t handle_gdb_if_test(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_gdb(ujson_t *uj) {
+static status_t handle_gdb(ujson_t *uj) {
   while (true) {
     gdb_subcommand_t cmd;
     TRY(ujson_deserialize_gdb_subcommand_t(uj, &cmd));

@@ -341,6 +341,7 @@ cc_args(
         "-Wincompatible-function-pointer-types-strict",
         "-Winvalid-pch",
         "-Wloop-analysis",
+        "-Wmissing-prototypes",
         "-Wnested-anon-types",
         "-Wno-covered-switch-default",
         "-Wno-error=unused-function",
@@ -549,7 +550,6 @@ cc_args(
     args = [
         "-Wassign-enum",
         "-Wconditional-uninitialized",
-        "-Wmissing-prototypes",
         "-Wshadow-all",
         "-Wsign-compare",
         "-Wsizeof-array-div",

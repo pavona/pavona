@@ -12,7 +12,7 @@ OTTF_DEFINE_TEST_CONFIG();
 
 dif_otp_ctrl_t otp;
 
-status_t test_otp_creator_lockdown(void) {
+static status_t test_otp_creator_lockdown(void) {
   uint32_t value;
   LOG_INFO("OTP OwnerSwCfg:");
   TRY(dif_otp_ctrl_read_blocking(&otp, kOtpPartitionOwnerSwCfg, 0, &value,

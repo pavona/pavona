@@ -117,6 +117,12 @@ static inline hardened_bool_t is_owner_page(const uint8_t bank,
 // These checking functions aren't defined in owner_block.h because they aren't
 // meant to be public APIs.  They aren't static so we can access the symbols in
 // the unit test program.
+hardened_bool_t rom_ext_flash_overlap(uint32_t start, uint32_t end);
+hardened_bool_t rom_ext_flash_exclusive(uint32_t start, uint32_t end);
+rom_error_t owner_block_application_key_check(
+    const owner_application_key_t *key);
+rom_error_t owner_block_flash_info_check(const owner_flash_info_config_t *info);
+rom_error_t owner_block_rescue_check(const owner_rescue_config_t *rescue);
 
 // Checks if the half-open range [start..end) overlaps with the ROM_EXT region.
 // The RomExt_Start/End constants are also expressed as half-open ranges.

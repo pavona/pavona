@@ -8,6 +8,7 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/flash_ctrl_testutils.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
+#include "sw/device/silicon_creator/manuf/lib/ast_program.h"
 #include "sw/device/silicon_creator/manuf/lib/flash_info_fields.h"
 
 OTTF_DEFINE_TEST_CONFIG(.console.test_may_clobber = true);
@@ -15,9 +16,7 @@ OTTF_DEFINE_TEST_CONFIG(.console.test_may_clobber = true);
 static uint32_t ast_cfg_data[kFlashInfoAstCalibrationDataSizeIn32BitWords] = {
     0};
 
-// These symbols come from the `ast_program` module.
-extern status_t ast_program_config(bool verbose);
-extern status_t ast_program_init(bool verbose);
+// This symbol comes from the `ast_program` module.
 extern dif_flash_ctrl_state_t flash_state;
 
 // Light-weight mocking: we export `ast_write` to the `ast_program` module so we

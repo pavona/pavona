@@ -13,4 +13,10 @@
 #define SRAM_MAGIC_SP_CRC_ERROR 0xbaddcafe
 #define SRAM_MAGIC_SP_CRC_SKIPPED 0xbeefcafe
 
+#ifndef __ASSEMBLER__
+#include <stdbool.h>
+
+bool test_main(void);
+#endif  // __ASSEMBLER__
+
 #endif  // OPENTITAN_SW_DEVICE_SILICON_CREATOR_MANUF_LIB_SRAM_START_H_

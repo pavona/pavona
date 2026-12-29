@@ -623,7 +623,7 @@ status_t handle_alert_fi_ibex_sw_fatal(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_alert_fi_init(ujson_t *uj) {
+static status_t handle_alert_fi_init(ujson_t *uj) {
   // Configure the device.
   TRY(pentest_setup_device(uj, true, false));
 

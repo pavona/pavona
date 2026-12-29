@@ -13,6 +13,7 @@
 #include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/rv_plic_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 static const dt_gpio_t kGpioDt = kDtGpio;
@@ -230,7 +231,7 @@ void ottf_external_isr(uint32_t *exc_info) {
 
 OTTF_DEFINE_TEST_CONFIG();
 
-void configure_pinmux(void) {
+static void configure_pinmux(void) {
   for (size_t i = 0; i < kDifGpioNumPins; ++i) {
     // Assume that the pins in dt_gpio_pin_t are numbered 0, 1, and so on.
     dt_periph_io_t periph_io =

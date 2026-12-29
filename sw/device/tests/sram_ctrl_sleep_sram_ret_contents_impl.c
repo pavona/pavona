@@ -2,6 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/tests/sram_ctrl_sleep_sram_ret_contents_impl.h"
+
 #include "hw/top/dt/aon_timer.h"
 #include "hw/top/dt/pwrmgr.h"
 #include "hw/top/dt/rstmgr.h"
@@ -22,6 +24,7 @@
 #include "sw/device/lib/testing/sram_ctrl_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ottf_alerts.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/silicon_creator/lib/drivers/retention_sram.h"
 
 enum {
@@ -108,7 +111,7 @@ bool ottf_handle_irq(uint32_t *exc_info, dt_instance_id_t devid,
 // test these 2 cases:
 // normal sleep, no scrambling -> data preserved
 // normal sleep, with scrambling -> data preserved
-void test_ret_sram_in_normal_sleep(void) {
+static void test_ret_sram_in_normal_sleep(void) {
   // Write data to retention SRAM and readback (to test basic functionality.)
   retention_sram_check((check_config_t){.do_write = true, .is_equal = true});
 
@@ -136,7 +139,7 @@ void test_ret_sram_in_normal_sleep(void) {
 // test these 2 cases:
 // deep sleep, no scrambling -> data preserved
 // deep sleep, with scrambling -> data preserved
-void enter_deep_sleep(void) {
+static void enter_deep_sleep(void) {
   // Prepare rstmgr for a reset.
   CHECK_STATUS_OK(rstmgr_testutils_pre_reset(&rstmgr));
   // set up wakeup timer
@@ -151,7 +154,7 @@ void enter_deep_sleep(void) {
   CHECK(false, "Should have a reset to CPU before this line");
 }
 
-void set_up_reset_request(void) {
+static void set_up_reset_request(void) {
   // Prepare rstmgr for a reset.
   CHECK_STATUS_OK(rstmgr_testutils_pre_reset(&rstmgr));
   dif_pwrmgr_request_sources_t reset_sources;

@@ -47,7 +47,7 @@ static dif_aes_t aes;
 static dif_acc_t acc;
 static dif_alert_handler_t alert_handler;
 
-status_t init_test_environment(void) {
+static status_t init_test_environment(void) {
   LOG_INFO(
       "Initializing modules sntropy_src, csrng, edn0, edn1, aes, acc and "
       "alert_handler...");
@@ -68,14 +68,14 @@ status_t init_test_environment(void) {
 }
 
 // Function to disable entropy complex
-status_t disable_entropy_complex(void) {
+static status_t disable_entropy_complex(void) {
   // Using entropy test utility to stop all EDN0, EDN1, CSRNG, and the Entropy
   // Source
   LOG_INFO("Disabling the entropy complex...");
   return entropy_testutils_stop_all();
 }
 
-status_t configure_loose_health_tests(void) {
+static status_t configure_loose_health_tests(void) {
   LOG_INFO("Configuring loose health test thresholds...");
 
   // Check if entropy source is locked
@@ -119,7 +119,7 @@ status_t configure_loose_health_tests(void) {
   return OK_STATUS();
 }
 
-status_t enable_loose_entropy_src_bypass_mode(void) {
+static status_t enable_loose_entropy_src_bypass_mode(void) {
   LOG_INFO("Enabling ENTROPY_SRC in bypass mode...");
 
   // Ensure the entropy source is not locked
@@ -147,7 +147,7 @@ status_t enable_loose_entropy_src_bypass_mode(void) {
   return OK_STATUS();
 }
 
-status_t enable_csrng(void) {
+static status_t enable_csrng(void) {
   LOG_INFO("Enabling and instantiating CSRNG...");
 
   // Configure CSRNG with default settings
@@ -172,7 +172,7 @@ status_t enable_csrng(void) {
   return OK_STATUS();
 }
 
-status_t enable_edns_boot_mode(void) {
+static status_t enable_edns_boot_mode(void) {
   LOG_INFO("Enabling EDNs in boot-time request mode...");
   TRY(dif_edn_set_boot_mode(&edn0));
   TRY(dif_edn_set_boot_mode(&edn1));
@@ -181,12 +181,12 @@ status_t enable_edns_boot_mode(void) {
   return OK_STATUS();
 }
 
-status_t entropy_testutils_error_check_b4_proceeding(void) {
+static status_t entropy_testutils_error_check_b4_proceeding(void) {
   LOG_INFO("Debugging error checks b4 proceeding...");
   return entropy_testutils_error_check(&csrng, &edn0, &edn1);
 }
 
-status_t test_and_verify_aes_operation(void) {
+static status_t test_and_verify_aes_operation(void) {
   LOG_INFO("Triggering AES operation in ECB mode...");
 
   // Setup ECB encryption transaction
@@ -215,7 +215,7 @@ status_t test_and_verify_aes_operation(void) {
   return OK_STATUS();
 }
 
-status_t start_acc_program(void) {
+static status_t start_acc_program(void) {
   LOG_INFO("Starting ACC randomness test...");
 
   // Start the ACC randomness test with one iteration
@@ -225,7 +225,7 @@ status_t start_acc_program(void) {
   return OK_STATUS();
 }
 
-status_t verify_acc_hang(void) {
+static status_t verify_acc_hang(void) {
   LOG_INFO("Verifying ACC program hang...");
 
   // Wait for a timeout period to check if ACC is still busy
@@ -291,7 +291,8 @@ status_t verify_acc_hang(void) {
   }
 }
 
-status_t set_threshold_and_enable_stringent_entropy_src_bypass_mode(void) {
+static status_t set_threshold_and_enable_stringent_entropy_src_bypass_mode(
+    void) {
   LOG_INFO("Enabling ENTROPY_SRC in bypass mode...");
 
   // Ensure the entropy source is not locked
@@ -319,7 +320,7 @@ status_t set_threshold_and_enable_stringent_entropy_src_bypass_mode(void) {
   return OK_STATUS();
 }
 
-status_t configure_stringent_health_tests(void) {
+static status_t configure_stringent_health_tests(void) {
   LOG_INFO("Configuring stringent health test thresholds...");
 
   // Ensure the entropy source is not locked
@@ -363,7 +364,7 @@ status_t configure_stringent_health_tests(void) {
   return OK_STATUS();
 }
 
-status_t verify_recoverable_alert(void) {
+static status_t verify_recoverable_alert(void) {
   LOG_INFO("Verifying recoverable alerts...");
 
   // Retrieve the recoverable alerts
@@ -413,7 +414,7 @@ status_t verify_recoverable_alert(void) {
   }
 }
 
-status_t execute_test(void) {
+static status_t execute_test(void) {
   // Initialize peripherals and test environments
   CHECK_STATUS_OK(init_test_environment());
 

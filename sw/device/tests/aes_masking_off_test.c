@@ -43,7 +43,7 @@ static dt_edn_t kTestEdn = (dt_edn_t)0;
 
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t execute_test(const dif_csrng_t *csrng, const dif_edn_t *edn0) {
+static status_t execute_test(const dif_csrng_t *csrng, const dif_edn_t *edn0) {
   // Perform the known-answer testing on the CSRNG SW application interface.
   CHECK_STATUS_OK(aes_testutils_csrng_kat(csrng));
 

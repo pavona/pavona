@@ -33,7 +33,7 @@ enum {
   kFlashBase = TOP_EGRET_FLASH_CTRL_CORE_BASE_ADDR,
 };
 
-rom_error_t alert_no_escalate_test(void) {
+static rom_error_t alert_no_escalate_test(void) {
   // Configure class B alerts for phase 0 only and disable NMI signalling.
   alert_class_config_t config = {
       .enabled = kAlertEnableEnabled,
@@ -55,7 +55,7 @@ rom_error_t alert_no_escalate_test(void) {
   return count == 1 ? kErrorOk : kErrorUnknown;
 }
 
-rom_error_t alert_escalate_test(void) {
+static rom_error_t alert_escalate_test(void) {
   // Configure class A alerts for full escalation.
   alert_class_config_t config = {
       .enabled = kAlertEnableEnabled,

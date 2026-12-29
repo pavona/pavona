@@ -223,7 +223,7 @@ status_t handle_acc_fi_char_unrolled_reg_op_loop(ujson_t *uj);
  * @param uj An initialized uJSON context.
  * @return OK or error.
  */
-status_t handle_acc_init(ujson_t *uj);
+status_t handle_acc_fi_init(ujson_t *uj);
 
 /**
  * Initializes the key manager.

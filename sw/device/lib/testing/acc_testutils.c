@@ -101,7 +101,7 @@ status_t acc_testutils_read_data(const dif_acc_t *acc, size_t len_bytes,
   return OK_STATUS();
 }
 
-status_t acc_dump_dmem(const dif_acc_t *acc, uint32_t max_addr) {
+status_t acc_testutils_dump_dmem(const dif_acc_t *acc, uint32_t max_addr) {
   TRY_CHECK(max_addr % kAccWlenBytes == 0);
 
   if (max_addr == 0) {

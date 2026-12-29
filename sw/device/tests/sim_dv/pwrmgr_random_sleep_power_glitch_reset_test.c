@@ -31,6 +31,7 @@
 #include "sw/device/lib/testing/rv_plic_testutils.h"
 #include "sw/device/lib/testing/test_framework/FreeRTOSConfig.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
@@ -153,7 +154,7 @@ void ottf_external_isr(uint32_t *exc_info) {
 /**
  * Initialize the peripherals used in this test.
  */
-void init_peripherals(void) {
+static void init_peripherals(void) {
   // Initialize pwrmgr.
   CHECK_DIF_OK(dif_pwrmgr_init_from_dt(kPwrmgrDt, &pwrmgr));
 

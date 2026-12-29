@@ -24,11 +24,11 @@ OTTF_DEFINE_TEST_CONFIG(.console.type = kOttfConsoleSpiDevice,
                         .console.base_addr = TOP_EGRET_SPI_DEVICE_BASE_ADDR,
                         .console.test_may_clobber = false, );
 
-bool ecdsa_p256_params_set(cryptotest_ecdsa_coordinate_t uj_qx,
-                           cryptotest_ecdsa_coordinate_t uj_qy,
-                           cryptotest_ecdsa_signature_t uj_signature,
-                           ecdsa_p256_public_key_t *public_key,
-                           ecdsa_p256_signature_t *signature_p256) {
+static bool ecdsa_p256_params_set(cryptotest_ecdsa_coordinate_t uj_qx,
+                                  cryptotest_ecdsa_coordinate_t uj_qy,
+                                  cryptotest_ecdsa_signature_t uj_signature,
+                                  ecdsa_p256_public_key_t *public_key,
+                                  ecdsa_p256_signature_t *signature_p256) {
   if (uj_qx.coordinate_len > kEcdsaP256SignatureComponentBytes) {
     LOG_ERROR(
         "Coordinate value qx too large for P256 (have = %d bytes, max = %d "
@@ -69,10 +69,9 @@ bool ecdsa_p256_params_set(cryptotest_ecdsa_coordinate_t uj_qx,
   return true;
 }
 
-status_t sigverify_p256_to_status(ujson_t *uj,
-                                  const ecdsa_p256_signature_t *signature,
-                                  const ecdsa_p256_public_key_t *public_key,
-                                  hmac_digest_t *digest) {
+static status_t sigverify_p256_to_status(
+    ujson_t *uj, const ecdsa_p256_signature_t *signature,
+    const ecdsa_p256_public_key_t *public_key, hmac_digest_t *digest) {
   uint32_t flash_exec = 0;
   rom_error_t result =
       sigverify_ecdsa_p256_verify(signature, public_key, digest, &flash_exec);
@@ -99,7 +98,7 @@ status_t sigverify_p256_to_status(ujson_t *uj,
   return OK_STATUS(0);
 }
 
-status_t sigverify_ecdsa_process_command(ujson_t *uj) {
+static status_t sigverify_ecdsa_process_command(ujson_t *uj) {
   // Declare ECDSA parameter ujson deserializer types
   cryptotest_ecdsa_operation_t uj_op;
   cryptotest_ecdsa_hash_alg_t uj_hash_alg;
@@ -157,7 +156,7 @@ status_t sigverify_ecdsa_process_command(ujson_t *uj) {
   return OK_STATUS(0);
 }
 
-status_t process_cmd(ujson_t *uj) {
+static status_t process_cmd(ujson_t *uj) {
   while (true) {
     cryptotest_cmd_t cmd;
     TRY(ujson_deserialize_cryptotest_cmd_t(uj, &cmd));

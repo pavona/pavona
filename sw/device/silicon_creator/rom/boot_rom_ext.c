@@ -3,6 +3,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/silicon_creator/rom/boot_rom_ext.h"
+
 #include "sw/device/lib/base/csr.h"
 #include "sw/device/lib/base/hardened.h"
 #include "sw/device/lib/base/memory.h"
@@ -469,9 +471,9 @@ static rom_error_t rom_boot_rom_ext(const manifest_t *manifest,
 }
 
 #ifdef DISCRETE_OTP_MAP
-rom_error_t rom_verify_immutable_section(rom_error_t verify_result,
-                                         const manifest_t *manifest,
-                                         uintptr_t *imm_section_entry_point) {
+static rom_error_t rom_verify_immutable_section(
+    rom_error_t verify_result, const manifest_t *manifest,
+    uintptr_t *imm_section_entry_point) {
   *imm_section_entry_point = kHardenedBoolFalse;
   // Verify the immutable ROM_EXT section.
   uint32_t rom_ext_immutable_section_enabled =

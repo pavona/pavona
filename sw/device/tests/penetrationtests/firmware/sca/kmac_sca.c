@@ -405,7 +405,7 @@ static void kmac_msg_done(void) {
  * enters the 'squeeze' state, 2) doesn't append the output length, 3) doesn't
  * support the generation of more state.
  */
-kmac_sca_error_t kmac_get_digest(uint32_t *out, size_t len) {
+static kmac_sca_error_t kmac_get_digest(uint32_t *out, size_t len) {
   if (out == NULL && len != 0) {
     return kmacScaOutOfRange;
   }

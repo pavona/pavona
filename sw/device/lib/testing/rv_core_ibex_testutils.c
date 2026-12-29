@@ -2,6 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#include "sw/device/lib/testing/rv_core_ibex_testutils.h"
+
 #include <stdbool.h>
 #include <stdint.h>
 

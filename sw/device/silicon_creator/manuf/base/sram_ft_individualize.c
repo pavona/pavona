@@ -27,6 +27,7 @@
 #include "sw/device/silicon_creator/manuf/lib/individualize.h"
 #include "sw/device/silicon_creator/manuf/lib/individualize_sw_cfg.h"
 #include "sw/device/silicon_creator/manuf/lib/otp_fields.h"
+#include "sw/device/silicon_creator/manuf/lib/sram_start.h"
 
 #include "hw/top/ast_regs.h"  // Generated.
 #include "hw/top_egret/sw/autogen/top_egret.h"

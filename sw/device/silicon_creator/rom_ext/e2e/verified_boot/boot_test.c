@@ -12,7 +12,7 @@
 #include "sw/device/silicon_creator/lib/drivers/flash_ctrl.h"
 #include "sw/device/silicon_creator/lib/ownership/datatypes.h"
 
-status_t ownership_print(void) {
+static status_t ownership_print(void) {
   owner_block_t config;
   TRY(flash_ctrl_info_read(&kFlashCtrlInfoPageOwnerSlot0, 0,
                            sizeof(config) / sizeof(uint32_t), &config));
@@ -27,7 +27,7 @@ status_t ownership_print(void) {
   return OK_STATUS();
 }
 #else
-status_t ownership_print(void) { return OK_STATUS(); }
+static status_t ownership_print(void) { return OK_STATUS(); }
 #endif
 
 #ifdef WITH_KEYMGR
@@ -35,7 +35,7 @@ status_t ownership_print(void) { return OK_STATUS(); }
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
 
-const char *keymgr_state(dif_keymgr_state_t s) {
+static const char *keymgr_state(dif_keymgr_state_t s) {
   switch (s) {
     case kDifKeymgrStateReset:
       return "Reset";
@@ -56,7 +56,7 @@ const char *keymgr_state(dif_keymgr_state_t s) {
   }
 }
 
-status_t keymgr_print(void) {
+static status_t keymgr_print(void) {
   dif_keymgr_t km;
   TRY(dif_keymgr_init(mmio_region_from_addr(TOP_EGRET_KEYMGR_BASE_ADDR), &km));
 
@@ -89,7 +89,7 @@ status_t keymgr_print(void) {
   return OK_STATUS();
 }
 #else
-status_t keymgr_print(void) { return OK_STATUS(); }
+static status_t keymgr_print(void) { return OK_STATUS(); }
 #endif
 
 #ifdef WITH_MANIFEST
@@ -97,7 +97,7 @@ status_t keymgr_print(void) { return OK_STATUS(); }
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
 
-status_t manifest_print(void) {
+static status_t manifest_print(void) {
   const manifest_t *a = (const manifest_t *)TOP_EGRET_FLASH_CTRL_MEM_BASE_ADDR;
   const manifest_t *b =
       (const manifest_t *)(TOP_EGRET_FLASH_CTRL_MEM_BASE_ADDR +
@@ -111,12 +111,12 @@ status_t manifest_print(void) {
   return OK_STATUS();
 }
 #else
-status_t manifest_print(void) { return OK_STATUS(); }
+static status_t manifest_print(void) { return OK_STATUS(); }
 #endif
 
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t boot_log_print(boot_log_t *boot_log) {
+static status_t boot_log_print(boot_log_t *boot_log) {
   TRY(boot_log_check(boot_log));
   LOG_INFO("boot_log identifier = %C", boot_log->identifier);
   LOG_INFO("boot_log chip_version = %08x%08x",

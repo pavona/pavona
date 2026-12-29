@@ -116,7 +116,7 @@ static const sigverify_rsa_key_t kKeyExp3 = {
         },
 };
 
-rom_error_t rsa_verify_test_exp_3(void) {
+static rom_error_t rsa_verify_test_exp_3(void) {
   uint32_t flash_exec = 0;
   // Signature verification should fail when using exponent 3.
   if (sigverify_rsa_verify(&kSignatureExp3, &kKeyExp3, &act_digest, kLcStateRma,
@@ -127,7 +127,7 @@ rom_error_t rsa_verify_test_exp_3(void) {
   return kErrorOk;
 }
 
-rom_error_t rsa_verify_test_exp_65537(void) {
+static rom_error_t rsa_verify_test_exp_65537(void) {
   uint32_t flash_exec = 0;
   rom_error_t result =
       sigverify_rsa_verify(&kSignatureExp65537, &kKeyExp65537, &act_digest,
@@ -136,7 +136,7 @@ rom_error_t rsa_verify_test_exp_65537(void) {
   return result;
 }
 
-rom_error_t rsa_verify_test_negative(void) {
+static rom_error_t rsa_verify_test_negative(void) {
   uint32_t flash_exec = 0;
   // Signature verification should fail when using the wrong signature.
   if (sigverify_rsa_verify(&kSignatureExp65537, &kKeyExp3, &act_digest,

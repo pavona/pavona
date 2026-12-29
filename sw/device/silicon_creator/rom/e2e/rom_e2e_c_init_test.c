@@ -248,6 +248,8 @@ static void cpuctrl_init_test(void) {
            "CPUCTRL CSR");
 }
 
+void _ottf_start(void);
+
 /**
  * Test entrypoint.
  *

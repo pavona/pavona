@@ -24,7 +24,7 @@ OTTF_DEFINE_TEST_CONFIG(.enable_uart_flow_control = true);
 static dif_gpio_t gpio;
 static dif_pinmux_t pinmux;
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (true) {
     test_command_t command;
     TRY(ujson_deserialize_test_command_t(uj, &command));

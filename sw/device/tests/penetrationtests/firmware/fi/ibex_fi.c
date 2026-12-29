@@ -65,6 +65,9 @@ extern uint32_t increment_100x10(uint32_t start_value);
 
 extern uint32_t increment_100x1(uint32_t start_value);
 
+void increment_counter(void);
+void not_increment_counter(void);
+
 static str_fn_t increment_100x10_remapped = (str_fn_t)increment_100x10;
 static str_fn_t increment_100x1_remapped = (str_fn_t)increment_100x1;
 
@@ -3740,7 +3743,7 @@ status_t handle_ibex_fi_char_sram_read(ujson_t *uj) __attribute__((optnone)) {
   return OK_STATUS();
 }
 
-status_t handle_ibex_fi_char_sram_read_ret(ujson_t *uj)
+static status_t handle_ibex_fi_char_sram_read_ret(ujson_t *uj)
     __attribute__((optnone)) {
   if (!sram_ret_init) {
     // Init retention SRAM, wipe and scramble it.

@@ -98,12 +98,14 @@ typedef struct rom_state_cb {
 
 // clang-format off
 #define ROM_STATE_PRE_HOOK_WEAK_(state_)             \
+  rom_error_t rom_state_pre_##state_(void *arg);     \
   OT_WEAK OT_WARN_UNUSED_RESULT                      \
   rom_error_t rom_state_pre_##state_(void *arg) {    \
     return kErrorOk;                                 \
   }
 
 #define ROM_STATE_POST_HOOK_WEAK_(state_)           \
+  rom_error_t rom_state_post_##state_(void *arg);   \
   OT_WEAK OT_WARN_UNUSED_RESULT                     \
   rom_error_t rom_state_post_##state_(void *arg) {  \
     return kErrorOk;                                \
@@ -147,6 +149,7 @@ typedef struct rom_state_cb {
  * This macro overrides the default, empty pre-run hook for a given state.
  */
 #define ROM_STATE_PRE_HOOK(state_, hook_)           \
+  rom_error_t rom_state_pre_##state_(void *arg);    \
   OT_WARN_UNUSED_RESULT                             \
   rom_error_t rom_state_pre_##state_(void *arg) {   \
     return hook_(arg);                              \
@@ -159,6 +162,7 @@ typedef struct rom_state_cb {
  * This macro overrides the default, empty post-run hook for a given state.
  */
 #define ROM_STATE_POST_HOOK(state_, hook_)          \
+  rom_error_t rom_state_post_##state_(void *arg);   \
   OT_WARN_UNUSED_RESULT                             \
   rom_error_t rom_state_post_##state_(void *arg) {  \
     return hook_(arg);                              \

@@ -15,6 +15,7 @@
 #include "sw/device/lib/runtime/print_uart.h"
 #include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_start.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 #include "sw/device/lib/testing/usb_testutils.h"
 #include "sw/device/lib/testing/usb_testutils_controlep.h"
@@ -124,7 +125,7 @@ static dif_pinmux_index_t switches[] = {
     kTopEgretPinmuxInselIor5,
 };
 
-void configure_pinmux(void) {
+static void configure_pinmux(void) {
   pinmux_testutils_init(&pinmux);
   // Hook up some LEDs.
   for (size_t i = 0; i < ARRAYSIZE(leds); ++i) {

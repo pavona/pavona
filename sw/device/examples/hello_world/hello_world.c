@@ -6,6 +6,7 @@
 #include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/runtime/print_uart.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_start.h"
 #include "sw/device/lib/testing/test_framework/ottf_test_config.h"
 
 OTTF_DEFINE_TEST_CONFIG();

@@ -93,7 +93,7 @@ static const ecdsa_p256_signature_t kEcdsaSignatureBad = {
         },
 };
 
-rom_error_t ecdsa_p256_verify_ok_test(void) {
+static rom_error_t ecdsa_p256_verify_ok_test(void) {
   uint32_t flash_exec = 0;
   rom_error_t result = sigverify_ecdsa_p256_verify(&kEcdsaSignature, &kEcdsaKey,
                                                    &digest, &flash_exec);
@@ -101,7 +101,7 @@ rom_error_t ecdsa_p256_verify_ok_test(void) {
   return result;
 }
 
-rom_error_t ecdsa_p256_verify_negative_test(void) {
+static rom_error_t ecdsa_p256_verify_negative_test(void) {
   uint32_t flash_exec = 0;
   // Signature verification should fail when using the wrong signature.
   if (sigverify_ecdsa_p256_verify(&kEcdsaSignatureBad, &kEcdsaKey, &digest,

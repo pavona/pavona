@@ -10,6 +10,9 @@
 // to exist. Additionally, they are weak symbols so they may be overridden by
 // other custom test hooks.
 
+bool manufacturer_pre_test_hook(void);
+bool manufacturer_post_test_hook(void);
+
 OT_WEAK
 bool manufacturer_pre_test_hook(void) { return true; }
 

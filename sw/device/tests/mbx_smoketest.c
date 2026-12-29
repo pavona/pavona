@@ -15,6 +15,7 @@
 #include "sw/device/lib/runtime/log.h"
 #include "sw/device/lib/testing/rv_core_ibex_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
+#include "sw/device/lib/testing/test_framework/ottf_isrs.h"
 #include "sw/device/lib/testing/test_framework/ottf_main.h"
 
 #include "hw/top/mbx_regs.h"  // Generated
@@ -101,7 +102,7 @@ static uint32_t data_dwords[kDtMbxCount][kMbxSizeDWORDS];
  * - Setup imbx/ombx base+limit addresses to match SoC memory
  * - Other misc init tasks (addr_range_valid, etc)
  */
-void configure_mbx_peripherals(void) {
+static void configure_mbx_peripherals(void) {
   uint32_t mbx_size_bytes = kMbxSizeDWORDS * sizeof(uint32_t);
 
   for (dt_mbx_t mbx_idx = 0; mbx_idx < kDtMbxCount; mbx_idx++) {
@@ -301,7 +302,7 @@ static status_t external_isr(void) {
 
 static volatile status_t isr_result;
 /* This overrides the weak-symbol for ottf_external_isr() */
-void ottf_external_isr(void) {
+void ottf_external_isr(uint32_t *exc_info) {
   status_t tmp = external_isr();
   if (status_ok(isr_result)) {
     isr_result = tmp;
@@ -326,7 +327,8 @@ void ottf_external_isr(void) {
  * - Poll/Wait for interrupt on soc-side
  * - Read each word from the soc.RDATA register (then write to ack-it)
  */
-void responder_mbx_transaction(volatile mbx_test_handler_state_t *mbxths) {
+static void responder_mbx_transaction(
+    volatile mbx_test_handler_state_t *mbxths) {
   mbxths->txn_state = kStateGeneratingResponse;
 
   // Send the response to the requester

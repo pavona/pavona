@@ -37,4 +37,6 @@ rom_error_t ownership_flash_lockdown(boot_data_t *bootdata, boot_log_t *bootlog,
  */
 void ownership_pages_lockdown(boot_data_t *bootdata, hardened_bool_t rescue);
 
+rom_error_t sku_creator_owner_init(boot_data_t *bootdata);
+
 #endif  // OPENTITAN_SW_DEVICE_SILICON_CREATOR_LIB_OWNERSHIP_OWNERSHIP_H_

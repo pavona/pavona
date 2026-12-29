@@ -124,7 +124,8 @@ static status_t dif_init(dif_keymgr_t *keymgr, dif_kmac_t *kmac) {
   return OK_STATUS();
 }
 
-status_t keymgr_initialize_sim_dv(dif_keymgr_t *keymgr, dif_kmac_t *kmac) {
+static status_t keymgr_initialize_sim_dv(dif_keymgr_t *keymgr,
+                                         dif_kmac_t *kmac) {
   // Initialize keymgr and advance to CreatorRootKey state.
   TRY(keymgr_testutils_startup(keymgr, kmac));
   LOG_INFO("Keymgr entered CreatorRootKey State");
@@ -144,7 +145,8 @@ status_t keymgr_initialize_sim_dv(dif_keymgr_t *keymgr, dif_kmac_t *kmac) {
   return OK_STATUS();
 }
 
-status_t keymgr_initialize_sival(dif_keymgr_t *keymgr, dif_kmac_t *kmac) {
+static status_t keymgr_initialize_sival(dif_keymgr_t *keymgr,
+                                        dif_kmac_t *kmac) {
   dif_keymgr_state_t keymgr_state;
   TRY(keymgr_testutils_try_startup(keymgr, kmac, &keymgr_state));
 

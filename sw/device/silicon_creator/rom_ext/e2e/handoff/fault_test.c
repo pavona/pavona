@@ -18,6 +18,7 @@
 
 dif_rv_plic_t plic;
 
+void fault_test_main(void);
 void fault_test_main(void) {
 #if defined(LOAD_ACCESS_FAULT)
   // This address is not a valid address.  It is located near the end of the

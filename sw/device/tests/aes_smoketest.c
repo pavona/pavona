@@ -15,7 +15,7 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-status_t execute_test(dif_aes_t *aes) {
+static status_t execute_test(dif_aes_t *aes) {
   // Setup ECB encryption transaction.
   dif_aes_transaction_t transaction = {
       .operation = kDifAesOperationEncrypt,

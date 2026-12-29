@@ -218,7 +218,7 @@ void ottf_external_nmi_handler(uint32_t *exc_info) {
  */
 void ottf_external_isr(uint32_t *exc_info) { ext_irq_fired = true; }
 
-void init_peripherals(void) {
+static void init_peripherals(void) {
   CHECK_DIF_OK(dif_rv_core_ibex_init_from_dt(kRvCoreIbexDt, &rv_core_ibex));
 
   CHECK_DIF_OK(dif_alert_handler_init_from_dt(kAlertHandlerDt, &alert_handler));

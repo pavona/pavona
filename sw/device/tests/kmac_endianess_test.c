@@ -61,7 +61,7 @@ const kmac_test_t kmac_test = {
  * @param big_endian the number in big endian representation.
  * @return the number in little endian representation.
  */
-uint32_t big_to_little_endian(uint32_t big_endian) {
+static uint32_t big_to_little_endian(uint32_t big_endian) {
   uint32_t little_endian = 0;
   little_endian = (big_endian >> 24) & 0xff;
   little_endian |= (big_endian >> 8) & 0xff00;
@@ -87,7 +87,7 @@ uint32_t big_to_little_endian(uint32_t big_endian) {
  *
  * @return OK or error.
  */
-status_t test_endianess(void) {
+static status_t test_endianess(void) {
   // Intialize KMAC hardware.
   dif_kmac_t kmac;
   dif_kmac_operation_state_t kmac_operation_state;

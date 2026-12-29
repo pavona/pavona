@@ -246,6 +246,9 @@ OT_WARN_UNUSED_RESULT
 rom_error_t sc_acc_dmem_read(size_t num_words, const sc_acc_addr_t src,
                              uint32_t *dest);
 
+OT_WARN_UNUSED_RESULT
+rom_error_t sc_acc_cmd_run(sc_acc_cmd_t cmd, rom_error_t error);
+
 /**
  * Execute the application loaded into ACC.
  *

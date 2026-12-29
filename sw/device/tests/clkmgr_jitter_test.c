@@ -12,8 +12,8 @@
 
 OTTF_DEFINE_TEST_CONFIG();
 
-void test_jitter_locked(const dif_clkmgr_t *clkmgr,
-                        dif_toggle_t initial_state) {
+static void test_jitter_locked(const dif_clkmgr_t *clkmgr,
+                               dif_toggle_t initial_state) {
   // Lock jitter enable.
   CHECK_DIF_OK(dif_clkmgr_lock_jitter_enable(clkmgr));
   // To make sure the write is performed the dif function must be bypassed

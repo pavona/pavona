@@ -60,7 +60,7 @@ static void entropy_data_flush(dif_entropy_src_t *entropy_src) {
  *
  * @param entropy An Entropy handle.
  */
-void test_firmware_override(dif_entropy_src_t *entropy) {
+static void test_firmware_override(dif_entropy_src_t *entropy) {
   CHECK_STATUS_OK(entropy_testutils_stop_all());
   CHECK_STATUS_OK(
       entropy_src_testutils_fw_override_enable(entropy, kEntropyFifoBufferSize,

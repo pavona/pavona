@@ -16,7 +16,8 @@ OTTF_DEFINE_TEST_CONFIG();
 
 dif_flash_ctrl_state_t flash_state;
 
-status_t flash_regions_print(boot_log_t *boot_log, dif_flash_ctrl_state_t *f) {
+static status_t flash_regions_print(boot_log_t *boot_log,
+                                    dif_flash_ctrl_state_t *f) {
   TRY(boot_log_check(boot_log));
   LOG_INFO("boot_log rom_ext_slot = %C", boot_log->rom_ext_slot);
   LOG_INFO("boot_log bl0_slot = %C", boot_log->bl0_slot);

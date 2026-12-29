@@ -5,6 +5,11 @@
 #include "sw/device/lib/runtime/print.h"
 #include "sw/device/lib/testing/test_framework/ottf_console.h"
 
+void coverage_transport_init(void);
+void coverage_init(void);
+void coverage_report(void);
+void coverage_invalidate(void);
+
 void coverage_transport_init(void) {
   ottf_console_init();
   base_printf("COV_SKIP:OTTF\r\n");

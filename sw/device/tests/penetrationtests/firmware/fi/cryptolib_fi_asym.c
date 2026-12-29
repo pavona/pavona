@@ -127,7 +127,7 @@ status_t handle_cryptolib_fi_asym_p256_point_mul(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_cryptolib_fi_asym_p256_ecdh(ujson_t *uj) {
+static status_t handle_cryptolib_fi_asym_p256_ecdh(ujson_t *uj) {
   cryptolib_fi_asym_p256_ecdh_in_t uj_input;
   TRY(ujson_deserialize_cryptolib_fi_asym_p256_ecdh_in_t(uj, &uj_input));
 
@@ -213,7 +213,7 @@ status_t handle_cryptolib_fi_asym_p384_point_mul(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_cryptolib_fi_asym_p384_ecdh(ujson_t *uj) {
+static status_t handle_cryptolib_fi_asym_p384_ecdh(ujson_t *uj) {
   cryptolib_fi_asym_p384_ecdh_in_t uj_input;
   TRY(ujson_deserialize_cryptolib_fi_asym_p384_ecdh_in_t(uj, &uj_input));
 
@@ -301,7 +301,7 @@ status_t handle_cryptolib_fi_asym_secp256k1_point_mul(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_cryptolib_fi_asym_secp256k1_ecdh(ujson_t *uj) {
+static status_t handle_cryptolib_fi_asym_secp256k1_ecdh(ujson_t *uj) {
   cryptolib_fi_asym_secp256k1_ecdh_in_t uj_input;
   TRY(ujson_deserialize_cryptolib_fi_asym_secp256k1_ecdh_in_t(uj, &uj_input));
 
@@ -388,7 +388,7 @@ status_t handle_cryptolib_fi_asym_x25519_point_mul(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t handle_cryptolib_fi_asym_x25519_ecdh(ujson_t *uj) {
+static status_t handle_cryptolib_fi_asym_x25519_ecdh(ujson_t *uj) {
   cryptolib_fi_asym_x25519_ecdh_in_t uj_input;
   TRY(ujson_deserialize_cryptolib_fi_asym_x25519_ecdh_in_t(uj, &uj_input));
 

@@ -12,7 +12,9 @@
 #include "sw/device/lib/base/crc32.h"
 #include "sw/device/lib/base/csr.h"
 #include "sw/device/lib/base/hardened.h"
+#include "sw/device/lib/base/hardened_memory.h"
 #include "sw/device/lib/base/macros.h"
+#include "sw/device/lib/base/random_order.h"
 #include "sw/device/silicon_creator/lib/drivers/otp.h"
 
 #include "hw/top/entropy_src_regs.h"

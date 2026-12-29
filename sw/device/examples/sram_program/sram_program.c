@@ -12,6 +12,7 @@
 #include "sw/device/lib/testing/pinmux_testutils.h"
 #include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/status.h"
+#include "sw/device/silicon_creator/manuf/lib/sram_start.h"
 
 #include "hw/top_egret/sw/autogen/top_egret.h"
 
@@ -63,4 +64,4 @@ bool test_main(void) {
 // Reference functions that the debugger may wish to call. This prevents the
 // compiler from dropping them as unused functions and has the side benefit of
 // preventing their includes from appearing unused.
-void debugger_support_functions(void) { (void)icache_invalidate; }
+static void debugger_support_functions(void) { (void)icache_invalidate; }

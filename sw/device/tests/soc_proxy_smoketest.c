@@ -24,7 +24,7 @@ OTTF_DEFINE_TEST_CONFIG();
  * @return Does not return (spinwaits for a timeout and fails a check if the
  *         timeout is reached).
  */
-void after_por(dif_pwrmgr_t *pwrmgr) {
+static void after_por(dif_pwrmgr_t *pwrmgr) {
   LOG_INFO("Reset after POR.");
 
   // Enable external reset request in pwrmgr.

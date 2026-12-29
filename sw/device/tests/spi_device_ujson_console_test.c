@@ -34,7 +34,7 @@ volatile uint32_t kEndTest;
 static perso_blob_t perso_blob_to_host;
 static perso_blob_t perso_blob_from_host;
 
-status_t command_processor(ujson_t *uj) {
+static status_t command_processor(ujson_t *uj) {
   while (!kEndTest) {
     test_command_t command;
     TRY(UJSON_WITH_CRC(ujson_deserialize_test_command_t, uj, &command));
@@ -48,7 +48,7 @@ status_t command_processor(ujson_t *uj) {
   return OK_STATUS();
 }
 
-status_t perso_blob_transaction_test(ujson_t *uj) {
+static status_t perso_blob_transaction_test(ujson_t *uj) {
   LOG_INFO("SYNC: Sending perso blob");
   TRY(RESP_OK(ujson_serialize_perso_blob_t, uj, &perso_blob_to_host));
   memset(&perso_blob_from_host, 0xa5, sizeof(perso_blob_from_host));
