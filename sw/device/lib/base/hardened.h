@@ -580,14 +580,14 @@ inline uintptr_t ct_cmovw(ct_boolw_t c, uintptr_t a, uintptr_t b) {
 
 #ifndef OT_DISABLE_HARDENING
 // clang-format off
-#define HARDENED_CHECK_ASM_(op_, a_, b_)                              \
-  asm volatile(                                                       \
-      OT_CAT(HARDENED_CHECK_OP_, op_) " %0, %1, .L_HARDENED_OK_%=;"   \
-      ".L_HARDENED_BAD_%=:;"                                          \
-      "unimp;"                                                        \
-      ".L_HARDENED_OK_%=:;"                                           \
-      OT_CAT(HARDENED_CHECK_INV_, op_) " %0, %1, .L_HARDENED_BAD_%=;" \
-      ::"r"((uint32_t)(a_)), "r"((uint32_t)(b_)))
+#define HARDENED_CHECK_ASM_(op_, a_, b_)                                \
+  asm volatile(                                                         \
+      OT_CAT(HARDENED_CHECK_OP_, op_) " %z0, %z1, .L_HARDENED_OK_%=;"   \
+      ".L_HARDENED_BAD_%=:;"                                            \
+      "unimp;"                                                          \
+      ".L_HARDENED_OK_%=:;"                                             \
+      OT_CAT(HARDENED_CHECK_INV_, op_) " %z0, %z1, .L_HARDENED_BAD_%=;" \
+      ::"rJ"((uint32_t)(a_)), "rJ"((uint32_t)(b_)))
 
 // Skip the detection for static analysis to reduce false positives.
 #if OT_BUILD_FOR_STATIC_ANALYZER
