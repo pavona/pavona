@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * @name OpenTitan Crypto Incomplete Key Share Wipe
+ * @name Pavona Crypto Incomplete Key Share Wipe
  * @description Identifies functions that shred one secret share field of a multi-share struct without wiping the paired share field.
  * @kind problem
  * @problem.severity error
- * @id cpp/opentitan-crypto-incomplete-share-wipe
+ * @id cpp/pavona-crypto-incomplete-share-wipe
  */
 
 import cpp

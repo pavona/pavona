@@ -3,11 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * @name OpenTitan Crypto Const Field Mutation
- * @description Identifies casting away const on caller-owned capacity, configuration, or immutable pointer fields in OpenTitan crypto structs.
+ * @name Pavona Crypto Const Field Mutation
+ * @description Identifies casting away const on caller-owned capacity, configuration, or immutable pointer fields in Pavona crypto structs.
  * @kind problem
  * @problem.severity error
- * @id cpp/opentitan-crypto-const-capacity-mutation
+ * @id cpp/pavona-crypto-const-capacity-mutation
  */
 
 import cpp

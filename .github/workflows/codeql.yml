@@ -1,4 +1,5 @@
 # Copyright lowRISC contributors (OpenTitan project).
+# Copyright zeroRISC Inc.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
@@ -23,43 +24,56 @@ concurrency:
 jobs:
   analyze:
     name: CodeQL C/C++ Security Scan
-    runs-on: ubuntu-22.04
+    if: github.repository == 'pavona/pavona'
+    runs-on:
+      group: pavona-basic
     permissions:
       actions: read
       contents: read
+      # Needed for workload identity federation
+      id-token: write
       security-events: write
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-    - name: Prepare environment
-      uses: ./.github/actions/prepare-env
+      - name: Prepare environment
+        uses: ./.github/actions/prepare-env
 
-    - name: Initialize CodeQL
-      uses: github/codeql-action/init@v4
-      with:
-        languages: cpp
-        # The 'security-and-quality' suite provides comprehensive static analysis
-        # for general C/C++ vulnerabilities (e.g. out-of-bounds access, UAF, uninitialized variables).
-        # We also include custom OpenTitan queries to analyze project-specific structs and memory helpers.
-        queries: security-and-quality, ./quality/codeql
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: cpp
+          # The 'security-and-quality' suite provides comprehensive static analysis
+          # for general C/C++ vulnerabilities (e.g. out-of-bounds access, UAF, uninitialized variables).
+          # We also include custom Pavona queries to analyze project-specific structs and memory helpers.
+          queries: security-and-quality, ./quality/codeql
 
-    - name: Build Target Modules
-      env:
-        # CodeQL must be explicitly configured to intercept the OpenTitan cross-compiler.
-        CODEQL_EXTRACTOR_CPP_COMPILER_MATCH: '.*riscv32-unknown-elf-clang.*'
-      run: |
-        # Compile target library with CppCompile running locally.
-        # Marking CppCompile with +no-cache ensures C/C++ compile actions are never skipped
-        # by the Bazel remote cache (so the CodeQL tracer observes every C/C++ file),
-        # while host tools still benefit from remote caching.
-        ./bazelisk.sh build //sw/device/lib/crypto:otcrypto \
-          --strategy=CppCompile=local \
-          --nouse_action_cache \
-          --modify_execution_info=CppCompile=+no-cache
+      - name: Build Target Modules
+        env:
+          # CodeQL must be explicitly configured to intercept the Pavona cross-compiler.
+          CODEQL_EXTRACTOR_CPP_COMPILER_MATCH: '.*riscv32-unknown-elf-clang.*'
+        run: |
+          # Compile target library with CppCompile running locally.
+          # Marking CppCompile with +no-cache ensures C/C++ compile actions are never skipped
+          # by the Bazel remote cache (so the CodeQL tracer observes every C/C++ file),
+          # while host tools still benefit from remote caching.
+          ./bazelisk.sh build --config=riscv32 \
+            //sw/device/lib/crypto:otcrypto \
+            //sw/device/lib/crypto/impl:{mldsa,mlkem}_{acc,acc_hardened}_backend \
+            --strategy=CppCompile=local \
+            --nouse_action_cache \
+            --modify_execution_info=CppCompile=+no-cache
+          # keymgr_dpe is only available on Dragonfly.
+          ./bazelisk.sh build --config=riscv32 --//hw/top=dragonfly \
+            //sw/device/lib/crypto/drivers:keymgr_dpe \
+            //sw/device/lib/crypto/impl:keyblob \
+            --strategy=CppCompile=local \
+            --nouse_action_cache \
+            --modify_execution_info=CppCompile=+no-cache
 
-    - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v4
-      with:
-        category: "/language:cpp"
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:cpp"

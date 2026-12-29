@@ -1,13 +1,14 @@
 // Copyright lowRISC contributors (OpenTitan project).
+// Copyright zeroRISC Inc.
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * @name OpenTitan Crypto Buffer and Keyblob Overflow
- * @description Identifies static buffer overflows across OpenTitan crypto buffer/key structs, constructors, and memory/DMEM primitives.
+ * @name Pavona Crypto Buffer and Keyblob Overflow
+ * @description Identifies static buffer overflows across Pavona crypto buffer/key structs, constructors, and memory/DMEM primitives.
  * @kind problem
  * @problem.severity error
- * @id cpp/opentitan-crypto-buffer-overflow
+ * @id cpp/pavona-crypto-buffer-overflow
  */
 
 import cpp
@@ -126,7 +127,8 @@ predicate structPtrLenSpec(
 ) {
   structName in [
       "otcrypto_byte_buf", "otcrypto_const_byte_buf", "otcrypto_byte_buf_t",
-      "otcrypto_const_byte_buf_t", "otcrypto_generic_buf", "otcrypto_generic_buf_t"
+      "otcrypto_const_byte_buf_t", "otcrypto_aligned_byte_buf", "otcrypto_aligned_byte_buf_t",
+      "otcrypto_const_aligned_byte_buf", "otcrypto_const_aligned_byte_buf_t"
     ] and
   ptrFieldName = "data" and
   lenFieldName = "len" and
@@ -152,7 +154,7 @@ predicate structPtrLenSpec(
 }
 
 /**
- * Foundational `(ptr, len)` memory and OTBN DMEM primitives.
+ * Foundational `(ptr, len)` memory and ACC DMEM primitives.
  *
  * Any function declared in `sw/device/lib/base/hardened_memory.h` or
  * `sw/device/lib/base/memory.h` that takes one `size_t` length parameter and
@@ -186,10 +188,10 @@ predicate baseMemSpec(Function fn, int ptrArgIdx, int lenArgIdx, int unitBytes) 
   lenArgIdx = 2 and
   unitBytes = 1
   or
-  // OTBN DMEM transfers (`sw/device/lib/crypto/drivers/otbn.h`)
-  fn.getName() = "otbn_dmem_write" and ptrArgIdx = 1 and lenArgIdx = 0 and unitBytes = 4
+  // ACC DMEM transfers (`sw/device/lib/crypto/drivers/acc.h`)
+  fn.getName() = "acc_dmem_write" and ptrArgIdx = 1 and lenArgIdx = 0 and unitBytes = 4
   or
-  fn.getName() = "otbn_dmem_read" and ptrArgIdx = 2 and lenArgIdx = 0 and unitBytes = 4
+  fn.getName() = "acc_dmem_read" and ptrArgIdx = 2 and lenArgIdx = 0 and unitBytes = 4
 }
 
 /**
@@ -254,7 +256,7 @@ predicate fnCopiesTwoStaticSharesToKeyblob(Function fn, int paramIdx, int reqByt
 }
 
 /**
- * 1. Struct initializers (including `OTCRYPTO_MAKE_BUF`) where declared length exceeds capacity.
+ * 1. Struct initializers where declared length exceeds capacity.
  */
 predicate structPtrLenInitOverflow(ClassAggregateLiteral cal, string msg) {
   exists(
