@@ -21,7 +21,6 @@ load(
     "//rules/pavona:defs.bzl",
     "DRAGONFLY_TEST_ENVS",
     "EGRET_TEST_ENVS",
-    "fpga_params",
     "pavona_test",
     "qemu_params",
     "verilator_params",
@@ -154,15 +153,7 @@ cc_library(
 pavona_test(
     name = "keymgr_test",
     srcs = ["keymgr_test.c"],
-    broken = fpga_params(tags = ["broken"]),
-    exec_env = dicts.add(
-        EGRET_TEST_ENVS,
-        {
-            # FIXME broken in sival ROM_EXT, remove these lines when fixed. See #21706.
-            "//hw/top_egret:fpga_cw310_sival_rom_ext": "broken",
-            "//hw/top_egret:fpga_cw340_sival_rom_ext": "broken",
-        },
-    ),
+    exec_env = EGRET_TEST_ENVS,
     qemu = qemu_params(
         globals = {
             # Test uses rstmgr, keep running on fatal resets:
