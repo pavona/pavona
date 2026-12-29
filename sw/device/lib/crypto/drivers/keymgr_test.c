@@ -4,6 +4,7 @@
 
 #include "sw/device/lib/crypto/drivers/keymgr.h"
 
+#include "sw/device/lib/arch/device.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/crypto/drivers/entropy.h"
 #include "sw/device/lib/crypto/impl/status.h"
@@ -14,6 +15,8 @@
 
 // Module ID for status codes.
 #define MODULE_ID MAKE_MODULE_ID('t', 's', 't')
+
+static dif_keymgr_t keymgr;
 
 // Key diversification data for testing
 static const keymgr_diversification_t kTestDiversification = {
@@ -28,7 +31,7 @@ static const keymgr_diversification_t kTestDiversification = {
             0x08090a0b,
             0x0c0d0e0f,
         },
-    .version = 0x9,
+    .version = 0x0,
 };
 
 /**
@@ -37,13 +40,8 @@ static const keymgr_diversification_t kTestDiversification = {
  * Run this test before any others.
  */
 static status_t test_setup(void) {
-  // Initialize the key manager and advance to OwnerRootKey state.
-  dif_keymgr_t keymgr;
   dif_kmac_t kmac;
-  TRY(keymgr_testutils_startup(&keymgr, &kmac));
-  TRY(keymgr_testutils_advance_state(&keymgr, &kOwnerIntParams));
-  TRY(keymgr_testutils_advance_state(&keymgr, &kOwnerRootKeyParams));
-  TRY(keymgr_testutils_check_state(&keymgr, kDifKeymgrStateOwnerRootKey));
+  TRY(keymgr_testutils_initialize(&keymgr, &kmac));
 
   // Initialize entropy complex, which the key manager uses to clear sideloaded
   // keys. The `keymgr_testutils_startup` function restarts the device, so this
@@ -188,7 +186,10 @@ static status_t sw_keys_change_salt_sealing_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  // The CW310 bitstream has KMAC masking disabled.
+  if (kDeviceType != kDeviceFpgaCw310) {
+    TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  }
 
   return OK_STATUS();
 }
@@ -226,7 +227,10 @@ static status_t sw_keys_change_salt_attestation_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  // The CW310 bitstream has KMAC masking disabled.
+  if (kDeviceType != kDeviceFpgaCw310) {
+    TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  }
 
   return OK_STATUS();
 }
@@ -238,6 +242,16 @@ static status_t sw_keys_change_salt_attestation_test(void) {
  * produce the same key but with different masking.
  */
 static status_t sw_keys_change_version_sealing_test(void) {
+  uint32_t max_version;
+  TRY(keymgr_testutils_max_key_version_get(&keymgr, &max_version));
+
+  if (max_version == 0) {
+    LOG_INFO(
+        "Max key version locked to 0 by ROM_EXT. Skipping version change "
+        "test.");
+    return OK_STATUS();
+  }
+
   // Copy the test data into a mutable structure.
   keymgr_diversification_t div;
   memcpy(div.salt, kTestDiversification.salt, sizeof(div.salt));
@@ -264,7 +278,10 @@ static status_t sw_keys_change_version_sealing_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  // The CW310 bitstream has KMAC masking disabled.
+  if (kDeviceType != kDeviceFpgaCw310) {
+    TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  }
 
   return OK_STATUS();
 }
@@ -276,6 +293,16 @@ static status_t sw_keys_change_version_sealing_test(void) {
  * produce the same key but with different masking.
  */
 static status_t sw_keys_change_version_attestation_test(void) {
+  uint32_t max_version;
+  TRY(keymgr_testutils_max_key_version_get(&keymgr, &max_version));
+
+  if (max_version == 0) {
+    LOG_INFO(
+        "Max key version locked to 0 by ROM_EXT. Skipping version change "
+        "test.");
+    return OK_STATUS();
+  }
+
   // Copy the test data into a mutable structure.
   keymgr_diversification_t div;
   memcpy(div.salt, kTestDiversification.salt, sizeof(div.salt));
@@ -302,7 +329,10 @@ static status_t sw_keys_change_version_attestation_test(void) {
   TRY_CHECK(output_equiv(key1, key3));
 
   // Check that the masking on the equivalent keys is different.
-  TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  // The CW310 bitstream has KMAC masking disabled.
+  if (kDeviceType != kDeviceFpgaCw310) {
+    TRY_CHECK_ARRAYS_NE(key1.share0, key3.share0, ARRAYSIZE(key1.share0));
+  }
 
   return OK_STATUS();
 }
