@@ -42,7 +42,7 @@ OT_WARN_UNUSED_RESULT
 static status_t keymgr_is_idle(void) {
   uint32_t reg = abs_mmio_read32(keymgr_base() + KEYMGR_OP_STATUS_REG_OFFSET);
   uint32_t status = bitfield_field32_read(reg, KEYMGR_OP_STATUS_STATUS_FIELD);
-  if (launder32(status) == KEYMGR_OP_STATUS_STATUS_VALUE_IDLE) {
+  if (launder32(status) == launder32(KEYMGR_OP_STATUS_STATUS_VALUE_IDLE)) {
     HARDENED_CHECK_EQ(status, KEYMGR_OP_STATUS_STATUS_VALUE_IDLE);
     return OTCRYPTO_OK;
   }

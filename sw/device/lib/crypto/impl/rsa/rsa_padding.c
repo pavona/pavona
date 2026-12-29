@@ -766,7 +766,7 @@ status_t rsa_padding_oaep_decode(const otcrypto_hash_mode_t hash_mode,
 
   // Now, decode_failure is all-zero if the decode succeeded and all-one if the
   // decode failed.
-  if (launder32(decode_failure) != 0) {
+  if (launder32(decode_failure) != launder32(0)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(decode_failure, 0);

@@ -223,7 +223,7 @@ status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
   unsigned char *pad_start = ((unsigned char *)buf) + *plaintext_len;
   size_t i;
   for (i = 0; launderw(i) < pad_len; ++i) {
-    if (launder32(pad_start[i]) != 0) {
+    if (launder32(pad_start[i]) != launder32(0)) {
       *success = kHardenedBoolFalse;
       memset(buf, 0, ciphertext_len);
       return aes_end(NULL);

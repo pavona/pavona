@@ -273,7 +273,7 @@ status_t acc_busy_wait_for_done(void) {
   uint32_t err_bits = acc_err_bits_get();
 
   if (launder32(OT_UNSIGNED(res.value)) == kHardenedBoolTrue &&
-      launder32(err_bits) == kAccErrBitsNoError) {
+      launder32(err_bits) == launder32(kAccErrBitsNoError)) {
     HARDENED_CHECK_EQ(res.value, kHardenedBoolTrue);
     err_bits = acc_err_bits_get();
     HARDENED_CHECK_EQ(err_bits, kAccErrBitsNoError);
@@ -283,7 +283,7 @@ status_t acc_busy_wait_for_done(void) {
   }
 
   // If ACC is idle (not locked), then return a recoverable error.
-  if (launder32(status) == kAccStatusIdle) {
+  if (launder32(status) == launder32(kAccStatusIdle)) {
     HARDENED_CHECK_EQ(status, kAccStatusIdle);
     return OTCRYPTO_RECOV_ERR;
   }

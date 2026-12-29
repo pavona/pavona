@@ -367,7 +367,7 @@ static otcrypto_status_t aes_impl(
   } else if (aes_operation == kOtcryptoAesOperationDecrypt) {
     // If the operation is decryption, the input length must be divisible by
     // the block size.
-    if (launderw(cipher_input.len) % kAesBlockNumBytes != 0) {
+    if (launderw(cipher_input.len) % kAesBlockNumBytes != launderw(0)) {
       return OTCRYPTO_BAD_ARGS;
     }
     HARDENED_CHECK_EQ(cipher_input.len % kAesBlockNumBytes, 0);
