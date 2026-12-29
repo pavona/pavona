@@ -336,7 +336,7 @@ static status_t aes_begin(aes_key_t key, const aes_block_t *iv,
   HARDENED_TRY(aes_write_key(key));
 
   // All modes except ECB need to set an IV.
-  if (key.mode != launder32(kAesCipherModeEcb)) {
+  if (launder32(key.mode) != kAesCipherModeEcb) {
     HARDENED_CHECK_NE(key.mode, kAesCipherModeEcb);
     uint32_t iv_offset = aes_base() + AES_IV_0_REG_OFFSET;
     for (size_t i = 0; i < ARRAYSIZE(iv->data); ++i) {

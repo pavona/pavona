@@ -158,7 +158,7 @@ static status_t digest_info_write(const otcrypto_hash_digest_t message_digest,
       // Unsupported or unrecognized hash function.
       return OTCRYPTO_BAD_ARGS;
   };
-  if (launder32(message_digest.len) != digest_wordlen) {
+  if (launder32(message_digest.len) != launder32(digest_wordlen)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(message_digest.len, digest_wordlen);
