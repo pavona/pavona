@@ -15,7 +15,7 @@
  *
  * For q, we need to satisfy the same requirements as p plus one more: q must
  * not be too close to p.  Specifically, we need to reject the value if:
- *   |p-q| < 2^(nlen/2 - 100).
+ *   |p-q| <= 2^(nlen/2 - 100).
  *
  * This test data includes values of p and q that each fail exactly one
  * condition, as well as two "good" values of p and q that are compatible with
