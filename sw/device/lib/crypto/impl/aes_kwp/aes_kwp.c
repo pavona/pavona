@@ -55,8 +55,8 @@ static status_t aes_spin_until(uint32_t bit) {
 
 status_t aes_kwp_wrap(const aes_key_t kek, uint32_t *buf,
                       const size_t plaintext_len) {
-  // The plaintext length is expected to be at most 2^32 bytes.
-  if (plaintext_len > UINT32_MAX || plaintext_len == 0) {
+  // The plaintext length must be non-empty and not overflow semiblock rounding.
+  if (plaintext_len > UINT32_MAX - kSemiblockBytes || plaintext_len == 0) {
     return OTCRYPTO_BAD_ARGS;
   }
 
@@ -137,9 +137,9 @@ status_t aes_kwp_wrap(const aes_key_t kek, uint32_t *buf,
 status_t aes_kwp_unwrap(const aes_key_t kek, uint32_t *buf,
                         const size_t ciphertext_len, hardened_bool_t *success,
                         size_t *plaintext_len) {
-  // The ciphertext length is expected to be nonempty, at most 2^32 bytes, and
-  // a multiple of the semiblock size.
-  if (ciphertext_len > UINT32_MAX || ciphertext_len == 0 ||
+  // The ciphertext length is expected to be nonempty, at most 2^32 - 8 bytes,
+  // and a multiple of the semiblock size.
+  if (ciphertext_len > UINT32_MAX - kSemiblockBytes || ciphertext_len == 0 ||
       ciphertext_len % kSemiblockBytes != 0) {
     return OTCRYPTO_BAD_ARGS;
   }

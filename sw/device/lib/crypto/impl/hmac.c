@@ -235,17 +235,17 @@ otcrypto_status_t otcrypto_hmac_init(otcrypto_hmac_context_t *ctx,
     case kOtcryptoKeyModeHmacSha256:
       HARDENED_CHECK_EQ(key->config.key_mode, kOtcryptoKeyModeHmacSha256);
       HARDENED_TRY(hmac_key_construct(key, kHmacSha256BlockWords, &hmac_key));
-      hmac_hmac_sha256_init(hmac_key, &hmac_ctx);
+      hmac_hmac_sha256_init(&hmac_key, &hmac_ctx);
       break;
     case kOtcryptoKeyModeHmacSha384:
       HARDENED_CHECK_EQ(key->config.key_mode, kOtcryptoKeyModeHmacSha384);
       HARDENED_TRY(hmac_key_construct(key, kHmacSha384BlockWords, &hmac_key));
-      hmac_hmac_sha384_init(hmac_key, &hmac_ctx);
+      hmac_hmac_sha384_init(&hmac_key, &hmac_ctx);
       break;
     case kOtcryptoKeyModeHmacSha512:
       HARDENED_CHECK_EQ(key->config.key_mode, kOtcryptoKeyModeHmacSha512);
       HARDENED_TRY(hmac_key_construct(key, kHmacSha512BlockWords, &hmac_key));
-      hmac_hmac_sha512_init(hmac_key, &hmac_ctx);
+      hmac_hmac_sha512_init(&hmac_key, &hmac_ctx);
       break;
     default:
       return OTCRYPTO_BAD_ARGS;
