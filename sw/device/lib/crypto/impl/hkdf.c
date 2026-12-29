@@ -319,8 +319,8 @@ otcrypto_status_t otcrypto_hkdf_expand(const otcrypto_blinded_key_t *prk,
   // Repeatedly call HMAC to generate the derived key (see RFC 5869, section
   // 2.3):
   uint32_t *t_data = okm_share0;
-  for (uint8_t i = 0; i < num_iterations; i++) {
-    counter_val = i + 1;
+  for (size_t i = 0; i < num_iterations; i++) {
+    counter_val = (uint8_t)(i + 1);
     otcrypto_hmac_context_t ctx;
     HARDENED_TRY(otcrypto_hmac_init(&ctx, prk));
     if (launder32(i) != 0) {
