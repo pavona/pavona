@@ -68,13 +68,13 @@ void hardened_memcpy(uint32_t *restrict dest, const uint32_t *restrict src,
     // `byte_idx` for obvious reasons, and we need to launder the result of the
     // select, so that the compiler cannot delete the resulting loads and
     // stores. This is similar to having used `volatile uint32_t *`.
-    void *src = (void *)launderw(
+    void *src_word = (void *)launderw(
         ct_cmovw(ct_sltuw(launderw(byte_idx), byte_len), srcp, decoy1));
-    void *dest = (void *)launderw(
+    void *dest_word = (void *)launderw(
         ct_cmovw(ct_sltuw(launderw(byte_idx), byte_len), destp, decoy2));
 
     // Perform the copy, without performing a typed dereference operation.
-    write_32(read_32(src), dest);
+    write_32(read_32(src_word), dest_word);
   }
   RANDOM_ORDER_HARDENED_CHECK_DONE(order);
   HARDENED_CHECK_EQ(count, expected_count);

@@ -44,7 +44,7 @@ static status_t keymgr_dpe_is_idle(void) {
       abs_mmio_read32(keymgr_dpe_base() + KEYMGR_DPE_OP_STATUS_REG_OFFSET);
   uint32_t status =
       bitfield_field32_read(reg, KEYMGR_DPE_OP_STATUS_STATUS_FIELD);
-  if (launder32(status) == KEYMGR_DPE_OP_STATUS_STATUS_VALUE_IDLE) {
+  if (launder32(status) == launder32(KEYMGR_DPE_OP_STATUS_STATUS_VALUE_IDLE)) {
     HARDENED_CHECK_EQ(status, KEYMGR_DPE_OP_STATUS_STATUS_VALUE_IDLE);
     return OTCRYPTO_OK;
   }

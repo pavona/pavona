@@ -841,7 +841,7 @@ static status_t entropy_src_configure(const entropy_src_config_t *config) {
         entropy_src_base() + ENTROPY_SRC_##name##_THRESHOLDS_REG_OFFSET); \
     uint32_t thresh_act_ = bitfield_field32_read(                         \
         thresh_reg_, ENTROPY_SRC_##name##_THRESHOLDS_FIPS_THRESH_FIELD);  \
-    if (launder32(thresh_act_) != (exp)) {                                \
+    if (launder32(thresh_act_) != launder32(exp)) {                       \
       return OTCRYPTO_RECOV_ERR;                                          \
     }                                                                     \
     HARDENED_CHECK_EQ(thresh_act_, exp);                                  \
@@ -918,9 +918,9 @@ static status_t entropy_src_check(const entropy_src_config_t *config) {
   // Check health test window register.
   reg = abs_mmio_read32(entropy_src_base() +
                         ENTROPY_SRC_HEALTH_TEST_WINDOWS_REG_OFFSET);
-  if (bitfield_field32_read(
-          reg, ENTROPY_SRC_HEALTH_TEST_WINDOWS_FIPS_WINDOW_FIELD) !=
-      config->fips_test_window_size) {
+  if (launder32(bitfield_field32_read(
+          reg, ENTROPY_SRC_HEALTH_TEST_WINDOWS_FIPS_WINDOW_FIELD)) !=
+      launder32(config->fips_test_window_size)) {
     return OTCRYPTO_RECOV_ERR;
   }
   // Check alert threshold.
@@ -930,8 +930,9 @@ static status_t entropy_src_check(const entropy_src_config_t *config) {
   exp_reg = bitfield_field32_write(
       exp_reg, ENTROPY_SRC_ALERT_THRESHOLD_ALERT_THRESHOLD_INV_FIELD,
       ~(uint32_t)config->alert_threshold);
-  if (exp_reg != abs_mmio_read32(entropy_src_base() +
-                                 ENTROPY_SRC_ALERT_THRESHOLD_REG_OFFSET)) {
+  if (launder32(exp_reg) !=
+      launder32(abs_mmio_read32(entropy_src_base() +
+                                ENTROPY_SRC_ALERT_THRESHOLD_REG_OFFSET))) {
     return OTCRYPTO_RECOV_ERR;
   }
 

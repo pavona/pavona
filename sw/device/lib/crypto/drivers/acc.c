@@ -198,7 +198,7 @@ status_t acc_dmem_write(size_t num_words, const uint32_t *src,
   RANDOM_ORDER_HARDENED_CHECK_DONE(iter);
 
   // Ensure the checksum updated the same way here and on ACC.
-  if (launder32(checksum) != acc_load_checksum_get()) {
+  if (launder32(checksum) != launder32(acc_load_checksum_get())) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(checksum, acc_load_checksum_get());
@@ -273,7 +273,7 @@ status_t acc_busy_wait_for_done(void) {
   uint32_t err_bits = acc_err_bits_get();
 
   if (launder32(OT_UNSIGNED(res.value)) == kHardenedBoolTrue &&
-      launder32(err_bits) == kAccErrBitsNoError) {
+      launder32(err_bits) == launder32(kAccErrBitsNoError)) {
     HARDENED_CHECK_EQ(res.value, kHardenedBoolTrue);
     err_bits = acc_err_bits_get();
     HARDENED_CHECK_EQ(err_bits, kAccErrBitsNoError);
@@ -283,7 +283,7 @@ status_t acc_busy_wait_for_done(void) {
   }
 
   // If ACC is idle (not locked), then return a recoverable error.
-  if (launder32(status) == kAccStatusIdle) {
+  if (launder32(status) == launder32(kAccStatusIdle)) {
     HARDENED_CHECK_EQ(status, kAccStatusIdle);
     return OTCRYPTO_RECOV_ERR;
   }
@@ -425,7 +425,7 @@ status_t acc_load_app(const acc_app_t app) {
   // Ensure that the checksum matches expectations.
   uint32_t checksum =
       abs_mmio_read32(acc_base() + ACC_LOAD_CHECKSUM_REG_OFFSET);
-  if (launder32(checksum) != app.checksum) {
+  if (launder32(checksum) != launder32(app.checksum)) {
     return OTCRYPTO_FATAL_ERR;
   }
   HARDENED_CHECK_EQ(checksum, app.checksum);

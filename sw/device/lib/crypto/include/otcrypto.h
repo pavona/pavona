@@ -18,6 +18,8 @@
 #include "key_transport.h"
 #include "kmac.h"
 #include "kmac_kdf.h"
+#include "mldsa.h"
+#include "mlkem.h"
 #include "rsa.h"
 #include "sha2.h"
 #include "sha3.h"

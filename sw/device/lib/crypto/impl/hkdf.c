@@ -109,7 +109,7 @@ static status_t hkdf_check_prk(size_t digest_words,
 
   // PRK should be the same length as the digest.
   size_t digest_bytelen = digest_words * sizeof(uint32_t);
-  if (launder32(prk->config.key_length) != digest_bytelen) {
+  if (launder32(prk->config.key_length) != launder32(digest_bytelen)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(prk->config.key_length, digest_bytelen);
@@ -319,8 +319,8 @@ otcrypto_status_t otcrypto_hkdf_expand(const otcrypto_blinded_key_t *prk,
   // Repeatedly call HMAC to generate the derived key (see RFC 5869, section
   // 2.3):
   uint32_t *t_data = okm_share0;
-  for (uint8_t i = 0; i < num_iterations; i++) {
-    counter_val = i + 1;
+  for (size_t i = 0; i < num_iterations; i++) {
+    counter_val = (uint8_t)(i + 1);
     otcrypto_hmac_context_t ctx;
     HARDENED_TRY(otcrypto_hmac_init(&ctx, prk));
     if (launder32(i) != 0) {

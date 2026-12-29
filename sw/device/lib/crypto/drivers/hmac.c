@@ -527,30 +527,30 @@ void hmac_hash_sha512_init(hmac_ctx_t *ctx) {
   sha2_init(kDigestLengthSha512, ctx);
 }
 
-void hmac_hmac_sha256_init(const hmac_key_t key, hmac_ctx_t *ctx) {
+void hmac_hmac_sha256_init(const hmac_key_t *key, hmac_ctx_t *ctx) {
   ctx->msg_block_wordlen = kHmacSha256BlockWords;
   ctx->digest_wordlen = kHmacSha256DigestWords;
-  ctx->key.key_len = key.key_len;
-  ctx->key.checksum = key.checksum;
-  hardened_memcpy(ctx->key.key_block, key.key_block, key.key_len);
+  ctx->key.key_len = key->key_len;
+  ctx->key.checksum = key->checksum;
+  hardened_memcpy(ctx->key.key_block, key->key_block, key->key_len);
   hmac_init(kKeyLength512, kDigestLengthSha256, ctx);
 }
 
-void hmac_hmac_sha384_init(const hmac_key_t key, hmac_ctx_t *ctx) {
+void hmac_hmac_sha384_init(const hmac_key_t *key, hmac_ctx_t *ctx) {
   ctx->msg_block_wordlen = kHmacSha384BlockWords;
   ctx->digest_wordlen = kHmacSha384DigestWords;
-  ctx->key.key_len = key.key_len;
-  ctx->key.checksum = key.checksum;
-  hardened_memcpy(ctx->key.key_block, key.key_block, key.key_len);
+  ctx->key.key_len = key->key_len;
+  ctx->key.checksum = key->checksum;
+  hardened_memcpy(ctx->key.key_block, key->key_block, key->key_len);
   hmac_init(kKeyLength1024, kDigestLengthSha384, ctx);
 }
 
-void hmac_hmac_sha512_init(const hmac_key_t key, hmac_ctx_t *ctx) {
+void hmac_hmac_sha512_init(const hmac_key_t *key, hmac_ctx_t *ctx) {
   ctx->msg_block_wordlen = kHmacSha512BlockWords;
   ctx->digest_wordlen = kHmacSha512DigestWords;
-  ctx->key.key_len = key.key_len;
-  ctx->key.checksum = key.checksum;
-  hardened_memcpy(ctx->key.key_block, key.key_block, key.key_len);
+  ctx->key.key_len = key->key_len;
+  ctx->key.checksum = key->checksum;
+  hardened_memcpy(ctx->key.key_block, key->key_block, key->key_len);
   hmac_init(kKeyLength1024, kDigestLengthSha512, ctx);
 }
 
@@ -563,7 +563,7 @@ uint32_t hmac_key_integrity_checksum(const hmac_key_t *key) {
 }
 
 hardened_bool_t hmac_key_integrity_checksum_check(const hmac_key_t *key) {
-  if (key->checksum == launder32(hmac_key_integrity_checksum(key))) {
+  if (launder32(key->checksum) == launder32(hmac_key_integrity_checksum(key))) {
     HARDENED_CHECK_EQ(key->checksum, hmac_key_integrity_checksum(key));
     return kHardenedBoolTrue;
   }

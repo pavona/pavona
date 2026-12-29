@@ -44,7 +44,8 @@ static inline uint32_t sha2_context_integrity_checksum(
 OT_WARN_UNUSED_RESULT
 static hardened_bool_t sha2_context_integrity_checksum_check(
     const otcrypto_sha2_context_t *ctx) {
-  if (ctx->checksum == launder32(sha2_context_integrity_checksum(ctx))) {
+  if (launder32(ctx->checksum) ==
+      launder32(sha2_context_integrity_checksum(ctx))) {
     HARDENED_CHECK_EQ(ctx->checksum, sha2_context_integrity_checksum(ctx));
     return kHardenedBoolTrue;
   }
@@ -189,7 +190,7 @@ otcrypto_status_t otcrypto_sha2_final(otcrypto_sha2_context_t *ctx,
   hmac_ctx_t *hmac_ctx = (hmac_ctx_t *)ctx->data;
   HARDENED_TRY(check_lengths(hmac_ctx));
 
-  if (launder32(digest->len) != hmac_ctx->digest_wordlen) {
+  if (launder32(digest->len) != launder32(hmac_ctx->digest_wordlen)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(digest->len, hmac_ctx->digest_wordlen);

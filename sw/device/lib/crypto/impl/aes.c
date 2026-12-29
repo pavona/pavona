@@ -367,7 +367,7 @@ static otcrypto_status_t aes_impl(
   } else if (aes_operation == kOtcryptoAesOperationDecrypt) {
     // If the operation is decryption, the input length must be divisible by
     // the block size.
-    if (launderw(cipher_input.len) % kAesBlockNumBytes != 0) {
+    if (launderw(cipher_input.len) % kAesBlockNumBytes != launderw(0)) {
       return OTCRYPTO_BAD_ARGS;
     }
     HARDENED_CHECK_EQ(cipher_input.len % kAesBlockNumBytes, 0);
@@ -378,7 +378,8 @@ static otcrypto_status_t aes_impl(
   //   - Input length must be nonzero.
   //   - Output length must match number of input blocks.
   if (cipher_input.len == 0 ||
-      launderw(cipher_output.len) != input_nblocks * kAesBlockNumBytes) {
+      launderw(cipher_output.len) !=
+          launderw(input_nblocks * kAesBlockNumBytes)) {
     return OTCRYPTO_BAD_ARGS;
   }
   HARDENED_CHECK_EQ(cipher_output.len, input_nblocks * kAesBlockNumBytes);
@@ -386,7 +387,7 @@ static otcrypto_status_t aes_impl(
   // Construct the IV and check its length. ECB mode will ignore the IV, so in
   // this case it is left uninitialized.
   aes_block_t aes_iv;
-  if (aes_mode == launder32(kAesCipherModeEcb)) {
+  if (launder32(aes_mode) == kAesCipherModeEcb) {
     HARDENED_CHECK_EQ(aes_mode, kAesCipherModeEcb);
   } else {
     HARDENED_CHECK_NE(aes_mode, kAesCipherModeEcb);

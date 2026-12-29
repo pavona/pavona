@@ -611,7 +611,7 @@ status_t kmac_absorb(const uint8_t *message, size_t message_len) {
 
   // Begin by writing a one byte at a time until the data is aligned.
   size_t i = 0;
-  for (; misalignment32_of((uintptr_t)(&message[i])) > 0 && i < message_len;
+  for (; i < message_len && misalignment32_of((uintptr_t)(&message[i])) > 0;
        i++) {
     HARDENED_TRY(wait_status_bit(KMAC_STATUS_FIFO_FULL_BIT, 0));
     abs_mmio_write8(kBase + KMAC_MSG_FIFO_REG_OFFSET, message[i]);
