@@ -224,7 +224,7 @@ void hmac_hash_sha512_init(hmac_ctx_t *ctx);
  * @param key The key used for HMAC.
  * @param[out] ctx Initialized context object.
  */
-void hmac_hmac_sha256_init(const hmac_key_t key, hmac_ctx_t *ctx);
+void hmac_hmac_sha256_init(const hmac_key_t *key, hmac_ctx_t *ctx);
 
 /**
  * Initializes the context for a streaming HMAC-SHA384 computation.
@@ -235,7 +235,7 @@ void hmac_hmac_sha256_init(const hmac_key_t key, hmac_ctx_t *ctx);
  * @param key The key used for HMAC.
  * @param[out] ctx Initialized context object.
  */
-void hmac_hmac_sha384_init(const hmac_key_t key, hmac_ctx_t *ctx);
+void hmac_hmac_sha384_init(const hmac_key_t *key, hmac_ctx_t *ctx);
 
 /**
  * Initializes the context for a streaming HMAC-SHA512 computation.
@@ -246,7 +246,7 @@ void hmac_hmac_sha384_init(const hmac_key_t key, hmac_ctx_t *ctx);
  * @param key The key used for HMAC.
  * @param[out] ctx Initialized context object.
  */
-void hmac_hmac_sha512_init(const hmac_key_t key, hmac_ctx_t *ctx);
+void hmac_hmac_sha512_init(const hmac_key_t *key, hmac_ctx_t *ctx);
 
 /**
  * Compute the checksum of an HMAC key.
