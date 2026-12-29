@@ -165,6 +165,7 @@ pavona_test(
     ),
     deps = [
         ":keymgr",
+        "//sw/device/lib/arch:device",
         "//sw/device/lib/base:macros",
         "//sw/device/lib/base:memory",
         "//sw/device/lib/crypto/impl:status",
