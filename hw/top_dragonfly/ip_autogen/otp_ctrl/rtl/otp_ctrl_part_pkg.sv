@@ -786,15 +786,18 @@ package otp_ctrl_part_pkg;
                 part_buf_data[ScratchFusesOffset +: ScratchFusesSize]};
     // HW_CFG0
     valid &= part_init_done[HwCfg0Idx];
-    otp_broadcast.hw_cfg0_data = otp_hw_cfg0_data_t'(part_buf_data[HwCfg0Offset +: (HwCfg0Size - 16)]);
+    otp_broadcast.hw_cfg0_data =
+      otp_hw_cfg0_data_t'(part_buf_data[HwCfg0Offset +: (HwCfg0Size - 16)]);
     unused ^= ^part_buf_data[HwCfg0Offset + (HwCfg0Size - 16) +: 16];
     // HW_CFG1
     valid &= part_init_done[HwCfg1Idx];
-    otp_broadcast.hw_cfg1_data = otp_hw_cfg1_data_t'(part_buf_data[HwCfg1Offset +: (HwCfg1Size - 16)]);
+    otp_broadcast.hw_cfg1_data =
+      otp_hw_cfg1_data_t'(part_buf_data[HwCfg1Offset +: (HwCfg1Size - 16)]);
     unused ^= ^part_buf_data[HwCfg1Offset + (HwCfg1Size - 16) +: 16];
     // HW_CFG2
     valid &= part_init_done[HwCfg2Idx];
-    otp_broadcast.hw_cfg2_data = otp_hw_cfg2_data_t'(part_buf_data[HwCfg2Offset +: (HwCfg2Size - 16)]);
+    otp_broadcast.hw_cfg2_data =
+      otp_hw_cfg2_data_t'(part_buf_data[HwCfg2Offset +: (HwCfg2Size - 16)]);
     unused ^= ^part_buf_data[HwCfg2Offset + (HwCfg2Size - 16) +: 16];
     // SECRET0
     unused ^= ^{part_init_done[Secret0Idx],

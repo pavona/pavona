@@ -410,11 +410,13 @@ package otp_ctrl_part_pkg;
                 part_buf_data[RotCreatorAuthStateOffset +: RotCreatorAuthStateSize]};
     // HW_CFG0
     valid &= part_init_done[HwCfg0Idx];
-    otp_broadcast.hw_cfg0_data = otp_hw_cfg0_data_t'(part_buf_data[HwCfg0Offset +: (HwCfg0Size - 8)]);
+    otp_broadcast.hw_cfg0_data =
+      otp_hw_cfg0_data_t'(part_buf_data[HwCfg0Offset +: (HwCfg0Size - 8)]);
     unused ^= ^part_buf_data[HwCfg0Offset + (HwCfg0Size - 8) +: 8];
     // HW_CFG1
     valid &= part_init_done[HwCfg1Idx];
-    otp_broadcast.hw_cfg1_data = otp_hw_cfg1_data_t'(part_buf_data[HwCfg1Offset +: (HwCfg1Size - 8)]);
+    otp_broadcast.hw_cfg1_data =
+      otp_hw_cfg1_data_t'(part_buf_data[HwCfg1Offset +: (HwCfg1Size - 8)]);
     unused ^= ^part_buf_data[HwCfg1Offset + (HwCfg1Size - 8) +: 8];
     // SECRET0
     unused ^= ^{part_init_done[Secret0Idx],
