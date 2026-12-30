@@ -23,6 +23,19 @@ KMAC core prepends the encoded secret key as described in the SHA3 Derived Funct
 It is expected that the software writes the encoded output length at the end of the message.
 For hashing operations triggered by an IP through the application interface, the encoded output length is appended inside the AppIntf module in the KMAC HWIP.
 
+There are two ways for a key to be supplied to the KMAC core.
+One way is the sideload interface that is connected to the key manager.
+The other is to pass the key in two shares with registers ([`KEY_SHARE0`](registers.md#key_share0) and [`KEY_SHARE1`](registers.md#key_share1)).
+
+The software can set [`CFG_SHADOWED.sideload`](registers.md#cfg_shadowed) to use the sideloaded key for the SW and app-initiated KMAC operations.
+The key manager always provides the sideloaded key in two-share masked form regardless of the compile-time Verilog parameter `EnMasking`.
+If `EnMasking` is false, the KMAC converts the shared key to the unmasked form before the key is used.
+
+While the key manager performs a key derivation, it forwards its internal key, which must never be used by SW or any other app, on the same sideload interface.
+It signals this with the `keymgr_sensitive_key` input (`mubi4`), which is `kMultiBitBool4True` while the internal key is present.
+SW-initiated KMAC operations and KMAC operations of app interfaces other than the key manager only use the sideloaded key while `keymgr_sensitive_key` is `kMultiBitBool4False`.
+If such an operation uses the sideloaded key while `keymgr_sensitive_key` is any other value, the KMAC zeroes the key towards the KMAC core and treats the sideloaded key as invalid.
+
 The SHA3 core is the main Keccak processing module.
 It supports SHA3 hashing functions, SHAKE128, SHAKE256 extended output functions, and also cSHAKE128, cSHAKE256 functions in order to support KMAC operation.
 To support multiple hashing functions, it has the padding logic inside.
@@ -257,6 +270,8 @@ After hashing operation is completed, KMAC does not raise a `kmac_done` interrup
 The result digest always comes in two shares.
 If the `EnMasking` parameter is not set, the second share is always zero.
 
+When SW has full control over the KMAC or for an app session of an app interface other than the key manager (app index `AppIdxKeyMgr`, 0 by default), the sideloaded key is considered invalid while the key manager forwards its internal key, i.e., while `keymgr_sensitive_key` is not `kMultiBitBool4False`.
+
 #### ACC Interface Connection
 
 ACC initiated SHA3/SHAKE algorithms over the AppIntf may require multiple permutations for the resulting digest with a single function call.
@@ -300,7 +315,7 @@ Each error code gives debugging information at the lower 24 bits of [`ERR_CODE`]
 
 Value | Error Code | Description
 ------|------------|-------------
-0x01  | KeyNotValid | In KMAC mode with the sideloaded key, the IP raises an error if the sideloaded secret key is not ready.
+0x01  | KeyNotValid | In KMAC mode with the sideloaded key, the IP raises an error if the sideloaded secret key is not ready, or if SW or an app interface other than the key manager uses it while the key manager forwards its internal key.
 0x02  | SwPushedMsgFifo | MsgFifo is updated while not being in the Message Feed state.
 0x03  | SwIssuedCmdInAppActive | SW issued a command while the application interface is being used
 0x04  | WaitTimerExpired | EDN has not responded within the wait timer limit.

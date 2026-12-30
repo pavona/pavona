@@ -101,6 +101,7 @@ module top_egret #(
   parameter int KmacNumAppIntf = 4,
   parameter kmac_pkg::app_config_t KmacAppCfg[KmacNumAppIntf] =
       '{kmac_pkg::AppCfgKeyMgr, kmac_pkg::AppCfgLcCtrl, kmac_pkg::AppCfgRomCtrl, kmac_pkg::AppCfgACC},
+  parameter int KmacAppIdxKeyMgr = 0,
   // parameters for keymgr
   parameter bit KeymgrUseOtpSeedsInsteadOfFlash = 0,
   parameter bit KeymgrKmacEnMasking = 1,
@@ -655,6 +656,7 @@ module top_egret #(
   kmac_pkg::app_req_t [KmacNumAppIntf-1:0] kmac_app_req;
   kmac_pkg::app_rsp_t [KmacNumAppIntf-1:0] kmac_app_rsp;
   logic       kmac_en_masking;
+  prim_mubi_pkg::mubi4_t       kmac_keymgr_sensitive_key;
   prim_mubi_pkg::mubi4_t [3:0] clkmgr_aon_idle;
   jtag_pkg::jtag_req_t       pinmux_aon_lc_jtag_req;
   jtag_pkg::jtag_rsp_t       pinmux_aon_lc_jtag_rsp;
@@ -2563,6 +2565,7 @@ module top_egret #(
     .SecIdleAcceptSwMsg(SecKmacIdleAcceptSwMsg),
     .NumAppIntf(KmacNumAppIntf),
     .AppCfg(KmacAppCfg),
+    .AppIdxKeyMgr(KmacAppIdxKeyMgr),
     .RndCnstLfsrSeed(RndCnstKmacLfsrSeed),
     .RndCnstLfsrPerm(RndCnstKmacLfsrPerm),
     .RndCnstBufferLfsrSeed(RndCnstKmacBufferLfsrSeed),
@@ -2582,6 +2585,7 @@ module top_egret #(
       .keymgr_key_i(keymgr_kmac_key),
       .app_i(kmac_app_req),
       .app_o(kmac_app_rsp),
+      .keymgr_sensitive_key_i(kmac_keymgr_sensitive_key),
       .entropy_o(edn0_edn_req[3]),
       .entropy_i(edn0_edn_rsp[3]),
       .idle_o(clkmgr_aon_idle[3]),
@@ -2633,6 +2637,7 @@ module top_egret #(
       .acc_key_o(keymgr_acc_key),
       .kmac_data_o(kmac_app_req[0]),
       .kmac_data_i(kmac_app_rsp[0]),
+      .kmac_sensitive_key_o(kmac_keymgr_sensitive_key),
       .otp_key_i(otp_ctrl_otp_keymgr_key),
       .otp_device_id_i(keymgr_otp_device_id),
       .flash_i(flash_ctrl_keymgr),

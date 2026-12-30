@@ -29,6 +29,8 @@ In addition, it instantiates the following interfaces, connects them to the DUT 
 * KEYMGR_DPE IOs (`keymgr_dpe_if`)
 * Interrupts ([`pins_if`](../../../dv/sv/common_ifs/README.md))
 * Alerts ([`alert_esc_if`](../../../dv/sv/alert_esc_agent/README.md))
+* HW sideload key interfaces to `AES`, `HMAC`, `KMAC`, and `ACC`.
+* kmac_sensitive_key_o signals KMAC to protect the parent key.
 
 ### Common DV utility components
 The following utilities provide generic helper tasks and functions to perform activities that are common across the project:

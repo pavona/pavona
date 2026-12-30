@@ -1256,11 +1256,12 @@
       'keymgr.acc_key'         : ['acc.keymgr_key'],
 
       // KMAC Application Interface
-      'kmac.app'                : ['keymgr.kmac_data',    // Keymgr needs to be at index 0
-                                   'lc_ctrl.kmac_data',   // LC needs to be at index 1
-                                   'rom_ctrl.kmac_data',  // ROM needs to be at index 2
-                                   'acc.kmac_data'],     // ACC needs to be at index 3
-      'kmac.en_masking'         : ['keymgr.kmac_en_masking'],
+      'kmac.app'                  : ['keymgr.kmac_data',    // Keymgr needs to be at index 0
+                                     'lc_ctrl.kmac_data',   // LC needs to be at index 1
+                                     'rom_ctrl.kmac_data',  // ROM needs to be at index 2
+                                     'acc.kmac_data'],      // ACC needs to be at index 3
+      'kmac.en_masking'           : ['keymgr.kmac_en_masking'],
+      'kmac.keymgr_sensitive_key' : ['keymgr.kmac_sensitive_key'],
 
       // The idle connection is automatically connected through topgen.
       // The user does not need to explicitly declare anything other than

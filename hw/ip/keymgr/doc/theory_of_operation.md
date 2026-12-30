@@ -42,6 +42,7 @@ Until the initialize command is invoked, the key manager rejects all other softw
 ### Initialized
 
 When transitioning from `Reset` to `Initialized`, random values obtained from the entropy source are used to populate the internal key first.
+In the same cycle in which the root key is latched, all sideload key slots (AES, KMAC, ACC and HMAC) are cleared: they are invalidated and their contents are overwritten with entropy.
 Then the root key stored in OTP, if valid, is loaded into the internal key.
 This ensures that the hamming delta from the previous value to the next value is non-deterministic.
 The advancement from `Initialized` to `CreatorRootKey` is irreversible during the current power cycle.
@@ -177,6 +178,12 @@ All invoked KMAC operations expect the key in two shares.
 This means the internal key, even though functionally 256b, is maintained as 512b.
 The KMAC processed outputs are also in 2-shares.
 For `generate-output-sw` commands, software is responsible for determining whether the key manager output should be preserved in shares or combined.
+
+### Sensitive key indicator
+
+The internal key, which must never be visible to software, is handed to the KMAC engine over the same sideload interface that also carries the sideload key of that engine.
+To protect it, keymgr_dpe provides a sensitive key indicator (`mubi4`):
+* `kmac_sensitive_key_o` is `kMultiBitBool4True` while KMAC is the KDF engine and the internal key is valid, i.e. it is being forwarded to KMAC.
 
 ## Errors, Faults and Alerts
 
