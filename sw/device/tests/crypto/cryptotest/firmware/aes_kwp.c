@@ -4,11 +4,14 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/aes_kwp.h"
 
+#include "sw/device/lib/base/macros.h"
+#include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
 #include "sw/device/lib/crypto/drivers/aes.h"
 #include "sw/device/lib/crypto/impl/aes_kwp/aes_kwp.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 #include "sw/device/tests/crypto/cryptotest/json/aes_kwp_commands.h"
@@ -43,8 +46,10 @@ status_t handle_aes_kwp(ujson_t *uj) {
   // Build the KEK with two shares: share0 = key XOR mask, share1 = mask.
   uint32_t kek_share0[kAesMaxKeyWords];
   memset(kek_share0, 0, sizeof(kek_share0));
+  TRY_CHECK(uj_data.key_length <= sizeof(kek_share0));
+  TRY_CHECK(uj_data.key_length % sizeof(uint32_t) == 0);
   memcpy(kek_share0, uj_data.key, uj_data.key_length);
-  size_t kek_words = uj_data.key_length / sizeof(uint32_t);
+  size_t kek_words = ceil_div(uj_data.key_length, sizeof(uint32_t));
   for (size_t i = 0; i < kek_words; i++) {
     kek_share0[i] ^= kKeyMask[i];
   }
@@ -56,9 +61,8 @@ status_t handle_aes_kwp(ujson_t *uj) {
   };
 
   // Word-align the input buffer.
-  size_t input_num_words =
-      (uj_data.input_length + sizeof(uint32_t) - 1) / sizeof(uint32_t);
-  uint32_t input_buf[input_num_words];
+  uint32_t input_buf[OT_CEIL_DIV(AES_KWP_CMD_MAX_MSG_BYTES, sizeof(uint32_t))];
+  TRY_CHECK(uj_data.input_length <= sizeof(input_buf));
   memset(input_buf, 0, sizeof(input_buf));
   memcpy(input_buf, uj_data.input, uj_data.input_length);
 
@@ -68,10 +72,9 @@ status_t handle_aes_kwp(ujson_t *uj) {
   switch (uj_op) {
     case kCryptotestAesKwpOperationWrap: {
       // Output is padded to next 8-byte boundary + 8-byte header.
-      size_t padded_len = ((uj_data.input_length + 7) / 8) * 8;
-      size_t ct_len = padded_len + 8;
-      size_t ct_num_words = ct_len / sizeof(uint32_t);
-      uint32_t ct_buf[ct_num_words];
+      size_t ct_len = (ceil_div(uj_data.input_length, 8) + 1) * 8;
+      uint32_t ct_buf[OT_CEIL_DIV(AES_KWP_CMD_MAX_MSG_BYTES, sizeof(uint32_t))];
+      TRY_CHECK(ct_len <= sizeof(ct_buf));
       memcpy(ct_buf, uj_data.input, uj_data.input_length);
       status_t wrap_result = aes_kwp_wrap(kek, ct_buf, uj_data.input_length);
       status_t clear_result = aes_clear();

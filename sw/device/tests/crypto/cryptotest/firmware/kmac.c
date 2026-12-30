@@ -4,6 +4,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/kmac.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -12,14 +13,12 @@
 #include "sw/device/lib/crypto/include/key_transport.h"
 #include "sw/device/lib/crypto/include/kmac.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 #include "sw/device/tests/crypto/cryptotest/json/kmac_commands.h"
 
 const int MaxCustomizationStringBytes = 36;
-
-const int MaxKmacTagBytes = 64;
-const int MaxKmacTagWords = MaxKmacTagBytes / sizeof(uint32_t);
 
 const unsigned int kOtcryptoKmacTagBytesKmac128 = 32;
 const unsigned int kOtcryptoKmacTagBytesKmac256 = 64;
@@ -115,9 +114,13 @@ status_t handle_kmac(ujson_t *uj) {
   };
 
   // Create tag
-  uint32_t tag_buf[MaxKmacTagWords];
+  TRY_CHECK(uj_required_tag_length.required_tag_length <=
+            KMAC_CMD_MAX_TAG_BYTES);
+  TRY_CHECK(uj_required_tag_length.required_tag_length % sizeof(uint32_t) == 0);
+  uint32_t tag_buf[OT_CEIL_DIV(KMAC_CMD_MAX_TAG_BYTES, sizeof(uint32_t))];
   otcrypto_word32_buf_t tag = {
-      .len = uj_required_tag_length.required_tag_length / sizeof(uint32_t),
+      .len = ceil_div(uj_required_tag_length.required_tag_length,
+                      sizeof(uint32_t)),
       .data = tag_buf,
   };
   otcrypto_status_t status =

@@ -45,6 +45,17 @@ extern "C++" {
 #define ARRAYSIZE(array) (sizeof(array) / sizeof((array)[0]))
 
 /**
+ * Computes ceil(a / b) as a constant expression, for example for array sizes.
+ *
+ * Use `ceil_div` for runtime values.
+ *
+ * @param a The dividend.
+ * @param b The divisor.
+ * @return Result, ceil(a / b).
+ */
+#define OT_CEIL_DIV(a, b) ((a) / (b) + ((a) % (b) != 0))
+
+/**
  * An annotation that a switch/case fallthrough is the intended behavior.
  */
 #define OT_FALLTHROUGH_INTENDED __attribute__((fallthrough))

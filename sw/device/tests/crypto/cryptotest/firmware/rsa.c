@@ -5,6 +5,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/rsa.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -20,6 +21,7 @@
 #include "sw/device/lib/crypto/include/sha2.h"
 #include "sw/device/lib/crypto/include/sha3.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 #include "sw/device/tests/crypto/cryptotest/json/rsa_commands.h"
@@ -188,21 +190,27 @@ static status_t handle_rsa_sign(ujson_t *uj,
   };
   uint32_t n[key_length / sizeof(uint32_t)];
   memset(n, 0, sizeof(n));
+  TRY_CHECK(uj_private_key.n_len <= sizeof(n));
   memcpy(n, uj_private_key.n, uj_private_key.n_len);
   uint32_t p[(key_length / sizeof(uint32_t)) / 2];
   memset(p, 0, sizeof(p));
+  TRY_CHECK(uj_private_key.p_len <= sizeof(p));
   memcpy(p, uj_private_key.p, uj_private_key.p_len);
   uint32_t q[(key_length / sizeof(uint32_t)) / 2];
   memset(q, 0, sizeof(q));
+  TRY_CHECK(uj_private_key.q_len <= sizeof(q));
   memcpy(q, uj_private_key.q, uj_private_key.q_len);
   uint32_t d_p[(key_length / sizeof(uint32_t)) / 2];
   memset(d_p, 0, sizeof(d_p));
+  TRY_CHECK(uj_private_key.d_p_len <= sizeof(d_p));
   memcpy(d_p, uj_private_key.d_p, uj_private_key.d_p_len);
   uint32_t d_q[(key_length / sizeof(uint32_t)) / 2];
   memset(d_q, 0, sizeof(d_q));
+  TRY_CHECK(uj_private_key.d_q_len <= sizeof(d_q));
   memcpy(d_q, uj_private_key.d_q, uj_private_key.d_q_len);
   uint32_t i_q[(key_length / sizeof(uint32_t)) / 2];
   memset(i_q, 0, sizeof(i_q));
+  TRY_CHECK(uj_private_key.i_q_len <= sizeof(i_q));
   memcpy(i_q, uj_private_key.i_q, uj_private_key.i_q_len);
   otcrypto_const_word32_buf_t cofactor0 = {
       .len = (key_length / sizeof(uint32_t)) / 2,
@@ -243,7 +251,8 @@ static status_t handle_rsa_sign(ujson_t *uj,
   otcrypto_hash_digest_t message_digest = {.data = digest_buf};
   TRY(hash_message(uj_hash_alg, &uj_message, &message_digest));
 
-  uint32_t signature_buf[RSA_CMD_MAX_SIGNATURE_BYTES / sizeof(uint32_t)];
+  uint32_t
+      signature_buf[OT_CEIL_DIV(RSA_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   otcrypto_word32_buf_t signature = {
       .data = signature_buf,
       .len = signature_len,
@@ -301,6 +310,7 @@ static status_t handle_rsa_verify(ujson_t *uj,
   switch (uj_security_level) {
     case kCryptotestRsaSecurityLevelRsa2048:
       memset(public_key_2048.n.data, 0, sizeof(rsa_2048_int_t));
+      TRY_CHECK(uj_public_key.n_len <= sizeof(public_key_2048.n.data));
       memcpy(public_key_2048.n.data, uj_public_key.n, uj_public_key.n_len);
       public_key_2048.e = uj_public_key.e;
       key_length = sizeof(rsa_2048_public_key_t);
@@ -308,6 +318,7 @@ static status_t handle_rsa_verify(ujson_t *uj,
       break;
     case kCryptotestRsaSecurityLevelRsa3072:
       memset(public_key_3072.n.data, 0, sizeof(rsa_3072_int_t));
+      TRY_CHECK(uj_public_key.n_len <= sizeof(public_key_3072.n.data));
       memcpy(public_key_3072.n.data, uj_public_key.n, uj_public_key.n_len);
       public_key_3072.e = uj_public_key.e;
       key_length = sizeof(rsa_3072_public_key_t);
@@ -315,6 +326,7 @@ static status_t handle_rsa_verify(ujson_t *uj,
       break;
     case kCryptotestRsaSecurityLevelRsa4096:
       memset(public_key_4096.n.data, 0, sizeof(rsa_4096_int_t));
+      TRY_CHECK(uj_public_key.n_len <= sizeof(public_key_4096.n.data));
       memcpy(public_key_4096.n.data, uj_public_key.n, uj_public_key.n_len);
       public_key_4096.e = uj_public_key.e;
       key_length = sizeof(rsa_4096_public_key_t);
@@ -331,8 +343,16 @@ static status_t handle_rsa_verify(ujson_t *uj,
   };
   public_key.checksum = integrity_unblinded_checksum(&public_key);
 
+  // Reject non-word-multiple signature lengths; word-multiple-but-wrong
+  // lengths are caught by the library's word-count check.
+  if (uj_signature.signature_len % sizeof(uint32_t) != 0) {
+    cryptotest_rsa_verify_output_t uj_output =
+        kCryptotestRsaVerifyOutputFailure;
+    RESP_OK(ujson_serialize_cryptotest_rsa_verify_output_t, uj, &uj_output);
+    return OK_STATUS(0);
+  }
   uint32_t
-      signature_buf[ceil_div(uj_signature.signature_len, sizeof(uint32_t))];
+      signature_buf[OT_CEIL_DIV(RSA_CMD_MAX_SIGNATURE_BYTES, sizeof(uint32_t))];
   memcpy(signature_buf, uj_signature.signature, uj_signature.signature_len);
   otcrypto_const_word32_buf_t signature = {
       .data = signature_buf,
@@ -412,8 +432,8 @@ status_t handle_rsa_oaep_encrypt(ujson_t *uj, bool random_message) {
                 uj_message_length.expected_len);
       return INVALID_ARGUMENT();
     }
-    uint32_t random_buf[(RSA_CMD_MAX_RAW_MESSAGE_BYTES + sizeof(uint32_t) - 1) /
-                        sizeof(uint32_t)];
+    uint32_t random_buf[OT_CEIL_DIV(RSA_CMD_MAX_RAW_MESSAGE_BYTES,
+                                    sizeof(uint32_t))];
     TRY(entropy_complex_check());
     TRY(entropy_csrng_instantiate(
         /*disable_trng_input=*/kHardenedBoolFalse, &kEntropyEmptySeed));
@@ -482,6 +502,7 @@ status_t handle_rsa_oaep_encrypt(ujson_t *uj, bool random_message) {
   switch (uj_security_level) {
     case kCryptotestRsaSecurityLevelRsa2048:
       memset(public_key_2048.n.data, 0, sizeof(rsa_2048_int_t));
+      TRY_CHECK(uj_public_key.n_len <= sizeof(public_key_2048.n.data));
       memcpy(public_key_2048.n.data, uj_public_key.n, uj_public_key.n_len);
       public_key_2048.e = uj_public_key.e;
       key_length = sizeof(rsa_2048_public_key_t);
@@ -489,6 +510,7 @@ status_t handle_rsa_oaep_encrypt(ujson_t *uj, bool random_message) {
       break;
     case kCryptotestRsaSecurityLevelRsa3072:
       memset(public_key_3072.n.data, 0, sizeof(rsa_3072_int_t));
+      TRY_CHECK(uj_public_key.n_len <= sizeof(public_key_3072.n.data));
       memcpy(public_key_3072.n.data, uj_public_key.n, uj_public_key.n_len);
       public_key_3072.e = uj_public_key.e;
       key_length = sizeof(rsa_3072_public_key_t);
@@ -496,6 +518,7 @@ status_t handle_rsa_oaep_encrypt(ujson_t *uj, bool random_message) {
       break;
     case kCryptotestRsaSecurityLevelRsa4096:
       memset(public_key_4096.n.data, 0, sizeof(rsa_4096_int_t));
+      TRY_CHECK(uj_public_key.n_len <= sizeof(public_key_4096.n.data));
       memcpy(&public_key_4096.n.data, uj_public_key.n, uj_public_key.n_len);
       public_key_4096.e = uj_public_key.e;
       key_length = sizeof(rsa_4096_public_key_t);
@@ -519,10 +542,13 @@ status_t handle_rsa_oaep_encrypt(ujson_t *uj, bool random_message) {
       .len = uj_label.label_len,
   };
 
-  uint32_t ciphertext_buf[uj_ciphertext_length.expected_len / sizeof(uint32_t)];
+  TRY_CHECK(uj_ciphertext_length.expected_len <= RSA_CMD_MAX_CIPHERTEXT_BYTES);
+  TRY_CHECK(uj_ciphertext_length.expected_len % sizeof(uint32_t) == 0);
+  uint32_t ciphertext_buf[OT_CEIL_DIV(RSA_CMD_MAX_CIPHERTEXT_BYTES,
+                                      sizeof(uint32_t))];
   otcrypto_word32_buf_t ciphertext = {
       .data = ciphertext_buf,
-      .len = uj_ciphertext_length.expected_len / sizeof(uint32_t),
+      .len = ceil_div(uj_ciphertext_length.expected_len, sizeof(uint32_t)),
   };
 
   otcrypto_status_t status =
@@ -567,35 +593,27 @@ status_t handle_rsa_oaep_decrypt(ujson_t *uj) {
   TRY(ujson_deserialize_cryptotest_rsa_private_key_t(uj, &uj_private_key));
 
   otcrypto_hash_mode_t mode;
-  size_t hash_len;
   switch (uj_hash_alg) {
     case kCryptotestRsaHashAlgSha256:
       mode = kOtcryptoHashModeSha256;
-      hash_len = kSha256DigestBytes;
       break;
     case kCryptotestRsaHashAlgSha384:
       mode = kOtcryptoHashModeSha384;
-      hash_len = kSha384DigestBytes;
       break;
     case kCryptotestRsaHashAlgSha512:
       mode = kOtcryptoHashModeSha512;
-      hash_len = kSha512DigestBytes;
       break;
     case kCryptotestRsaHashAlgSha3_224:
       mode = kOtcryptoHashModeSha3_224;
-      hash_len = kKmacSha3224DigestBytes;
       break;
     case kCryptotestRsaHashAlgSha3_256:
       mode = kOtcryptoHashModeSha3_256;
-      hash_len = kSha256DigestBytes;
       break;
     case kCryptotestRsaHashAlgSha3_384:
       mode = kOtcryptoHashModeSha3_384;
-      hash_len = kSha384DigestBytes;
       break;
     case kCryptotestRsaHashAlgSha3_512:
       mode = kOtcryptoHashModeSha3_512;
-      hash_len = kSha512DigestBytes;
       break;
     default:
       LOG_ERROR("Unrecognized RSA hash mode: %d", uj_hash_alg);
@@ -646,21 +664,27 @@ status_t handle_rsa_oaep_decrypt(ujson_t *uj) {
   };
   uint32_t n[key_length / sizeof(uint32_t)];
   memset(n, 0, sizeof(n));
+  TRY_CHECK(uj_private_key.n_len <= sizeof(n));
   memcpy(n, uj_private_key.n, uj_private_key.n_len);
   uint32_t p[(key_length / sizeof(uint32_t)) / 2];
   memset(p, 0, sizeof(p));
+  TRY_CHECK(uj_private_key.p_len <= sizeof(p));
   memcpy(p, uj_private_key.p, uj_private_key.p_len);
   uint32_t q[(key_length / sizeof(uint32_t)) / 2];
   memset(q, 0, sizeof(q));
+  TRY_CHECK(uj_private_key.q_len <= sizeof(q));
   memcpy(q, uj_private_key.q, uj_private_key.q_len);
   uint32_t d_p[(key_length / sizeof(uint32_t)) / 2];
   memset(d_p, 0, sizeof(d_p));
+  TRY_CHECK(uj_private_key.d_p_len <= sizeof(d_p));
   memcpy(d_p, uj_private_key.d_p, uj_private_key.d_p_len);
   uint32_t d_q[(key_length / sizeof(uint32_t)) / 2];
   memset(d_q, 0, sizeof(d_q));
+  TRY_CHECK(uj_private_key.d_q_len <= sizeof(d_q));
   memcpy(d_q, uj_private_key.d_q, uj_private_key.d_q_len);
   uint32_t i_q[(key_length / sizeof(uint32_t)) / 2];
   memset(i_q, 0, sizeof(i_q));
+  TRY_CHECK(uj_private_key.i_q_len <= sizeof(i_q));
   memcpy(i_q, uj_private_key.i_q, uj_private_key.i_q_len);
   otcrypto_const_word32_buf_t cofactor0 = {
       .len = (key_length / sizeof(uint32_t)) / 2,
@@ -697,7 +721,16 @@ status_t handle_rsa_oaep_decrypt(ujson_t *uj) {
     return INTERNAL(status.value);
   }
 
-  uint32_t ciphertext_buf[RSA_CMD_MAX_CIPHERTEXT_BYTES / sizeof(uint32_t)];
+  // Reject non-word-multiple ciphertext lengths; word-multiple-but-wrong
+  // lengths are caught by the library's word-count check.
+  if (uj_ciphertext.ciphertext_len % sizeof(uint32_t) != 0) {
+    cryptotest_rsa_decrypt_output_t uj_output;
+    memset(&uj_output, 0, sizeof(uj_output));
+    RESP_OK(ujson_serialize_cryptotest_rsa_decrypt_output_t, uj, &uj_output);
+    return OK_STATUS(0);
+  }
+  uint32_t ciphertext_buf[OT_CEIL_DIV(RSA_CMD_MAX_CIPHERTEXT_BYTES,
+                                      sizeof(uint32_t))];
   memset(ciphertext_buf, 0, sizeof(ciphertext_buf));
   memcpy(ciphertext_buf, uj_ciphertext.ciphertext,
          uj_ciphertext.ciphertext_len);
@@ -713,12 +746,10 @@ status_t handle_rsa_oaep_decrypt(ujson_t *uj) {
       .len = uj_label.label_len,
   };
 
-  // len(n) - 2 * (hash digest size) - 2
-  size_t max_plaintext_len = uj_private_key.n_len - 2 * hash_len - 2;
-  uint8_t plaintext_buf[max_plaintext_len];
+  uint8_t plaintext_buf[RSA_CMD_MAX_RAW_MESSAGE_BYTES];
   otcrypto_byte_buf_t plaintext = {
       .data = plaintext_buf,
-      .len = max_plaintext_len,
+      .len = sizeof(plaintext_buf),
   };
 
   size_t actual_plaintext_length;

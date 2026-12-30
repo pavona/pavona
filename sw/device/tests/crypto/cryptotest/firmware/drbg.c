@@ -13,9 +13,13 @@
 #include "sw/device/lib/crypto/include/datatypes.h"
 #include "sw/device/lib/crypto/include/drbg.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 #include "sw/device/tests/crypto/cryptotest/json/drbg_commands.h"
+
+// Module ID for status codes.
+#define MODULE_ID MAKE_MODULE_ID('m', 'c', 'r')
 
 status_t handle_drbg(ujson_t *uj) {
   cryptotest_drbg_input_t uj_input;
@@ -77,6 +81,7 @@ status_t handle_drbg(ujson_t *uj) {
   };
 
   // Buffer for random output
+  TRY_CHECK(uj_input.output_len <= DRBG_CMD_MAX_OUTPUT_BYTES);
   cryptotest_drbg_output_t uj_output = {
       .output_len = uj_input.output_len,
   };

@@ -4,6 +4,7 @@
 
 #include "sw/device/tests/crypto/cryptotest/firmware/kdf_kmac.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -12,6 +13,7 @@
 #include "sw/device/lib/crypto/include/key_transport.h"
 #include "sw/device/lib/crypto/include/kmac_kdf.h"
 #include "sw/device/lib/runtime/log.h"
+#include "sw/device/lib/testing/test_framework/check.h"
 #include "sw/device/lib/testing/test_framework/ujson_ottf.h"
 #include "sw/device/lib/ujson/ujson.h"
 
@@ -20,12 +22,13 @@
 
 // Random value for masking, as large as the longest test key. This value
 // should not affect the result.
-static const uint32_t
-    kTestMask[KDF_KMAC_CMD_MAX_KEY_IN_BYTES / sizeof(uint32_t)] = {
-        0x31CC7B54, 0x0BC191C5, 0x5AE633CB, 0x77A19599, 0xC00B89BB, 0x7AA2F65C,
-        0x5E59F686, 0xDFDC6974, 0xDB59A5D9, 0x2C537A29, 0xF4E79DDC, 0x8B1B8FE6,
-        0xAE3F8A70, 0xA8893203, 0xCD4A882E, 0x7834C1F0,
+static const uint32_t kTestMask[] = {
+    0x31CC7B54, 0x0BC191C5, 0x5AE633CB, 0x77A19599, 0xC00B89BB, 0x7AA2F65C,
+    0x5E59F686, 0xDFDC6974, 0xDB59A5D9, 0x2C537A29, 0xF4E79DDC, 0x8B1B8FE6,
+    0xAE3F8A70, 0xA8893203, 0xCD4A882E, 0x7834C1F0,
 };
+static_assert(sizeof(kTestMask) >= KDF_KMAC_CMD_MAX_KEY_IN_BYTES,
+              "The mask must cover the longest test key");
 
 status_t handle_kdf_kmac(ujson_t *uj, kdf_kmac_test_scratch_t *s) {
   // Declare test arguments
@@ -34,6 +37,7 @@ status_t handle_kdf_kmac(ujson_t *uj, kdf_kmac_test_scratch_t *s) {
   // Deserialize test arguments from UART
   TRY(ujson_deserialize_cryptotest_kdf_kmac_mode_t(uj, &uj_mode));
   TRY(ujson_deserialize_cryptotest_kdf_kmac_input_t(uj, uj_input));
+  TRY_CHECK(uj_input->key_out_len <= KDF_KMAC_CMD_MAX_KEY_OUT_BYTES);
 
   otcrypto_key_mode_t key_mode;
   switch (uj_mode) {
@@ -112,7 +116,8 @@ status_t handle_kdf_kmac(ujson_t *uj, kdf_kmac_test_scratch_t *s) {
   uint32_t *key_out_share0;
   uint32_t *key_out_share1;
   TRY(keyblob_to_shares(&key_out, &key_out_share0, &key_out_share1));
-  uint32_t key_out_buf[KDF_KMAC_CMD_MAX_KEY_OUT_BYTES / sizeof(uint32_t)];
+  uint32_t key_out_buf[OT_CEIL_DIV(KDF_KMAC_CMD_MAX_KEY_OUT_BYTES,
+                                   sizeof(uint32_t))];
   for (size_t i = 0; i < key_out_words; i++) {
     key_out_buf[i] = key_out_share0[i] ^ key_out_share1[i];
   }

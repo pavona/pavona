@@ -4,6 +4,7 @@
 
 #include "mldsa.h"
 
+#include "sw/device/lib/base/macros.h"
 #include "sw/device/lib/base/math.h"
 #include "sw/device/lib/base/memory.h"
 #include "sw/device/lib/base/status.h"
@@ -195,18 +196,16 @@ static status_t handle_mldsa_keygen(ujson_t *uj, mldsa_test_scratch_t *s) {
 
 #ifdef ACC_MLDSA_HARDENED
   // Seed is masked, so buffer is twice as long.
-  uint32_t seed_words[2 * (MLDSA_CMD_MAX_SEED_BYTES + sizeof(uint32_t) - 1) /
-                      sizeof(uint32_t)];
+  uint32_t
+      seed_words[2 * OT_CEIL_DIV(MLDSA_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   uint8_t *seed_share0 = (uint8_t *)seed_words;
   uint8_t *seed_share1 = (uint8_t *)seed_words + d->seed_len;
   memcpy(seed_share0, d->seed, d->seed_len);
 
   // Skip masking an empty seed; a zero-length CSRNG request would hang.
   if (d->seed_len > 0) {
-    uint32_t mask[(MLDSA_CMD_MAX_SEED_BYTES + sizeof(uint32_t) - 1) /
-                  sizeof(uint32_t)];
-    TRY(generate_seed_mask(
-        mask, (d->seed_len + sizeof(uint32_t) - 1) / sizeof(uint32_t)));
+    uint32_t mask[OT_CEIL_DIV(MLDSA_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
+    TRY(generate_seed_mask(mask, ceil_div(d->seed_len, sizeof(uint32_t))));
     memcpy(seed_share1, mask, d->seed_len);
     for (size_t i = 0; i < d->seed_len; i++) {
       seed_share0[i] ^= seed_share1[i];
@@ -215,8 +214,7 @@ static status_t handle_mldsa_keygen(ujson_t *uj, mldsa_test_scratch_t *s) {
   otcrypto_const_aligned_byte_buf_t seed = {.data = seed_words,
                                             .len = 2 * d->seed_len};
 #else
-  uint32_t seed_words[(MLDSA_CMD_MAX_SEED_BYTES + sizeof(uint32_t) - 1) /
-                      sizeof(uint32_t)];
+  uint32_t seed_words[OT_CEIL_DIV(MLDSA_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   memcpy(seed_words, d->seed, d->seed_len);
   otcrypto_const_aligned_byte_buf_t seed = {.data = seed_words,
                                             .len = d->seed_len};
@@ -316,18 +314,16 @@ static status_t handle_mldsa_keygen_sign(ujson_t *uj, mldsa_test_scratch_t *s) {
 
 #ifdef ACC_MLDSA_HARDENED
   // Seed is masked, so buffer is twice as long.
-  uint32_t seed_words[2 * (MLDSA_CMD_MAX_SEED_BYTES + sizeof(uint32_t) - 1) /
-                      sizeof(uint32_t)];
+  uint32_t
+      seed_words[2 * OT_CEIL_DIV(MLDSA_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   uint8_t *seed_share0 = (uint8_t *)seed_words;
   uint8_t *seed_share1 = (uint8_t *)seed_words + d->seed_len;
   memcpy(seed_share0, d->seed, d->seed_len);
 
   // Skip masking an empty seed; a zero-length CSRNG request would hang.
   if (d->seed_len > 0) {
-    uint32_t mask[(MLDSA_CMD_MAX_SEED_BYTES + sizeof(uint32_t) - 1) /
-                  sizeof(uint32_t)];
-    TRY(generate_seed_mask(
-        mask, (d->seed_len + sizeof(uint32_t) - 1) / sizeof(uint32_t)));
+    uint32_t mask[OT_CEIL_DIV(MLDSA_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
+    TRY(generate_seed_mask(mask, ceil_div(d->seed_len, sizeof(uint32_t))));
     memcpy(seed_share1, mask, d->seed_len);
     for (size_t i = 0; i < d->seed_len; i++) {
       seed_share0[i] ^= seed_share1[i];
@@ -336,8 +332,7 @@ static status_t handle_mldsa_keygen_sign(ujson_t *uj, mldsa_test_scratch_t *s) {
   otcrypto_const_aligned_byte_buf_t seed = {.data = seed_words,
                                             .len = 2 * d->seed_len};
 #else
-  uint32_t seed_words[(MLDSA_CMD_MAX_SEED_BYTES + sizeof(uint32_t) - 1) /
-                      sizeof(uint32_t)];
+  uint32_t seed_words[OT_CEIL_DIV(MLDSA_CMD_MAX_SEED_BYTES, sizeof(uint32_t))];
   memcpy(seed_words, d->seed, d->seed_len);
   otcrypto_const_aligned_byte_buf_t seed = {.data = seed_words,
                                             .len = d->seed_len};
@@ -367,8 +362,7 @@ static status_t handle_mldsa_keygen_sign(ujson_t *uj, mldsa_test_scratch_t *s) {
                                        .len = d->message_len};
   otcrypto_const_byte_buf_t context = {.data = d->context,
                                        .len = d->context_len};
-  uint32_t rnd_words[(MLDSA_CMD_MAX_RND_BYTES + sizeof(uint32_t) - 1) /
-                     sizeof(uint32_t)];
+  uint32_t rnd_words[OT_CEIL_DIV(MLDSA_CMD_MAX_RND_BYTES, sizeof(uint32_t))];
   memcpy(rnd_words, d->rnd, d->rnd_len);
   otcrypto_const_aligned_byte_buf_t rnd = {.data = rnd_words,
                                            .len = d->rnd_len};
@@ -549,8 +543,7 @@ static status_t handle_mldsa_siggen(ujson_t *uj, mldsa_test_scratch_t *s) {
                                        .len = d->message_len};
   otcrypto_const_byte_buf_t context = {.data = d->context,
                                        .len = d->context_len};
-  uint32_t rnd_words[(MLDSA_CMD_MAX_RND_BYTES + sizeof(uint32_t) - 1) /
-                     sizeof(uint32_t)];
+  uint32_t rnd_words[OT_CEIL_DIV(MLDSA_CMD_MAX_RND_BYTES, sizeof(uint32_t))];
   memcpy(rnd_words, d->rnd, d->rnd_len);
   otcrypto_const_aligned_byte_buf_t rnd = {.data = rnd_words,
                                            .len = d->rnd_len};
