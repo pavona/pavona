@@ -85,6 +85,7 @@ module dma
   logic dma_state_error;
   // SEC_CM: FSM.SPARSE
   dma_ctrl_state_e ctrl_state_q, ctrl_state_d;
+  logic abort_complete;
   logic set_error_code, clear_go, clear_status, clear_sha_status, chunk_done;
 
   logic [INTR_CLEAR_SOURCES_WIDTH-1:0] clear_index_d, clear_index_q;
@@ -585,6 +586,7 @@ module dma
 
   always_comb begin
     ctrl_state_d = ctrl_state_q;
+    abort_complete = 1'b0;
 
     capture_transfer_byte  = 1'b0;
     transfer_byte_d        = transfer_byte_q;
@@ -636,14 +638,51 @@ module dma
     // Default assignments for the muxed config signals for the idle state
     cfg_handshake_en = control_q.cfg_handshake_en;
 
-    // Abort has the highest priority in the state machine. In all cases, if the abort is raised,
-    // the DMA is reset to the idle state. This includes the error state and the default state,
-    // which should never be reached during normal operation. The abort condition has precedence
-    // over any outstanding TL-UL transaction.
     if (cfg_abort_en) begin
-      ctrl_state_d = DmaIdle;
-      clear_go     = 1'b1;
+      // ABORT Handling
+      //
+      // Abort means stopping the current transaction and getting back to the Idle state.
+      // Abort handling is done using a separate state machine to avoid complicating the
+      // normal handling of DMA transactions.
+      //
+      // Clear GO as soon as software requests abort, preventing any further functional work. If
+      // the current state represents an accepted request, retain that response-wait state until
+      // the response drains. CONTROL.abort remains set during this interval, preserving abort's
+      // priority and preventing the normal FSM from applying response side effects.
+      clear_go = 1'b1;
+      // Handle concurrent grant and response, as the regular state machine does.
+      unique case (ctrl_state_q)
+        DmaSendRead,
+        DmaWaitReadResponse: begin
+          if (read_rsp_valid) begin
+            ctrl_state_d = DmaIdle;
+            abort_complete = 1'b1;
+          end else if (read_gnt) begin
+            ctrl_state_d = DmaWaitReadResponse;
+          end
+        end
+        DmaSendWrite,
+        DmaWaitWriteResponse: begin
+          if (write_rsp_valid) begin
+            ctrl_state_d = DmaIdle;
+            abort_complete = 1'b1;
+          end else if (write_gnt) begin
+            ctrl_state_d = DmaWaitWriteResponse;
+          end
+        end
+        DmaWaitIntrSrcResponse: begin
+          if (intr_clear_tlul_rsp_valid) begin
+            ctrl_state_d = DmaIdle;
+            abort_complete = 1'b1;
+          end
+        end
+        default: begin
+          ctrl_state_d = DmaIdle;
+          abort_complete = 1'b1;
+        end
+      endcase
     end else begin
+      // Normal operation with no abort.
       unique case (ctrl_state_q)
         DmaIdle: begin
           chunk_byte_d       = '0;
@@ -1160,6 +1199,8 @@ module dma
 
     // Clear the `go` bit if we are in a single transfer and finished the DMA operation,
     // hardware handshake mode when we finished all transfers, or when aborting the transfer.
+    // cfg_abort_en remains asserted during an abort drain, forcing GO low so a new operation
+    // cannot start before the old interface response has retired.
     hw2reg.control.go.de = clear_go || cfg_abort_en;
     hw2reg.control.go.d  = 1'b0;
 
@@ -1179,7 +1220,7 @@ module dma
     // address but not doing wrap-around.
     update_dst_addr_reg = 1'b0;
     update_src_addr_reg = 1'b0;
-    if (data_move_state && (ctrl_state_d == DmaIdle)) begin
+    if (data_move_state && (ctrl_state_d == DmaIdle) && !abort_complete) begin
       if (reg2hw.src_config.increment.q == AddrNoIncrement &&
           reg2hw.src_config.wrap.q == AddrNoWrapChunk) begin
         update_src_addr_reg = 1'b1;
@@ -1212,11 +1253,11 @@ module dma
 
     // Assert busy write enable on
     // - transitions from IDLE out
-    // - clearing the `go` bit (going back to idle)
-    // - abort                 (going back to idle)
+    // - normal completion when clearing the `go` bit
+    // - abort completion after any accepted interface request has drained
     hw2reg.status.busy.de = ((ctrl_state_q == DmaIdle) && (ctrl_state_d != DmaIdle)) ||
-                            clear_go                                                 ||
-                            cfg_abort_en;
+                            (clear_go && !cfg_abort_en)                              ||
+                            abort_complete;
     // If transitioning from IDLE, set busy, otherwise clear it
     hw2reg.status.busy.d  = ((ctrl_state_q == DmaIdle) && (ctrl_state_d != DmaIdle)) ? 1'b1 : 1'b0;
 
@@ -1236,7 +1277,7 @@ module dma
     hw2reg.status.error.de = (ctrl_state_d == DmaError) | clear_status;
     hw2reg.status.error.d  = clear_status? 1'b0 : 1'b1;
 
-    hw2reg.status.aborted.de = cfg_abort_en | clear_status;
+    hw2reg.status.aborted.de = abort_complete | clear_status;
     hw2reg.status.aborted.d  = clear_status? 1'b0 : 1'b1;
 
     hw2reg.status.sha2_digest_valid.de = sha2_digest_set | clear_sha_status;
@@ -1257,7 +1298,7 @@ module dma
     end
 
     // Only mux the digest data when sha2_digest_set is set. Setting the digest happens during the
-    // DmaFinalze state, where we need to use the stored and locked `control_q.opcode` value.
+    // DmaShaFinalize state, where we need to use the stored and locked `control_q.opcode` value.
     // In case of clear_sha_status being asserted, the default value from hw2reg = '0; clears
     // the digest
     if (sha2_digest_set) begin
@@ -1307,8 +1348,9 @@ module dma
     hw2reg.error_code.range_valid_error.d  = clear_status? '0 : next_error[DmaRangeValidErr];
     hw2reg.error_code.asid_error.d         = clear_status? '0 : next_error[DmaAsidErr];
 
-    // Clear the `control.abort` bit once we have handled the abort request
-    hw2reg.control.abort.de = hw2reg.status.aborted.de;
+    // Keep the write-only abort command asserted until any accepted response has drained. This
+    // preserves abort priority over the normal FSM throughout transport cleanup.
+    hw2reg.control.abort.de = abort_complete;
     hw2reg.control.abort.d  = 1'b0;
 
     // Clear the SHA2 digests if the SHA2 valid flag is cleared (RW1C)
