@@ -31,6 +31,10 @@ cmake(
         "CMAKE_INSTALL_LOCALSTATEDIR": ".",
         "CMAKE_INSTALL_SYSCONFDIR": ".",
         "PROJECT_BINARY_DIR": ".",
+
+        # GNUInstallDirs picks `lib64` on non-Debian 64-bit hosts; pin it so
+        # the output path matches `out_shared_libs` everywhere.
+        "CMAKE_INSTALL_LIBDIR": "lib",
     },
     # Set up SoftHSM to provide useful debug messages during testing.
     copts = [

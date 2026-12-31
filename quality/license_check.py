@@ -179,6 +179,7 @@ COMMENT_CHARS = [
     ([".scss"], SLASH_SLASH),  # SCSS
     # Templates (Last because there are overlaps with extensions above)
     ([".tpl"], [HASH_HASH, HASH]),  # Mako templates
+    ([".nix"], [HASH]),  # Mako templates
 ]
 
 

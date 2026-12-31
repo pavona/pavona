@@ -152,11 +152,10 @@ USER dev:dev
 # Python version. If that information is not read, pip installs the latest
 # version, which then fails to run.
 ENV PATH="/home/dev/.local/bin:${PATH}"
-COPY --chown=dev:dev python-requirements.txt /tmp/python-requirements.txt
-RUN python3 -m pip install --user -U pip "setuptools<66.0.0" \
-    && python3 -m pip install --user -r /tmp/python-requirements.txt \
-        --no-warn-script-location \
-    && rm -f /tmp/python-requirements.txt
+COPY --chown=dev:dev pyproject.toml uv.lock /tmp/
+RUN python3 -m pip install --user -U uv \
+    && cd /tmp \
+    && uv sync --locked
 
 USER root:root
 

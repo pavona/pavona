@@ -32,7 +32,7 @@ DVSim relies on the following third-party Python libraries:
 * **[Beautiful Soup](https://pypi.org/project/beautifulsoup4/)**: to query and rewrite the generated HTML, which is how report tables get tagged for styling and how an entry is added to a dashboard index.
 * **[Tabulate](https://pypi.org/project/tabulate/)**: to pretty-print tabular data when displaying the report on the console.
 
-These dependencies are already listed in `$REPO_TOP/python-requirements.txt`.
+These dependencies are already listed in `$REPO_TOP/pyproject.toml`.
 See [Python Environment Setup](../../doc/getting_started/setup_python.md) for how to install them.
 
 ## Quick start

@@ -117,7 +117,7 @@ Fixing import ordering errors for a single file can be done with `isort`:
 isort file.py
 ```
 
-Yapf and isort are both listed in `python-requirements.txt`, so they come with the environment described in [Python Environment Setup](../../getting_started/setup_python.md).
+Yapf and isort are both listed in `pyproject.toml`, so they come with the environment described in [Python Environment Setup](../../getting_started/setup_python.md).
 
 ### File Extensions
 

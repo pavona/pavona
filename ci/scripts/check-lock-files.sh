@@ -52,9 +52,3 @@ for toml in "${cargo_manifests[@]}"; do
     fail "${toml/toml/lock}" "${cargo[*]} update -w --manifest-path ${toml}"
   fi
 done
-
-# Regenerate python lock file.
-./util/sh/scripts/gen-python-requirements.sh
-if ! git diff --exit-code python-requirements.txt; then
-  fail python-requirements.txt ./util/sh/scripts/gen-python-requirements.txt
-fi

@@ -13,7 +13,7 @@ bazel_dep(name = "rules_cc", version = "0.2.18")
 bazel_dep(name = "rules_foreign_cc", version = "0.9.0")
 bazel_dep(name = "rules_fuzzing", version = "0.8.0")
 bazel_dep(name = "rules_pkg", version = "1.0.1")
-bazel_dep(name = "rules_python", version = "2.2.0")
+bazel_dep(name = "rules_python", version = "2.5.2")
 bazel_dep(name = "rules_rust_bindgen", version = "0.59.2")
 bazel_dep(name = "rules_rust_mdbook", version = "0.59.2")
 bazel_dep(name = "rules_rust", version = "0.59.2")
@@ -350,7 +350,7 @@ pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
 pip.parse(
     hub_name = "ot_python_deps",
     python_version = "3.12",
-    requirements_lock = "//:python-requirements.txt",
+    uv_lock = "//:uv.lock",
 )
 use_repo(pip, "ot_python_deps")
 
