@@ -17,3 +17,7 @@ updates:
       prefix: "[dependabot]"
     reviewers:
       - "qmn"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
