@@ -175,7 +175,7 @@
       package: "otp_ctrl_macro_pkg"
       desc:    "Data interface for the OTP macro."
     }
-    // DFT CFG and RSP signals
+    // DFT and RAM CFG, and RSP signals
     { struct:  "otp_cfg"
       type:    "uni"
       name:    "cfg"

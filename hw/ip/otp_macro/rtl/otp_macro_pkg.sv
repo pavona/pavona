@@ -38,7 +38,8 @@ package otp_macro_pkg;
 
   // Config interface
   typedef struct packed {
-    logic test;
+    logic                          test;
+    prim_ram_1p_pkg::ram_1p_cfg_t  ram_cfg;  // Config of the emulation RAM
   } otp_cfg_t;
 
   typedef struct packed {

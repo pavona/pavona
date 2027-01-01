@@ -61,7 +61,7 @@ module otp_macro
   input  top_racl_pkg::racl_policy_vec_t  racl_policies_i,
   output top_racl_pkg::racl_error_log_t   racl_error_o,
 
-  // DFT config and response port
+  // DFT and RAM config, and response port
   input                          otp_cfg_t cfg_i,
   output                         otp_cfg_rsp_t cfg_rsp_o
 );
@@ -105,7 +105,7 @@ module otp_macro
   assign test_o.status = '0;
 
   logic unused_cfg;
-  assign unused_cfg = ^cfg_i;
+  assign unused_cfg = cfg_i.test;
   assign cfg_rsp_o  = '0;
 
   ///////////////////////////////////////
@@ -487,7 +487,7 @@ module otp_macro
     .rdata_o  ( rdata_ecc              ),
     .rvalid_o ( rvalid                 ),
     .rerror_o (                        ),
-    .cfg_i    ( '0                     ),
+    .cfg_i    ( cfg_i.ram_cfg          ),
     .cfg_rsp_o(                        ),
     .alert_o  (                        )
   );
