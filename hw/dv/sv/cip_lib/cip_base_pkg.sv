@@ -136,6 +136,11 @@ package cip_base_pkg;
   endfunction
 
   // package sources
+  // Passive interrupt observation shared by reset-safe environments and their subscribers.
+  `include "cip_intr_item.sv"
+  `include "cip_intr_monitor_cfg.sv"
+  `include "cip_intr_monitor.sv"
+
   // base env
   `include "cip_base_env_cfg.sv"
   `include "cip_rst_safe_base_env_cfg.sv"

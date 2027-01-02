@@ -1,0 +1,23 @@
+// Copyright zeroRISC Inc.
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
+{
+  testpoints: [
+    {
+      name: intr_test
+      desc: '''
+            Verify software interrupt injection, enable masking, and interrupt register access.
+            - Write random values to INTR_ENABLE, INTR_TEST, and INTR_STATE in random order.
+            - Predict successful writes with the register access policies and check readback.
+            - Keep the standard read exemption for read-only status sources.
+            - Check the settled interrupt pins against INTR_STATE and INTR_ENABLE.
+            - Obtain actual pin levels from passive monitor transactions.
+            - Retain the last observed level when no new pin change occurs.
+            - Clear software injection and event latches, then check the clearable pins.
+            Block-specific interrupt sources and exact pin latency are outside this test.
+            '''
+      stage: V2
+      tests: ["{name}{intf}_rst_safe_intr_test"]
+    }
+  ]
+}

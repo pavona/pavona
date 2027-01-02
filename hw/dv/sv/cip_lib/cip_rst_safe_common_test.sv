@@ -3,7 +3,7 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
-// Run shared CSR, memory, and TL workloads with the block's existing configuration type.
+// Run shared CSR, memory, TL, and interrupt workloads with the block's configuration type.
 // A block registers this test once. Every supported workload then uses the same environment,
 // without a block sequence class for each common test or random-reset variant.
 // The selected sequence retains its own test/config parameters and reset-safe execution.
@@ -32,6 +32,8 @@ class cip_rst_safe_common_test #(
       RAL_T, CFG_T, COV_T, VIRTUAL_SEQUENCER_T) tl_errors_seq_t;
   typedef cip_rst_safe_tl_intg_err_vseq #(
       RAL_T, CFG_T, COV_T, VIRTUAL_SEQUENCER_T) tl_intg_err_seq_t;
+  typedef cip_rst_safe_intr_test_vseq #(
+      RAL_T, CFG_T, COV_T, VIRTUAL_SEQUENCER_T) intr_test_seq_t;
 
   // HJSON selects a workload name. Type-based factory creation supplies the specialization
   // which matches this test's environment, instead of looking for a block sequence by name.
@@ -47,6 +49,7 @@ class cip_rst_safe_common_test #(
         return mem_partial_seq_t::type_id::create(seq_name);
       "cip_rst_safe_tl_errors_vseq": return tl_errors_seq_t::type_id::create(seq_name);
       "cip_rst_safe_tl_intg_err_vseq": return tl_intg_err_seq_t::type_id::create(seq_name);
+      "cip_rst_safe_intr_test_vseq": return intr_test_seq_t::type_id::create(seq_name);
       default: begin
         `uvm_fatal(`gfn, $sformatf("Unsupported common CIP sequence: %s", seq_name))
         return null;
