@@ -117,6 +117,9 @@ package chip_common_pkg;
     top_egret_pkg::DioPadSpiHostCsL  /* DioSpiHost0Csb */
   };
 
+  parameter top_egret_pkg::mio_pad_e SwStrapPadLsb = top_egret_pkg::MioPadIoc0;
+  parameter top_egret_pkg::mio_pad_e SwStrapPadMsb = top_egret_pkg::MioPadIoc2;
+
   typedef struct packed {
     lc_ctrl_state_pkg::lc_state_e lc_state;
     lc_ctrl_state_pkg::dec_lc_state_e dec_lc_state;

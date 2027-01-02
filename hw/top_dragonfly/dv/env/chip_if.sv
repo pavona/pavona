@@ -230,7 +230,7 @@ interface chip_if;
 
   // Functional (muxed) interface: SW straps.
   pins_if #(.Width(3), .PullStrength("Weak")) sw_straps_if(
-    .pins(dios[top_dragonfly_pkg::DioPadGpio24:top_dragonfly_pkg::DioPadGpio22])
+    .pins(dios[SwStrapPadMsb:SwStrapPadLsb])
   );
 
   // Functional (muxed) interface: GPIOs.
