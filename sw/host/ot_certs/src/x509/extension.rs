@@ -2,6 +2,8 @@
 // Licensed under the Apache License, Version 2.0, see LICENSE for details.
 // SPDX-License-Identifier: Apache-2.0
 
+#![allow(clippy::result_large_err)]
+
 use anyhow::{Context, Result, bail, ensure};
 use num_bigint_dig::BigUint;
 
@@ -144,13 +146,11 @@ struct DiceTcbInfo<'a> {
 }
 
 fn convert_hash_algorithm(objid: &asn1::ObjectIdentifier) -> Result<HashAlgorithm> {
-    for (oid, hashalg) in [(Oid::Sha256, HashAlgorithm::Sha256)] {
-        if *objid
-            == asn1::ObjectIdentifier::from_string(oid.oid())
-                .expect("Cannot convert Oid to asn1::ObjectIdentifier")
-        {
-            return Ok(hashalg);
-        }
+    if *objid
+        == asn1::ObjectIdentifier::from_string(Oid::Sha256.oid())
+            .expect("Cannot convert Oid to asn1::ObjectIdentifier")
+    {
+        return Ok(HashAlgorithm::Sha256);
     }
     bail!("unsupported hash algorithm {}", objid);
 }

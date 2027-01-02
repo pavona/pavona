@@ -162,7 +162,7 @@ impl StatusCreateRecord {
         // actual device, the value of MODULE_ID is 0.
         const DEFAULT_MODULE_ID: u32 = 0;
 
-        let mod_id = self.module_id.map_or(DEFAULT_MODULE_ID, |mod_id| mod_id);
+        let mod_id = self.module_id.unwrap_or(DEFAULT_MODULE_ID);
         // We need to use a non-ok error code, otherwise the module ID is not stored.
         let status = status_create_safe(StatusCode::Unknown, mod_id, self.filename.clone(), 0);
         let status = Status::from_raw_status(status)?;

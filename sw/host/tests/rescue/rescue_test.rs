@@ -252,7 +252,7 @@ macro_rules! expect_disallowed_cmd {
 fn get_expected_err_msg(command: CommandTag, params: &RescueParams) -> String {
     let command_string = String::from_utf8(command.0.to_be_bytes().to_vec()).unwrap_or_default();
     match params.protocol {
-        RescueProtocol::Xmodem => format!(r"bad mode: mode: {}", &command_string),
+        RescueProtocol::Xmodem => format!(r"bad mode: mode: {}", command_string),
         _ => r"UsbBadSetup".to_string(),
     }
 }

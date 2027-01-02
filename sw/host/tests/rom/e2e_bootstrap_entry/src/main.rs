@@ -444,7 +444,7 @@ fn test_bootstrap_phase1_read(transport: &TransportWrapper) -> Result<()> {
     assert_eq!(SpiFlash::read_status(&*spi)?, 0x00);
     let mut buf: [u8; 8] = [0xa5; 8];
     SpiFlash::from_spi(&*spi)?.read(&*spi, 0x80330, &mut buf)?;
-    log::info!("Received: {:?}", &buf);
+    log::info!("Received: {:?}", buf);
     assert_ne!(u64::from_le_bytes(buf), 0x4552_544f_0000_0000u64);
 
     Ok(())

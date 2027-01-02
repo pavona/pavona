@@ -232,8 +232,7 @@ impl SpxKms {
         match versions
             .crypto_key_versions
             .iter()
-            .filter(|v| v.state == "ENABLED" && Self::kms_to_algorithm(&v.algorithm).is_ok())
-            .next_back()
+            .rfind(|v| v.state == "ENABLED" && Self::kms_to_algorithm(&v.algorithm).is_ok())
         {
             Some(key) => Ok(key.clone()),
             None => Err(HsmError::ObjectNotFound(alias.into()).into()),

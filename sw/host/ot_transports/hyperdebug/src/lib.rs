@@ -614,7 +614,7 @@ impl Conn {
                         buf.rotate_left(line_start);
                         len -= line_start;
                     }
-                    if seen_echo && buf[0..len] == [b'>', b' '] {
+                    if seen_echo && buf[0..len] == *b"> " {
                         // We have seen echo of the command we sent, and now the last we got was a
                         // command prompt, this is what we expect when the command has finished
                         // successfully.

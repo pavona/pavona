@@ -722,7 +722,7 @@ impl Target for HyperdebugSpiTarget {
     fn get_max_speed(&self) -> Result<u32> {
         let mut buf = String::new();
         let captures = self.inner.cmd_one_line_output_match(
-            &format!("spi info {}", &self.target_idx),
+            &format!("spi info {}", self.target_idx),
             &super::SPI_REGEX,
             &mut buf,
         )?;
@@ -730,7 +730,7 @@ impl Target for HyperdebugSpiTarget {
     }
     fn set_max_speed(&self, frequency: u32) -> Result<()> {
         self.inner
-            .cmd_no_output(&format!("spi set speed {} {}", &self.target_idx, frequency))
+            .cmd_no_output(&format!("spi set speed {} {}", self.target_idx, frequency))
     }
 
     fn supports_bidirectional_transfer(&self) -> Result<bool> {
@@ -755,14 +755,14 @@ impl Target for HyperdebugSpiTarget {
         if let Some(pin) = chip_select {
             self.inner.cmd_no_output(&format!(
                 "spi set cs {} {}",
-                &self.target_idx,
+                self.target_idx,
                 pin.get_internal_pin_name().ok_or(SpiError::InvalidPin)?
             ))?;
         }
         if let Some(pin) = gsc_ready {
             self.inner.cmd_no_output(&format!(
                 "spi set ready {} {}",
-                &self.target_idx,
+                self.target_idx,
                 pin.get_internal_pin_name().ok_or(SpiError::InvalidPin)?
             ))?;
         }

@@ -42,20 +42,20 @@ impl GpioPin for HyperdebugGpioPin {
     fn read(&self) -> Result<bool> {
         let line = self
             .inner
-            .cmd_one_line_output(&format!("gpioget {}", &self.pinname))?;
+            .cmd_one_line_output(&format!("gpioget {}", self.pinname))?;
         Ok(line.trim_start().starts_with('1'))
     }
 
     /// Sets the value of the GPIO pin `id` to `value`.
     fn write(&self, value: bool) -> Result<()> {
         self.inner
-            .cmd_no_output(&format!("gpioset {} {}", &self.pinname, u32::from(value)))
+            .cmd_no_output(&format!("gpioset {} {}", self.pinname, u32::from(value)))
     }
 
     fn set_mode(&self, mode: PinMode) -> Result<()> {
         self.inner.cmd_no_output(&format!(
             "gpiomode {} {}",
-            &self.pinname,
+            self.pinname,
             match mode {
                 PinMode::Input => "input",
                 PinMode::OpenDrain => "opendrain",
@@ -70,7 +70,7 @@ impl GpioPin for HyperdebugGpioPin {
     fn set_pull_mode(&self, mode: PullMode) -> Result<()> {
         self.inner.cmd_no_output(&format!(
             "gpiopullmode {} {}",
-            &self.pinname,
+            self.pinname,
             match mode {
                 PullMode::None => "none",
                 PullMode::PullUp => "up",
@@ -82,7 +82,7 @@ impl GpioPin for HyperdebugGpioPin {
     fn analog_read(&self) -> Result<f32> {
         let line = self
             .inner
-            .cmd_one_line_output(&format!("adc {}", &self.pinname))
+            .cmd_one_line_output(&format!("adc {}", self.pinname))
             .map_err(|_| TransportError::CommunicationError("No output from adc".to_string()))?;
         static ADC_REGEX: LazyLock<Regex> =
             LazyLock::new(|| Regex::new("^ +([^ ])+ = ([0-9]+) mV").unwrap());
@@ -99,10 +99,8 @@ impl GpioPin for HyperdebugGpioPin {
             return Err(GpioError::UnsupportedPinVoltage(volts).into());
         }
         let milli_volts = (volts * 1000.0) as u32;
-        self.inner.cmd_no_output(&format!(
-            "gpio analog-set {} {}",
-            &self.pinname, milli_volts,
-        ))
+        self.inner
+            .cmd_no_output(&format!("gpio analog-set {} {}", self.pinname, milli_volts,))
     }
 
     fn set(
@@ -119,7 +117,7 @@ impl GpioPin for HyperdebugGpioPin {
         }
         self.inner.cmd_no_output(&format!(
             "gpio multiset {} {} {} {} {}",
-            &self.pinname,
+            self.pinname,
             match value {
                 Some(false) => "0",
                 Some(true) => "1",

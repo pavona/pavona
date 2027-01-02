@@ -191,7 +191,7 @@ impl<W: io::Write> VcdWriter<W> {
                 identifier,
                 items,
             } => {
-                writeln!(self.writer, "$scope {} {} $end", &scope_type, &identifier)?;
+                writeln!(self.writer, "$scope {} {} $end", scope_type, identifier)?;
                 for item in items {
                     self.write_scope_item(item)?;
                 }
@@ -201,7 +201,7 @@ impl<W: io::Write> VcdWriter<W> {
                 writeln!(
                     self.writer,
                     "$var {} {} {} {} $end",
-                    &signal.signal_type, signal.width, &identifier, &signal.reference
+                    signal.signal_type, signal.width, identifier, signal.reference
                 )?;
             }
         }

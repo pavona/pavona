@@ -312,7 +312,7 @@ impl Bus for HyperdebugI2cBus {
             // Put I2C debugger into host mode (this is the default).
             i2c::Mode::Host => {
                 self.inner
-                    .cmd_no_output(&format!("i2c set mode {} host", &self.bus_idx))?;
+                    .cmd_no_output(&format!("i2c set mode {} host", self.bus_idx))?;
                 self.mode.set(Mode::Host);
             }
             // Put I2C debugger into device mode.
@@ -322,7 +322,7 @@ impl Bus for HyperdebugI2cBus {
                     TransportError::UnsupportedOperation,
                 );
                 self.inner
-                    .cmd_no_output(&format!("i2c set mode {} device {}", &self.bus_idx, addr))?;
+                    .cmd_no_output(&format!("i2c set mode {} device {}", self.bus_idx, addr))?;
                 self.mode.set(Mode::Device);
             }
         }
@@ -333,7 +333,7 @@ impl Bus for HyperdebugI2cBus {
     fn get_max_speed(&self) -> Result<u32> {
         let mut buf = String::new();
         let captures = self.inner.cmd_one_line_output_match(
-            &format!("i2c info {}", &self.bus_idx),
+            &format!("i2c info {}", self.bus_idx),
             &super::SPI_REGEX,
             &mut buf,
         )?;
@@ -344,7 +344,7 @@ impl Bus for HyperdebugI2cBus {
     /// 1_000_000.
     fn set_max_speed(&self, max_speed: u32) -> Result<()> {
         self.inner
-            .cmd_no_output(&format!("i2c set speed {} {}", &self.bus_idx, max_speed))
+            .cmd_no_output(&format!("i2c set speed {} {}", self.bus_idx, max_speed))
     }
 
     fn set_pins(
@@ -359,7 +359,7 @@ impl Bus for HyperdebugI2cBus {
         if let Some(pin) = gsc_ready {
             self.inner.cmd_no_output(&format!(
                 "i2c set ready {} {}",
-                &self.bus_idx,
+                self.bus_idx,
                 pin.get_internal_pin_name().ok_or(I2cError::InvalidPin)?
             ))?;
         }
