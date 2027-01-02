@@ -141,10 +141,11 @@ status_t csrng_testutils_kat_generate(
 
   // Run the generate and check the output.
   uint32_t got[kNumOutputWordsMax];
+  TRY_CHECK(output_len <= kNumOutputWordsMax);
   for (int i = 0; i < num_generates; ++i) {
     TRY(csrng_testutils_cmd_generate_run(csrng, got, output_len));
   }
-  TRY_CHECK(memcmp(got, expected_output, output_len) == 0);
+  TRY_CHECK(memcmp(got, expected_output, output_len * sizeof(uint32_t)) == 0);
 
   // Check the internal state.
   return csrng_testutils_check_internal_state(csrng, expected_state);
