@@ -41,6 +41,11 @@ otcrypto_status_t otcrypto_ed25519_verify(
     otcrypto_const_byte_buf_t input_message, otcrypto_const_byte_buf_t context,
     otcrypto_eddsa_sign_mode_t sign_mode, otcrypto_const_word32_buf_t signature,
     hardened_bool_t *verification_result) {
+  if (verification_result == NULL) {
+    return OTCRYPTO_BAD_ARGS;
+  }
+  *verification_result = kHardenedBoolFalse;
+
   otcrypto_session_token_t session_token = 0;
   HARDENED_TRY(otcrypto_ed25519_verify_async_start(public_key, input_message,
                                                    context, sign_mode,
@@ -380,6 +385,7 @@ otcrypto_status_t otcrypto_ed25519_verify_async_finalize(
   if (verification_result == NULL) {
     return OTCRYPTO_BAD_ARGS;
   }
+  *verification_result = kHardenedBoolFalse;
 
   // Ensure the entropy complex is initialized.
   HARDENED_TRY(entropy_complex_check());

@@ -88,6 +88,17 @@ p384_sign:
   jal       x1, scalar_mult_int_p384
   jal       x1, proj_to_affine_p384
 
+  /* store affine coordinates of R in dmem
+     dmem[x] <= R_x = [w26,w25]
+     dmem[y] <= R_y = [w28,w27] */
+  li        x2, 25
+  la        x20, x
+  bn.sid    x2++, 0(x20)
+  bn.sid    x2++, 32(x20)
+  la        x21, y
+  bn.sid    x2++, 0(x21)
+  bn.sid    x2++, 32(x21)
+
   /* call curve point test routine in P-384 lib */
   jal       x1, p384_isoncurve_check
 
@@ -313,6 +324,10 @@ p384_sign:
   bn.mov    w4, w16
   bn.mov    w5, w17
 
+  /* Fail if r = 0 or d = 0 mod n, i.e. FG0.Z <= ([w5,w4] == 0) */
+  bn.or     w10, w4, w5
+  jal       x1, trigger_fault_if_fg0_z
+
   /* [w17, w16] <= k^(-1) * msg =
                    = (k*alpha)^(-1) * msg*alpha =
                    = [w3, w2]*[w1, w0] mod n */
@@ -337,6 +352,10 @@ p384_sign:
   bn.sel    w27, w25, w10, C
   bn.sel    w28, w26, w11, C
   bn.sub    w31, w31, w31  /* dummy instruction to clear flags */
+
+  /* Fail if s = 0, i.e. FG0.Z <= ([w28,w27] == 0) */
+  bn.or     w10, w27, w28
+  jal       x1, trigger_fault_if_fg0_z
 
   /* store s of signature in dmem: dmem[dptr_s] <= s = [w28, w27] */
   li        x2, 27
