@@ -72,17 +72,30 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     )
   endtask
 
-  function automatic bit core_rf_read_used(string rf_port, bit lockstep_core);
-    logic used, rf_ren, rf_rd_wb_match, rf_write_wb;
+  function automatic bit core_rf_read_used(string rf_port, bit lockstep_core,
+                                           int unsigned bit_idx);
+    logic rf_ren, rf_rd_wb_match, rf_write_wb, forwarded;
     rf_ren = hdl_read_core_signal($sformatf("rf_ren_%s", rf_port), lockstep_core, 1);
     rf_rd_wb_match = hdl_read_core_signal($sformatf("rf_rd_%s_wb_match", rf_port),
                                           lockstep_core, 1);
     rf_write_wb = hdl_read_core_signal("rf_write_wb", lockstep_core, 1);
-    if (rf_port == "a") used = rf_ren && !rf_rd_wb_match;
-    // If not forwarding from writeback, the LSU gets the write data from Port b of the RF.
-    // This is then output on the data interface.
-    else used = (rf_ren && !rf_rd_wb_match) || !(rf_rd_wb_match && rf_write_wb);
-    return used;
+    // When forwarding from writeback, the core ignores the value read from the RF.
+    forwarded = rf_rd_wb_match && rf_write_wb;
+    // The LSU gets the write data from Port b of the RF and outputs it on the data interface,
+    // even if Ibex isn't doing a store. This only applies to the data bits.
+    if (rf_port == "b" && bit_idx < 32) return !forwarded;
+    // The remaining bits are only checked while the core reads the port.
+    return rf_ren && !forwarded;
+  endfunction
+
+  // Returns the name of the `ibex_lockstep` input that receives the same signal as the given input
+  // of the main core.
+  function automatic string lockstep_inp_name(string core_inp_name);
+    case (core_inp_name)
+      "rf_rdata_a_ecc_i": return "rf_rdata_a_i";
+      "rf_rdata_b_ecc_i": return "rf_rdata_b_i";
+      default: return core_inp_name;
+    endcase
   endfunction
 
   function automatic bit core_ic_scr_key_used(bit lockstep_core);
@@ -91,10 +104,27 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     return (inval_state == 2'b01 /* AWAIT_SCRAMBLE_KEY */);
   endfunction
 
-  task automatic wait_core_rf_read_used(string rf_port, bit lockstep_core);
+  // Returns whether register 0 of the given core reads as zero for dummy instructions as well. The
+  // register file keeps a separate value for them, which only a dummy instruction can change.
+  function automatic bit core_dummy_r0_is_zero(bit lockstep_core);
+    val_t r0_dummy;
+    string r0_dummy_path = lockstep_core ?
+        $sformatf("%s.gen_shadow_regfile_ff.register_file_shadow_i.g_dummy_r0.rf_r0_q",
+                  lockstep_path) :
+        $sformatf("%s.gen_regfile_ff.register_file_i.g_dummy_r0.rf_r0_q", ibex_top_path);
+    `DV_CHECK_FATAL(uvm_hdl_read(r0_dummy_path, r0_dummy))
+    // The shadow register file only stores the check bits and the main one only the data bits.
+    if (lockstep_core) begin
+      return (r0_dummy & mask(7)) == prim_secded_pkg::SecdedInv3932ZeroWord[38:32];
+    end
+    return (r0_dummy & mask(32)) == prim_secded_pkg::SecdedInv3932ZeroWord[31:0];
+  endfunction
+
+  task automatic wait_core_rf_read_used(string rf_port, bit lockstep_core,
+                                        int unsigned bit_idx);
     `DV_SPINWAIT(
       forever begin
-        if (core_rf_read_used(rf_port, lockstep_core)) break;
+        if (core_rf_read_used(rf_port, lockstep_core, bit_idx)) break;
         @(cfg.chip_vif.cpu_clk_rst_if.cbn);
       end
     )
@@ -196,8 +226,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     bit wait_for_inp_used;
     bit glitched_inp_used;
     string enable_cmp_path;
+    string lockstep_rst_n_path;
+    logic lockstep_rst_n;
     bit exp_alert_major_internal;
-    logic enable_cmp;
+    ibex_pkg::ibex_mubi_t enable_cmp;
     string alert_major_internal_path;
     logic alert_major_internal;
 
@@ -208,7 +240,6 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     // List of all ports and their bit widths (or the name of the parameter that defines the width
     // and/or the unpacked dimension). The fourth field allows enabling an offset from where the
     // fault will be injected.
-    ports = new[45];
     ports = '{
       // `hart_id_i` and `boot_addr_i` are not glitch-protected by the lockstep core.
       // '{"hart_id_i",               1, "", 0, 0},
@@ -265,41 +296,33 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
       // '{"alert_minor_o",           1, "", 0, 0},
       // '{"alert_major_internal_o",  1, "", 0, 0},
       // '{"alert_major_bus_o",       1, "", 0, 0},
-      '{"core_busy_o",             1, "", 0, 0}
+      '{"core_busy_o",             1, "", 0, 0},
+      // The lockstep only compares the 32 data bits of `rf_wdata_wb_ecc_o`. The check bits that the
+      // shadow core drives above them are not glitched. They are only stored in the shadow
+      // register file, and a flip is not detected before the register is read.
+      '{"rf_wdata_wb_ecc_o",      32, "", 0, 0},
+      '{"rf_rdata_a_ecc_i",        0, "RegFileDataWidth", 0, 0},
+      '{"rf_rdata_b_ecc_i",        0, "RegFileDataWidth", 0, 0}
     };
 
     glitch_lockstep_core = $urandom_range(1);
-    // The main core uses a register file data width of RegFileDataWidth and the
-    // shadow core uses RegFileDataEccWidth. Assemble the ports array
-    // accordingly.
-    if (glitch_lockstep_core) begin
-      // Although the shadow core drives all RegFileDataEccWidth bits of rf_wdata_wb_ecc_o, only
-      // bits RegFileDataEccWidth-1:RegFileDataWidth are forwarded to the shadow register file.
-      // As a fault in the lower bits have no effect, use an offset of RegFileDataWidth.
-      ports[42] = '{"rf_wdata_wb_ecc_o",       0, "RegFileDataEccWidth", 0, "RegFileDataWidth"};
-      ports[43] = '{"rf_rdata_a_ecc_i",        0, "RegFileDataEccWidth", 0, 0};
-      ports[44] = '{"rf_rdata_b_ecc_i",        0, "RegFileDataEccWidth", 0, 0};
-    end else begin
-      ports[42] = '{"rf_wdata_wb_ecc_o",       0, "RegFileDataWidth", 0, 0};
-      ports[43] = '{"rf_rdata_a_ecc_i",        0, "RegFileDataWidth", 0, 0};
-      ports[44] = '{"rf_rdata_b_ecc_i",        0, "RegFileDataWidth", 0, 0};
-    end
-
     // Randomly pick a port (of either the lockstep core or the regular core) to glitch.
     port_idx = $urandom_range(ports.size() - 1);
+    glitch_core_path = glitch_lockstep_core ? lockstep_core_path : core_path;
     if (ports[port_idx].width > 0) begin
       port_width = ports[port_idx].width;
     end else begin
+      // The width is read from the glitched core because the two cores differ in the width of
+      // their register file data.
       port_width = hdl_read_int_unsigned($sformatf("%s.%s",
-                                                   core_path,
+                                                   glitch_core_path,
                                                    ports[port_idx].width_parameter_name),
                                          "Could not obtain port width from parameter value.");
       `DV_CHECK_FATAL(port_width > 0, "Read zero port width from parameter value.")
     end
-    glitch_core_path = glitch_lockstep_core ? lockstep_core_path : core_path;
     port_name = ports[port_idx].name;
     glitch_path = $sformatf("%s.%s", glitch_core_path, port_name);
-    glitch_path_lockstep = $sformatf("%s.%s", lockstep_path, port_name);
+    glitch_path_lockstep = $sformatf("%s.%s", lockstep_path, lockstep_inp_name(port_name));
     glitched_port_is_inp = (uvm_re_match("*_i", port_name) == 0);
 
     // If the port is an unpacked array, pick an index of the unpacked dimension to glitch and apply
@@ -387,10 +410,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
             wait_core_signal_value("data_rvalid_i", glitch_lockstep_core, 1'b1, 1);
           end
           "rf_rdata_a_ecc_i": begin
-            wait_core_rf_read_used("a", glitch_lockstep_core);
+            wait_core_rf_read_used("a", glitch_lockstep_core, bit_idx);
           end
           "rf_rdata_b_ecc_i": begin
-            wait_core_rf_read_used("b", glitch_lockstep_core);
+            wait_core_rf_read_used("b", glitch_lockstep_core, bit_idx);
           end
           "ic_tag_rdata_i": begin
             wait_core_signal_value($sformatf("ic_tag_req_o[%0d]", unpacked_idx),
@@ -469,10 +492,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
                                  1'b1);
           end
           "rf_rdata_a_ecc_i": begin
-            glitched_inp_used = core_rf_read_used("a", glitch_lockstep_core);
+            glitched_inp_used = core_rf_read_used("a", glitch_lockstep_core, bit_idx);
           end
           "rf_rdata_b_ecc_i": begin
-            glitched_inp_used = core_rf_read_used("b", glitch_lockstep_core);
+            glitched_inp_used = core_rf_read_used("b", glitch_lockstep_core, bit_idx);
           end
           "ic_scr_key_valid_i": begin
             glitched_inp_used = core_ic_scr_key_used(glitch_lockstep_core);
@@ -522,6 +545,13 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
 
     `ASSERT_I(GlitchedInpUsedKnown_A, !$isunknown(glitched_inp_used))
 
+    // A flip of `dummy_instr_id_o` makes register 0 read as the value stored for dummy
+    // instructions for one cycle. The flip only stays without effect while that value is zero.
+    if (port_name == "dummy_instr_id_o") begin
+      `DV_CHECK_FATAL(core_dummy_r0_is_zero(glitch_lockstep_core),
+                      "Register 0 reads as a nonzero value for dummy instructions.")
+    end
+
     // Sample port value prior to glitching.
     `DV_CHECK_FATAL(uvm_hdl_read(glitch_path, orig_val))
 
@@ -539,8 +569,22 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // The path to the core unfortunately has to be duplicated for `$assertoff()` because that
         // system task only accepts literal strings.
         $assertoff(0, "tb.dut.top_egret.u_rv_core_ibex.u_core.gen_lockstep.u_ibex_lockstep");
+        // The bus adapters of the shadow core are outside of the lockstep. They count requests
+        // from the shadow core against responses for the main core, which no longer match up once
+        // the glitched shadow core issues different requests.
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_i_ibex_shadow_core.DontExceeedMaxReqs");
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_d_ibex_shadow_core.DontExceeedMaxReqs");
       end else begin
         $assertoff(0, "tb.dut.top_egret.u_rv_core_ibex.u_core.u_ibex_core");
+        // The shadow core keeps the original value of the input, so the two cores can issue
+        // different requests. The bus adapters of the shadow core count requests from the
+        // shadow core against responses for the main core, which then no longer match up.
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_i_ibex_shadow_core.DontExceeedMaxReqs");
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_d_ibex_shadow_core.DontExceeedMaxReqs");
       end
     end
 
@@ -557,6 +601,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // lead to failing assertions.
         "rf_raddr_a_o",
         "rf_raddr_b_o",
+        // A glitch in the value read from the register file can flip a branch, which changes the
+        // instruction fetch request.
+        "rf_rdata_a_ecc_i",
+        "rf_rdata_b_ecc_i",
         // Glitching the instruction cache tag or data may trigger an ECC error and cause the cache
         // to immediately refetch the corresponding address from memory. As a result, instr_req_o
         // may go high on the falling clock edge leading to failing assertions.
@@ -572,6 +620,10 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
               "tb.dut.top_egret.u_xbar_main.tlul_assert_device_sram_ctrl_main__ram.gen_host");
           $assertoff(0,
               "tb.dut.top_egret.u_xbar_main.tlul_assert_device_flash_ctrl__mem.gen_host");
+          // Once the two cores fetch different instructions, the shadow bus adapter counts requests
+          // from the shadow core against responses for the main core, which no longer match up.
+          $assertoff(0,
+              "tb.dut.top_egret.u_rv_core_ibex.gen_tlul_lockstep.tl_adapter_host_i_ibex_shadow_core.DontExceeedMaxReqs");
         end
         "data_req_o",
         "data_we_o",
@@ -580,14 +632,8 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         "data_wdata_o": begin
           $assertoff(0,
               "tb.dut.top_egret.u_xbar_main.tlul_assert_host_rv_core_ibex__cored.gen_device");
-        end
-        // The RF read data obtained on Port b may feed into data_wdata_o even if Ibex isn't doing
-        // a store.
-        "rf_rdata_b_ecc_i": begin
-          if (glitched_inp_used) begin
-            $assertoff(0,
-                "tb.dut.top_egret.u_xbar_main.tlul_assert_host_rv_core_ibex__cored.gen_device");
-          end
+          // The scoreboard cannot predict the response to a transfer that the glitch created.
+          cfg.en_scb_tl_err_chk = 1'b0;
         end
         // There are several SVAs inside ibex_top ensuring correct behavior of crash dump. When
         // glitching crash dump it's expected that one or multiple of these SVAs will fire.
@@ -596,10 +642,34 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         end
         default: ;
       endcase
+
+      // The RF read data obtained on Port b may feed into data_wdata_o even if Ibex isn't doing
+      // a store.
+      if (port_name == "rf_rdata_b_ecc_i" && glitched_inp_used) begin
+        $assertoff(0,
+            "tb.dut.top_egret.u_xbar_main.tlul_assert_host_rv_core_ibex__cored.gen_device");
+      end
+
+      // A glitched transaction on the data interface because of a glitch cannot be predicted; the
+      // assertion would not make sense for something we are testing.
+      if (port_name inside {"data_req_o", "data_gnt_i"}) begin
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.u_core.u_ibex_core.NoMemResponseWithoutPendingAccess");
+        $assertoff(0,
+            "tb.dut.top_egret.u_rv_core_ibex.u_core.gen_lockstep.u_ibex_lockstep.u_shadow_core.NoMemResponseWithoutPendingAccess");
+      end
     end
 
     // Path to the alert_major_internal signal inside the lockstep.
     alert_major_internal_path = $sformatf("%s.alert_major_internal_o", lockstep_path);
+    // The lockstep only compares the 32 data bits of `data_wdata_o`. The integrity bits above
+    // them go to the bus adapter of each core, and the requests of the two adapters are
+    // compared outside of the lockstep. A glitch in those bits shows on the alert of that
+    // comparison.
+    if (port_name == "data_wdata_o" && bit_idx >= 32) begin
+      alert_major_internal_path =
+          "tb.dut.top_egret.u_rv_core_ibex.alert_rv_d_tlul_comparison";
+    end
     alert_major_internal = 1'b0;
 
     // An alert should be triggered, so we check for that. Depending on the glitched signal and
@@ -614,16 +684,25 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
     enable_cmp_path = $sformatf("%s.enable_cmp_q", lockstep_path);
     // Sample port value prior to glitching.
     `DV_CHECK_FATAL(uvm_hdl_read(enable_cmp_path, orig_val_cmp))
+    // The comparison is off for as long as the lockstep is in reset.
+    lockstep_rst_n_path = $sformatf("%s.rst_ni", lockstep_path);
+    `DV_CHECK_FATAL(uvm_hdl_read(lockstep_rst_n_path, lockstep_rst_n))
 
     // Invert the bit randomly selected for glitching.
     glitched_val_cmp = orig_val_cmp ^ (1 << $urandom_range(3));
 
-    `DV_CHECK_FATAL(uvm_hdl_force(enable_cmp_path, glitched_val_cmp));
-    `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", enable_cmp_path, glitched_val_cmp),
-              UVM_LOW)
-    cfg.chip_vif.cpu_clk_rst_if.wait_n_clks(1);
+    // Only glitch this signal while the comparison is on. A glitched off value counts as on, which
+    // starts the comparison before the delayed core outputs it compares have been loaded.
+    if ((orig_val_cmp & mask(ibex_pkg::IbexMuBiWidth)) == ibex_pkg::IbexMuBiOn) begin
+      `DV_CHECK_FATAL(uvm_hdl_force(enable_cmp_path, glitched_val_cmp));
+      `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", enable_cmp_path, glitched_val_cmp),
+                UVM_LOW)
+    end
 
-    // Force the glitched value onto the port for one cycle, then release it again.
+    // Force the glitched value onto the port for one cycle, then release it again. This has to
+    // happen in the clock cycle in which the glitched value was computed and the use of the input
+    // was decided. One cycle later the port can hold a different value and the core can have
+    // stopped using it.
     `DV_CHECK_FATAL(uvm_hdl_force(glitch_path, glitched_val));
     `uvm_info(`gfn, $sformatf("Forcing %s to value 'h%0x.", glitch_path, glitched_val), UVM_LOW)
 
@@ -633,6 +712,9 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
         // on the glitched signal and core it may take several clock cycles for a potential alert to
         // fire. We wait for at most max_delay_clks cycles.
         for (int i = 0; i <= max_delay_clks; i++) begin
+          // The glitch is forced and released in the same time step as an alert read. Wait for the
+          // end of the time step so that the read sees the effect of the force or the release.
+          uvm_wait_for_nba_region();
           `uvm_info(`gfn, $sformatf("Checking for potential alert in cycle %0d.", i), UVM_LOW)
           `DV_CHECK_FATAL(uvm_hdl_read(alert_major_internal_path, alert_major_internal))
           if (alert_major_internal) begin
@@ -703,8 +785,13 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
             cfg.chip_vif.cpu_clk_rst_if.wait_n_clks(1);
           end
         end
-        `DV_CHECK_NE_FATAL(enable_cmp, ibex_pkg::IbexMuBiOff,
-                          "Lockstep comparison disabled, which is illegal.")
+        // Read the value again after the last wait. The comparison is only allowed to be off if
+        // the glitch was injected while the lockstep was in reset.
+        `DV_CHECK_FATAL(uvm_hdl_read(enable_cmp_path, enable_cmp))
+        if (lockstep_rst_n) begin
+          `DV_CHECK_NE_FATAL(enable_cmp, ibex_pkg::IbexMuBiOff,
+                            "Lockstep comparison disabled, which is illegal.")
+        end
 
         // Calculate whether we expect a major alert.
         exp_alert_major_internal = 1'b0;
@@ -719,6 +806,11 @@ class chip_sw_rv_core_ibex_lockstep_glitch_vseq extends chip_sw_base_vseq;
             `uvm_info(`gfn, "Expecting no internal major alert because glitched input is not used.",
                       UVM_LOW)
           end
+        end else if (port_name == "dummy_instr_id_o") begin
+          // The lockstep does not compare this output, and the flip has no effect on the core.
+          exp_alert_major_internal = 1'b0;
+          `uvm_info(`gfn, "Expecting no internal major alert because the glitch has no effect.",
+                    UVM_LOW)
         end else begin
           // Always expect a major alert for a glitched output.
           exp_alert_major_internal = 1'b1;
